@@ -1,28 +1,67 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="nl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#ffffff">
     <title>Boan Lardinois | Mediavormgever</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <a class="skip-link" href="#main">Naar de inhoud</a>
     <div class="scroll-progress"></div>
     <div class="cursor"></div>
     <div class="cursor-dot"></div>
 
-    <nav class="navbar">
-        <div class="logo">B.Lardinois</div>
-        <ul class="nav-links">
+    <nav class="navbar" aria-label="Hoofdmenu">
+        <div class="navbar-left">
+            <a href="#home" class="logo">B.Lardinois</a>
+            <div class="audio-visualizer" id="audio-visualizer" role="button" tabindex="0"
+                 aria-label="Muziek aan of uit" aria-pressed="false">
+                <div class="visualizer-icon" aria-hidden="true">
+                    <svg class="play-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                    </svg>
+                    <svg class="pause-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <rect x="6" y="4" width="4" height="16"></rect>
+                        <rect x="14" y="4" width="4" height="16"></rect>
+                    </svg>
+                </div>
+                <div class="visualizer-bars" aria-hidden="true">
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                </div>
+                <div class="volume-control">
+                    <label class="sr-only" for="volume-slider">Volume van de achtergrondmuziek</label>
+                    <input type="range" min="0" max="100" value="30" class="volume-slider" id="volume-slider">
+                </div>
+            </div>
+        </div>
+        <ul class="nav-links" id="nav-links">
             <li><a href="#home">Home</a></li>
-            <li><a href="#about">About me</a></li>
+            <li><a href="#about">Over mij</a></li>
             <li><a href="#gallery">Werk</a></li>
             <li><a href="#socials">Socials</a></li>
             <li><a href="#contact">Contact</a></li>
             <li><a href="assets/CV/CV Boan 2026.pdf" download class="nav-cv-btn">CV</a></li>
         </ul>
+        <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
     </nav>
+    <audio id="bg-audio" loop autoplay>
+        <source src="assets/audio/lofi-loop.mp3" type="audio/mpeg">
+    </audio>
 
+    <main id="main">
     <section id="home" class="hero">
         <div class="hero-bg"></div>
 
@@ -51,7 +90,7 @@
                 <span class="banner-dot">•</span>
                 <span>Graphic Designer</span>
                 <span class="banner-dot">•</span>
-                <span>2026</span>
+                <span data-year>2026</span>
                 <span class="banner-dot">•</span>
             </div>
             <div class="banner-content">
@@ -59,7 +98,7 @@
                 <span class="banner-dot">•</span>
                 <span>Graphic Designer</span>
                 <span class="banner-dot">•</span>
-                <span>2026</span>
+                <span data-year>2026</span>
                 <span class="banner-dot">•</span>
             </div>
             <div class="banner-content">
@@ -67,7 +106,7 @@
                 <span class="banner-dot">•</span>
                 <span>Graphic Designer</span>
                 <span class="banner-dot">•</span>
-                <span>2026</span>
+                <span data-year>2026</span>
                 <span class="banner-dot">•</span>
             </div>
             <div class="banner-content">
@@ -75,7 +114,7 @@
                 <span class="banner-dot">•</span>
                 <span>Graphic Designer</span>
                 <span class="banner-dot">•</span>
-                <span>2026</span>
+                <span data-year>2026</span>
                 <span class="banner-dot">•</span>
             </div>
         </div>
@@ -86,12 +125,12 @@
         <div class="deco-shape deco-cube deco-about-2"></div>
         <div class="deco-shape deco-cube deco-about-3"></div>
         <div class="deco-shape deco-circle deco-about-4"></div>
-        <h2 class="fade-in">About me</h2>
+        <h2 class="fade-in">Over mij</h2>
         <div class="about-content fade-in">
             <div class="about-text">
                 <p>Mijn naam is Boan Lardinois en ik ben mediavormgever. Ik werk graag met foto en video en vind het leuk om deze te bewerken tot iets creatiefs. Ik ben iemand die graag nieuwe dingen leert en beter wil worden in wat ik doe. Met mijn werk wil ik laten zien wat ik kan en mij verder ontwikkelen in de mediawereld.</p>
             </div>
-            <img decoding="async" src="assets/about me foto/Boan_portofolio.jpeg" alt="Boan Lardinois" class="about-photo" onload="this.style.opacity=1" style="opacity:0; transition: opacity 0.5s ease;">
+            <img decoding="async" src="assets/about me foto/Boan_portofolio.jpeg" width="1184" height="1776" alt="Boan Lardinois, mediavormgever, met koptelefoon op" class="about-photo" onload="this.style.opacity=1" style="opacity:0; transition: opacity 0.5s ease;">
         </div>
     </section>
 
@@ -100,43 +139,77 @@
         <div class="deco-shape deco-circle deco-gallery-2"></div>
         <div class="deco-shape deco-circle deco-gallery-3"></div>
         <div class="deco-shape deco-cube deco-gallery-4"></div>
-        <h2 class="fade-in">Mijn Werk</h2>
-        <div class="gallery-progress">
+        <h2 class="fade-in">Mijn werk</h2>
+        <div class="gallery-filter" role="group" aria-label="Filter het werk op categorie">
+            <div class="filter-chips">
+            <button type="button" class="filter-chip" data-filter="alles" aria-pressed="true">Alles <span class="filter-count"></span></button>
+            <button type="button" class="filter-chip" data-filter="branding" aria-pressed="false">Branding <span class="filter-count"></span></button>
+            <button type="button" class="filter-chip" data-filter="poster" aria-pressed="false">Poster &amp; typografie <span class="filter-count"></span></button>
+            <button type="button" class="filter-chip" data-filter="fotografie" aria-pressed="false">Fotografie <span class="filter-count"></span></button>
+            <button type="button" class="filter-chip" data-filter="beeldbewerking" aria-pressed="false">Beeldbewerking <span class="filter-count"></span></button>
+            <button type="button" class="filter-chip" data-filter="3d" aria-pressed="false">3D <span class="filter-count"></span></button>
+            </div>
+            <p class="filter-status" role="status"></p>
+        </div>
+        <div class="gallery-progress" aria-hidden="true">
             <div class="gallery-progress-bar"></div>
         </div>
         <div class="gallery-grid">
-            <div class="gallery-item"><img decoding="async" src="assets/Photo's/20230924_145510 Large.jpeg" alt="Photo 1"></div>
-            <div class="gallery-item"><img decoding="async" src="assets/Photo's/Business-card-mock-up Large.jpeg" alt="Business Card"></div>
-            <div class="gallery-item"><img decoding="async" src="assets/Photo's/Business-card-mock-up Large 2.jpeg" alt="Business Card PNG"></div>
-            <div class="gallery-item"><img decoding="async" src="assets/Photo's/Free_Presentation_Mockup_5 Large.jpeg" alt="Presentation Mockup"></div>
-            <div class="gallery-item"><img decoding="async" src="assets/Photo's/IMG_3281 Large.jpeg" alt="Photo 2"></div>
-            <div class="gallery-item"><img decoding="async" src="assets/Photo's/IMG_8440 Large.jpeg" alt="Photo 3"></div>
-            <div class="gallery-item"><img decoding="async" src="assets/Photo's/IMG_0960 Large.jpeg" alt="Photo 4"></div>
-            <div class="gallery-item"><img decoding="async" src="assets/Photo's/POSTER DONE Large.jpeg" alt="Poster"></div>
-            <div class="gallery-item"><img decoding="async" src="assets/Photo's/Geensceneerd 1 Large.jpeg" alt="Geensceneerd"></div>
-            <div class="gallery-item"><img decoding="async" src="assets/Photo's/2 Large.jpeg" alt="Photo 5"></div>
-            <div class="gallery-item"><img decoding="async" src="assets/Photo's/12 Large.jpeg" alt="Photo 12"></div>
-            <div class="gallery-item"><img decoding="async" src="assets/Photo's/121 Large.jpeg" alt="Photo 121"></div>
-            <div class="gallery-item"><img decoding="async" src="assets/Photo's/123 Large.jpeg" alt="Photo 123"></div>
-            <div class="gallery-item"><img decoding="async" src="assets/Photo's/Bewerkt 2 Large.jpeg" alt="Bewerkt 2"></div>
-            <div class="gallery-item"><img decoding="async" src="assets/Photo's/bewerkt 1 Large.jpeg" alt="Bewerkt 1"></div>
-            <div class="gallery-item"><img decoding="async" src="assets/Photo's/BoanDV1 Large.jpeg" alt="Boan DV1"></div>
-            <div class="gallery-item"><img decoding="async" src="assets/Photo's/Boan_verpakking Large.jpeg" alt="Verpakking"></div>
-            <div class="gallery-item"><img decoding="async" src="assets/Photo's/Brick wall poster Large.jpeg" alt="Brick Wall Poster"></div>
-            <div class="gallery-item"><img decoding="async" src="assets/Photo's/Building_moon Large.jpeg" alt="Building Moon"></div>
-            <div class="gallery-item"><img decoding="async" src="assets/Photo's/Fish DV Large.jpeg" alt="Fish DV"></div>
-            <div class="gallery-item"><img decoding="async" src="assets/Photo's/IMG-20221123-WA0007 Large.jpeg" alt="IMG WA0007"></div>
-            <div class="gallery-item"><img decoding="async" src="assets/Photo's/IMG-20221214-WA0000 Large.jpeg" alt="IMG WA0000"></div>
-            <div class="gallery-item"><img decoding="async" src="assets/Photo's/IMG_2978 Large.jpeg" alt="IMG 2978"></div>
-            <div class="gallery-item"><img decoding="async" src="assets/Photo's/IMG_2993 Large.jpeg" alt="IMG 2993"></div>
-            <div class="gallery-item"><img decoding="async" src="assets/Photo's/PS DV roket Large.jpeg" alt="Roket"></div>
-            <div class="gallery-item"><img decoding="async" src="assets/Photo's/Screenshot 2023-10-03 at 11.03.21 2 Large.jpeg" alt="Screenshot 1"></div>
-            <div class="gallery-item"><img decoding="async" src="assets/Photo's/Screenshot 2023-10-06 at 13.36.03 2 Large.jpeg" alt="Screenshot 2"></div>
-            <div class="gallery-item"><img decoding="async" src="assets/Photo's/Screenshot 2023-10-09 at 15.29.46 2 Large.jpeg" alt="Screenshot 3"></div>
-            <div class="gallery-item"><img decoding="async" src="assets/Photo's/Screenshot 2023-12-12 at 09.57.43 Large.jpeg" alt="Screenshot 4"></div>
-            <div class="gallery-item"><img decoding="async" src="assets/Photo's/Screenshot 2023-12-12 at 10.09.46 Large.jpeg" alt="Screenshot 5"></div>
-            <div class="gallery-item"><img decoding="async" src="assets/Photo's/You Can't do it Large.jpeg" alt="Motivational"></div>
-            <div class="gallery-item"><img decoding="async" src="assets/Photo's/image-6 Large.jpeg" alt="Image 6"></div>
+            <div class="gallery-item" data-categorie="poster"><img decoding="async" loading="lazy" width="1131" height="1600" src="assets/werk/basement-poster.jpg" alt="Poster voor BASEMENT in Weerstand Roermond: zwart-wit portret ondersteboven naast een klassiek beeld, met datum en line-up"></div>
+            <div class="gallery-item gallery-set" data-categorie="branding" data-titel="Logo — Maaslandj Blaosorkes Beeg" data-badge="2 varianten"
+                 data-pages="assets/werk/maaslandj-logo-teken.jpg|assets/werk/maaslandj-logo-naam.jpg">
+                <img decoding="async" loading="lazy" width="1600" height="1600" src="assets/werk/maaslandj-logo-naam.jpg" alt="Logo van Maaslandj Blaosorkes Beeg: blauwe letters MB op een zwarte scheepsvorm, met de naam eronder">
+            </div>
+            <!-- Weert Riders MTB: het examemateriaal, valt onder Branding, klikbaar als set -->
+            <div class="gallery-item gallery-set" data-categorie="branding" data-titel="Magazine — Ontdek Weert" data-badge="11 pagina's"
+                 data-pages="assets/exam/magazine-01.jpg|assets/exam/magazine-02.jpg|assets/exam/magazine-03.jpg|assets/exam/magazine-04.jpg|assets/exam/magazine-05.jpg|assets/exam/magazine-06.jpg|assets/exam/magazine-07.jpg|assets/exam/magazine-08.jpg|assets/exam/magazine-09.jpg|assets/exam/magazine-10.jpg|assets/exam/magazine-11.jpg">
+                <img decoding="async" loading="lazy" width="1082" height="1500" src="assets/exam/magazine-01.jpg" alt="Cover van het magazine Ontdek Weert, met een mountainbiker in het bos">
+            </div>
+            <div class="gallery-item gallery-set" data-categorie="branding" data-titel="Flyer — Weert Riders MTB" data-badge="2 pagina's"
+                 data-pages="assets/exam/flyer-01.jpg|assets/exam/flyer-02.jpg">
+                <img decoding="async" loading="lazy" width="917" height="1300" src="assets/exam/flyer-01.jpg" alt="Voorkant van de flyer met een mountainbiker tussen de bomen">
+            </div>
+            <div class="gallery-item gallery-set" data-categorie="branding" data-titel="Visitekaartje — Weert Riders MTB" data-badge="2 pagina's"
+                 data-pages="assets/exam/kaartje-01.jpg|assets/exam/kaartje-02.jpg">
+                <img decoding="async" loading="lazy" width="1300" height="842" src="assets/exam/kaartje-01.jpg" alt="Voorkant van het visitekaartje met het logo van Weert Riders MTB">
+            </div>
+            <div class="gallery-item gallery-set" data-categorie="branding" data-titel="Foto-expositie — Weert Riders MTB" data-badge="16 pagina's"
+                 data-pages="assets/exam/expo-01.jpg|assets/exam/expo-02.jpg|assets/exam/expo-03.jpg|assets/exam/expo-04.jpg|assets/exam/expo-05.jpg|assets/exam/expo-06.jpg|assets/exam/expo-07.jpg|assets/exam/expo-08.jpg|assets/exam/expo-09.jpg|assets/exam/expo-10.jpg|assets/exam/expo-11.jpg|assets/exam/expo-12.jpg|assets/exam/expo-13.jpg|assets/exam/expo-14.jpg|assets/exam/expo-15.jpg|assets/exam/expo-16.jpg">
+                <img decoding="async" loading="lazy" width="1500" height="1061" src="assets/exam/expo-01.jpg" alt="Eerste pagina van het expodocument over de foto-expositie">
+            </div>
+            <!-- eind exammateriaal -->
+            <div class="gallery-item" data-categorie="fotografie"><img decoding="async" loading="lazy" width="1280" height="577" src="assets/Photo's/20230924_145510 Large.jpeg" alt="Reuzenrad tegen een strakblauwe lucht"></div>
+            <div class="gallery-item" data-categorie="branding"><img decoding="async" loading="lazy" width="900" height="599" src="assets/Photo's/Business-card-mock-up Large.jpeg" alt="Twee visitekaartjes op een houten tafel, ontwerp voor Media Vormgeving"></div>
+            <div class="gallery-item" data-categorie="branding"><img decoding="async" loading="lazy" width="900" height="599" src="assets/Photo's/Business-card-mock-up Large 2.jpeg" alt="Visitekaartjes met logo in blauw, oranje en rood, schuin op hout"></div>
+            <div class="gallery-item" data-categorie="branding"><img decoding="async" loading="lazy" width="1280" height="960" src="assets/Photo's/Free_Presentation_Mockup_5 Large.jpeg" alt="Briefpapier en envelop in mock-up op een grijze achtergrond"></div>
+            <div class="gallery-item" data-categorie="fotografie"><img decoding="async" loading="lazy" width="719" height="1280" src="assets/Photo's/IMG_3281 Large.jpeg" alt="Kat met een rode kerstmuts tussen gekleurde kerstverlichting"></div>
+            <div class="gallery-item" data-categorie="beeldbewerking"><img decoding="async" loading="lazy" width="900" height="599" src="assets/Photo's/IMG_8440 Large.jpeg" alt="Bewerkte foto van een sportwagen in kleurige rook"></div>
+            <div class="gallery-item" data-categorie="fotografie"><img decoding="async" loading="lazy" width="1280" height="853" src="assets/Photo's/IMG_0960 Large.jpeg" alt="Boom in silhouet tegen een avondlucht met maan"></div>
+            <div class="gallery-item" data-categorie="poster"><img decoding="async" loading="lazy" width="905" height="1280" src="assets/Photo's/POSTER DONE Large.jpeg" alt="Poster voor Kathedraal Muziek Roermond met kerk en notenbalk"></div>
+            <div class="gallery-item" data-categorie="fotografie"><img decoding="async" loading="lazy" width="1134" height="1280" src="assets/Photo's/Geensceneerd 1 Large.jpeg" alt="Portret van een man met een hoed, warm tegenlicht"></div>
+            <div class="gallery-item" data-categorie="fotografie"><img decoding="async" loading="lazy" width="996" height="1280" src="assets/Photo's/2 Large.jpeg" alt="Donker portret van een persoon die wegkijkt in blauw licht"></div>
+            <div class="gallery-item" data-categorie="fotografie"><img decoding="async" loading="lazy" width="939" height="1280" src="assets/Photo's/12 Large.jpeg" alt="Zwart-witportret van een jonge man die glimlacht"></div>
+            <div class="gallery-item" data-categorie="fotografie"><img decoding="async" loading="lazy" width="1280" height="853" src="assets/Photo's/121 Large.jpeg" alt="Abstracte zwart-witfoto met lichtlijnen en structuur"></div>
+            <div class="gallery-item" data-categorie="fotografie"><img decoding="async" loading="lazy" width="1280" height="853" src="assets/Photo's/123 Large.jpeg" alt="Abstracte zwart-witfoto van rook en glas"></div>
+            <div class="gallery-item" data-categorie="beeldbewerking"><img decoding="async" loading="lazy" width="1280" height="905" src="assets/Photo's/Bewerkt 2 Large.jpeg" alt="Neonring in regenboogkleuren op een zwarte achtergrond"></div>
+            <div class="gallery-item" data-categorie="beeldbewerking"><img decoding="async" loading="lazy" width="1280" height="905" src="assets/Photo's/bewerkt 1 Large.jpeg" alt="Neonring in oranje gloed op een donkere achtergrond"></div>
+            <div class="gallery-item" data-categorie="beeldbewerking"><img decoding="async" loading="lazy" width="900" height="636" src="assets/Photo's/BoanDV1 Large.jpeg" alt="Fotobewerking van een vrouw met bloemen en een ijsvogel op een paarse achtergrond"></div>
+            <div class="gallery-item" data-categorie="poster"><img decoding="async" loading="lazy" width="905" height="1280" src="assets/Photo's/Boan_verpakking Large.jpeg" alt="Poster met de tekst your water your way, met een waterfles tussen bubbels"></div>
+            <div class="gallery-item" data-categorie="poster"><img decoding="async" loading="lazy" width="636" height="900" src="assets/Photo's/Brick wall poster Large.jpeg" alt="Poster met de tekst Feels like I am talking to a wall op een bakstenen muur"></div>
+            <div class="gallery-item" data-categorie="beeldbewerking"><img decoding="async" loading="lazy" width="809" height="1280" src="assets/Photo's/Building_moon Large.jpeg" alt="Silhouet van een persoon op een gebouw tegen de maan"></div>
+            <div class="gallery-item" data-categorie="beeldbewerking"><img decoding="async" loading="lazy" width="636" height="900" src="assets/Photo's/Fish DV Large.jpeg" alt="Collage met de tekst Be a free fish, rode bloemen en een vis"></div>
+            <div class="gallery-item" data-categorie="fotografie"><img decoding="async" loading="lazy" width="924" height="1280" src="assets/Photo's/IMG-20221123-WA0007 Large.jpeg" alt="Straatfoto bij nacht met neonlichten en een voorbijganger"></div>
+            <div class="gallery-item" data-categorie="fotografie"><img decoding="async" loading="lazy" width="600" height="900" src="assets/Photo's/IMG-20221214-WA0000 Large.jpeg" alt="Iemand die een bospad in loopt tussen hoge bomen"></div>
+            <div class="gallery-item" data-categorie="fotografie"><img decoding="async" loading="lazy" width="1280" height="719" src="assets/Photo's/IMG_2978 Large.jpeg" alt="Donker portret van een persoon in een verduisterde ruimte"></div>
+            <div class="gallery-item" data-categorie="fotografie"><img decoding="async" loading="lazy" width="1280" height="719" src="assets/Photo's/IMG_2993 Large.jpeg" alt="Gezicht in het donker, verlicht door één klein lichtpunt"></div>
+            <div class="gallery-item" data-categorie="poster"><img decoding="async" loading="lazy" width="636" height="900" src="assets/Photo's/PS DV roket Large.jpeg" alt="Poster met de tekst Fly high and go for the stars en een rakettrap in bubbels"></div>
+            <div class="gallery-item" data-categorie="beeldbewerking"><img decoding="async" loading="lazy" width="858" height="1018" src="assets/Photo's/Screenshot 2023-10-03 at 11.03.21 2 Large.jpeg" alt="Persoon met capuchon en gasmasker in een natte stadsstraat bij nacht"></div>
+            <div class="gallery-item" data-categorie="beeldbewerking"><img decoding="async" loading="lazy" width="752" height="900" src="assets/Photo's/Screenshot 2023-10-06 at 13.36.03 2 Large.jpeg" alt="Dubbelexpositie van iemand met capuchon die een gasmasker vasthoudt"></div>
+            <div class="gallery-item" data-categorie="beeldbewerking"><img decoding="async" loading="lazy" width="728" height="876" src="assets/Photo's/Screenshot 2023-10-09 at 15.29.46 2 Large.jpeg" alt="Persoon met capuchon en gasmasker in een besneeuwd bos met rook"></div>
+            <div class="gallery-item" data-categorie="poster"><img decoding="async" loading="lazy" width="850" height="1206" src="assets/Photo's/Screenshot 2023-12-12 at 09.57.43 Large.jpeg" alt="Poster met de tekst Your deter or dead in rood en zwart"></div>
+            <div class="gallery-item" data-categorie="3d"><img decoding="async" loading="lazy" width="852" height="748" src="assets/Photo's/Screenshot 2023-12-12 at 10.09.46 Large.jpeg" alt="Driedimensionale typografie in rood en groen"></div>
+            <div class="gallery-item" data-categorie="poster"><img decoding="async" loading="lazy" width="818" height="1160" src="assets/Photo's/You Can't do it Large.jpeg" alt="Poster met de tekst You can't do it in een roze en blauw verloop"></div>
+            <div class="gallery-item" data-categorie="beeldbewerking"><img decoding="async" loading="lazy" width="579" height="867" src="assets/Photo's/image-6 Large.jpeg" alt="Fotobewerking van iemand die op een wereldbol van klokken in de ruimte staat"></div>
         </div>
     </section>
 
@@ -147,20 +220,20 @@
         <div class="deco-shape deco-circle deco-socials-4"></div>
         <h2 class="fade-in">Socials</h2>
         <div class="socials-grid">
-            <a href="https://www.youtube.com/c/Catelixs" target="_blank" class="social-card fade-in">
-                <div class="social-icon">YT</div>
+            <a href="https://www.youtube.com/c/Catelixs" target="_blank" rel="noopener" class="social-card fade-in">
+                <div class="social-icon" aria-hidden="true">YT</div>
                 <span>YouTube</span>
             </a>
-            <a href="https://www.instagram.com/realcatelixs/" target="_blank" class="social-card fade-in">
-                <div class="social-icon">IG</div>
+            <a href="https://www.instagram.com/realcatelixs/" target="_blank" rel="noopener" class="social-card fade-in">
+                <div class="social-icon" aria-hidden="true">IG</div>
                 <span>Instagram</span>
             </a>
-            <a href="https://www.behance.net/itzcatstime_cat" target="_blank" class="social-card fade-in">
-                <div class="social-icon">BE</div>
+            <a href="https://www.behance.net/itzcatstime_cat" target="_blank" rel="noopener" class="social-card fade-in">
+                <div class="social-icon" aria-hidden="true">BE</div>
                 <span>Behance</span>
             </a>
-            <a href="https://www.linkedin.com/in/boan-lardinois-a5bab5366" target="_blank" class="social-card fade-in">
-                <div class="social-icon">IN</div>
+            <a href="https://www.linkedin.com/in/boan-lardinois-a5bab5366" target="_blank" rel="noopener" class="social-card fade-in">
+                <div class="social-icon" aria-hidden="true">IN</div>
                 <span>LinkedIn</span>
             </a>
         </div>
@@ -171,27 +244,36 @@
         <div class="deco-shape deco-circle deco-contact-2"></div>
         <div class="deco-shape deco-circle deco-contact-3"></div>
         <div class="deco-shape deco-cube deco-contact-4"></div>
-        <h2 class="fade-in">Neem Contact Op</h2>
+        <h2 class="fade-in">Neem contact op</h2>
         <form class="contact-form fade-in" action="https://formspree.io/f/xnjoyvkj" method="POST">
-            <input type="text" name="name" placeholder="Jouw Naam" required>
-            <input type="email" name="email" placeholder="Jouw Email" required>
-            <textarea name="message" placeholder="Jouw Bericht" rows="5" required></textarea>
-            <button type="submit" class="btn">Verstuur Bericht</button>
+            <label class="sr-only" for="naam">Jouw naam</label>
+            <input type="text" id="naam" name="name" placeholder="Jouw naam…" autocomplete="name" required>
+
+            <label class="sr-only" for="email">Jouw e-mailadres</label>
+            <input type="email" id="email" name="email" placeholder="Jouw e-mailadres…" autocomplete="email"
+                   spellcheck="false" required>
+
+            <label class="sr-only" for="bericht">Jouw bericht</label>
+            <textarea id="bericht" name="message" placeholder="Jouw bericht…" rows="5" required></textarea>
+
+            <button type="submit" class="btn">Verstuur bericht</button>
+            <p class="form-status" role="status" aria-live="polite"></p>
         </form>
     </section>
+    </main>
 
     <footer>
-        <p>&copy; 2026 Boan Lardinois. Alle rechten voorbehouden.</p>
+        <p>&copy; <span data-year>2026</span> Boan Lardinois. Alle rechten voorbehouden.</p>
     </footer>
 
     <!-- Lightbox Modal -->
-    <div class="lightbox" id="lightbox">
-        <button class="lightbox-close" id="lightbox-close">&times;</button>
-        <button class="lightbox-nav lightbox-prev" id="lightbox-prev">&#10094;</button>
-        <button class="lightbox-nav lightbox-next" id="lightbox-next">&#10095;</button>
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Afbeelding groot bekijken">
+        <button class="lightbox-close" id="lightbox-close" aria-label="Sluiten">&times;</button>
+        <button class="lightbox-nav lightbox-prev" id="lightbox-prev" aria-label="Vorige afbeelding">&#10094;</button>
+        <button class="lightbox-nav lightbox-next" id="lightbox-next" aria-label="Volgende afbeelding">&#10095;</button>
         <div class="lightbox-content">
-            <img src="" alt="" class="lightbox-img" id="lightbox-img">
-            <div class="lightbox-counter" id="lightbox-counter"></div>
+            <img alt="" class="lightbox-img" id="lightbox-img">
+            <div class="lightbox-counter" id="lightbox-counter" aria-hidden="true"></div>
         </div>
     </div>
 

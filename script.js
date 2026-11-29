@@ -122,7 +122,7 @@ function animateCursor() {
 animateCursor();
 
 // Hover effect on interactive elements
-const hoverElements = document.querySelectorAll('a, button, .gallery-item, .project-card');
+const hoverElements = document.querySelectorAll('a, button, .gallery-item, .project-card, .lightbox-close, .lightbox-nav');
 hoverElements.forEach(el => {
     el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
     el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
@@ -180,21 +180,44 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
 // Form Submission
 // ═══════════════════════════════════════════
 const form = document.querySelector('.contact-form');
-form.addEventListener('submit', function(e) {
-    e.preventDefault();
+const formStatus = document.querySelector('.form-status');
 
-    const btn = form.querySelector('.btn');
-    const originalText = btn.textContent;
+if (form) {
+    form.addEventListener('submit', async function(e) {
+        e.preventDefault();
 
-    btn.textContent = 'Verstuurd!';
-    btn.style.background = '#22c55e';
+        const btn = form.querySelector('.btn');
+        const origineleTekst = btn.textContent;
 
-    setTimeout(() => {
-        btn.textContent = originalText;
-        btn.style.background = '';
-        form.reset();
-    }, 2000);
-});
+        btn.disabled = true;
+        btn.textContent = 'Versturen…';
+        formStatus.dataset.staat = '';
+        formStatus.textContent = 'Versturen…';
+
+        try {
+            // De action van het formulier is het Formspree-endpoint: daar gaat het
+            // bericht echt naartoe (met fetch, zodat je op de pagina blijft).
+            const antwoord = await fetch(form.action, {
+                method: 'POST',
+                body: new FormData(form),
+                headers: { Accept: 'application/json' }
+            });
+
+            if (!antwoord.ok) throw new Error('Status ' + antwoord.status);
+
+            form.reset();
+            formStatus.dataset.staat = 'goed';
+            formStatus.textContent = 'Bedankt, je bericht is verstuurd. Ik reageer meestal binnen twee dagen.';
+            btn.textContent = 'Verstuurd';
+        } catch (fout) {
+            formStatus.dataset.staat = 'fout';
+            formStatus.textContent = 'Versturen lukte niet. Probeer het nog eens of mail naar Boan.Lardinois@student.gildeopleidingen.nl.';
+            btn.textContent = origineleTekst;
+        } finally {
+            btn.disabled = false;
+        }
+    });
+}
 
 // ═══════════════════════════════════════════
 // Click Ripple Effect
@@ -248,42 +271,115 @@ const prevBtn = document.getElementById('lightbox-prev');
 const nextBtn = document.getElementById('lightbox-next');
 
 const galleryItems = document.querySelectorAll('.gallery-item');
+let actieveItems = [...galleryItems];   // wat er na het filter nog te zien is
 let currentIndex = 0;
 
-function openLightbox(index) {
-    currentIndex = index;
-    const img = galleryItems[index].querySelector('img');
+let focusVoorLightbox = null;
+
+// Een "set" is een werk met meerdere pagina's (magazine, flyer, kaartje, expo).
+// Dan blader je binnen dat werk in plaats van door de hele gallery.
+let setPaginas = null;
+let setTitel = '';
+
+function toonBeeld() {
+    if (setPaginas) {
+        lightboxImg.src = setPaginas[currentIndex];
+        lightboxImg.alt = `${setTitel}, pagina ${currentIndex + 1} van ${setPaginas.length}`;
+        lightboxCounter.textContent = `${currentIndex + 1} / ${setPaginas.length}`;
+        return;
+    }
+
+    const img = actieveItems[currentIndex].querySelector('img');
     lightboxImg.src = img.src;
     lightboxImg.alt = img.alt;
-    lightboxCounter.textContent = `${index + 1} / ${galleryItems.length}`;
+    lightboxCounter.textContent = `${currentIndex + 1} / ${actieveItems.length}`;
+}
+
+function aantalBeelden() {
+    return setPaginas ? setPaginas.length : actieveItems.length;
+}
+
+function openSet(paginas, titel) {
+    setPaginas = paginas;
+    setTitel = titel;
+    currentIndex = 0;
+    focusVoorLightbox = document.activeElement;
+    toonBeeld();
     lightbox.classList.add('active');
     document.body.style.overflow = 'hidden';
+    closeBtn.focus();
+    cursor.style.borderColor = '#ffffff';
+    cursorDot.style.background = '#ffffff';
+}
+
+function openLightbox(index) {
+    setPaginas = null;
+    setTitel = '';
+    currentIndex = index;
+    focusVoorLightbox = document.activeElement;
+    toonBeeld();
+    lightbox.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    closeBtn.focus();
+
+    // Maak cursor wit in lightbox
+    cursor.style.borderColor = '#ffffff';
+    cursorDot.style.background = '#ffffff';
+
+    // Re-apply hover effects for lightbox buttons
+    const lightboxButtons = document.querySelectorAll('.lightbox-close, .lightbox-nav');
+    lightboxButtons.forEach(el => {
+        el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+        el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+    }, { once: true });
 }
 
 function closeLightbox() {
     lightbox.classList.remove('active');
     document.body.style.overflow = '';
+    setPaginas = null;
+    setTitel = '';
+
+    // Terug naar de foto die je openklikte, niet naar boven aan de pagina
+    if (focusVoorLightbox) {
+        focusVoorLightbox.focus();
+        focusVoorLightbox = null;
+    }
+
+    // Herstel cursor naar paars
+    cursor.style.borderColor = '';
+    cursorDot.style.background = '';
 }
 
 function showPrevImage() {
-    currentIndex = (currentIndex - 1 + galleryItems.length) % galleryItems.length;
-    const img = galleryItems[currentIndex].querySelector('img');
-    lightboxImg.src = img.src;
-    lightboxImg.alt = img.alt;
-    lightboxCounter.textContent = `${currentIndex + 1} / ${galleryItems.length}`;
+    currentIndex = (currentIndex - 1 + aantalBeelden()) % aantalBeelden();
+    toonBeeld();
 }
 
 function showNextImage() {
-    currentIndex = (currentIndex + 1) % galleryItems.length;
-    const img = galleryItems[currentIndex].querySelector('img');
-    lightboxImg.src = img.src;
-    lightboxImg.alt = img.alt;
-    lightboxCounter.textContent = `${currentIndex + 1} / ${galleryItems.length}`;
+    currentIndex = (currentIndex + 1) % aantalBeelden();
+    toonBeeld();
 }
 
 // Click on gallery item to open lightbox
 galleryItems.forEach((item, index) => {
-    item.addEventListener('click', () => openLightbox(index));
+    const img = item.querySelector('img');
+    const paginas = item.dataset.pages ? item.dataset.pages.split('|') : null;
+    const titel = item.dataset.titel || img.alt || 'afbeelding ' + (index + 1);
+
+    // Een klikbare div is met een toetsenbord niet te bereiken; zo wel.
+    item.setAttribute('role', 'button');
+    item.setAttribute('tabindex', '0');
+    item.setAttribute('aria-label', (paginas ? 'Blader door: ' : 'Vergroot: ') + titel);
+
+    const open = () => (paginas ? openSet(paginas, titel) : openLightbox(actieveItems.indexOf(item)));
+    item.addEventListener('click', open);
+    item.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            open();
+        }
+    });
 });
 
 // Close lightbox
@@ -296,9 +392,83 @@ lightbox.addEventListener('click', (e) => {
 prevBtn.addEventListener('click', showPrevImage);
 nextBtn.addEventListener('click', showNextImage);
 
+// ═══════════════════════════════════════════
+// Filter op categorie (de url onthoudt je keuze)
+// ═══════════════════════════════════════════
+const filterChips = document.querySelectorAll('.filter-chip');
+const filterStatus = document.querySelector('.filter-status');
+
+// De tellers komen uit de html zelf, dus ze kloppen ook als je werk toevoegt
+function telPerCategorie() {
+    const perCategorie = {};
+    galleryItems.forEach(item => {
+        const cat = item.dataset.categorie || 'overig';
+        perCategorie[cat] = (perCategorie[cat] || 0) + 1;
+    });
+
+    filterChips.forEach(chip => {
+        const waarde = chip.dataset.filter;
+        const aantal = waarde === 'alles' ? galleryItems.length : (perCategorie[waarde] || 0);
+        chip.querySelector('.filter-count').textContent = aantal || '';
+        chip.hidden = aantal === 0;          // een lege categorie hoeft geen knop
+    });
+}
+
+function zetFilter(waarde, onthoud = true) {
+    let zichtbaar = 0;
+
+    galleryItems.forEach(item => {
+        const past = waarde === 'alles' || item.dataset.categorie === waarde;
+        item.hidden = !past;
+        if (past) zichtbaar++;
+    });
+
+    actieveItems = [...document.querySelectorAll('.gallery-item:not([hidden])')];
+
+    filterChips.forEach(chip => {
+        chip.setAttribute('aria-pressed', String(chip.dataset.filter === waarde));
+    });
+
+    if (filterStatus) {
+        filterStatus.textContent = `${zichtbaar} van ${galleryItems.length} werken`;
+    }
+
+    if (onthoud) {
+        const url = new URL(location.href);
+        if (waarde === 'alles') url.searchParams.delete('categorie');
+        else url.searchParams.set('categorie', waarde);
+        history.replaceState(null, '', url);
+    }
+}
+
+if (filterChips.length) {
+    telPerCategorie();
+
+    filterChips.forEach(chip => {
+        chip.addEventListener('click', () => zetFilter(chip.dataset.filter));
+    });
+
+    // Deelbare link: open de pagina met ?categorie=fotografie
+    const uitUrl = new URL(location.href).searchParams.get('categorie');
+    const bestaat = [...filterChips].some(chip => chip.dataset.filter === uitUrl);
+    zetFilter(bestaat ? uitUrl : 'alles', false);
+}
+
 // Keyboard navigation
 document.addEventListener('keydown', (e) => {
     if (!lightbox.classList.contains('active')) return;
+
+    // Tab blijft binnen de lightbox, anders tab je achter de overlay
+    if (e.key === 'Tab') {
+        const knoppen = [closeBtn, prevBtn, nextBtn];
+        const nu = knoppen.indexOf(document.activeElement);
+        const volgende = e.shiftKey
+            ? (nu <= 0 ? knoppen.length - 1 : nu - 1)
+            : (nu === -1 || nu === knoppen.length - 1 ? 0 : nu + 1);
+        e.preventDefault();
+        knoppen[volgende].focus();
+        return;
+    }
 
     switch(e.key) {
         case 'Escape':
@@ -311,4 +481,197 @@ document.addEventListener('keydown', (e) => {
             showNextImage();
             break;
     }
+});
+
+// ═══════════════════════════════════════════
+// Mobile Hamburger Menu
+// ═══════════════════════════════════════════
+const hamburger = document.getElementById('hamburger');
+const navLinks = document.querySelector('.nav-links');
+
+function zetMenu(open) {
+    hamburger.classList.toggle('active', open);
+    navLinks.classList.toggle('active', open);
+    hamburger.setAttribute('aria-expanded', String(open));
+    document.body.style.overflow = open ? 'hidden' : '';
+}
+
+if (hamburger) {
+    hamburger.addEventListener('click', () => {
+        zetMenu(!navLinks.classList.contains('active'));
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && navLinks.classList.contains('active')) {
+            zetMenu(false);
+            hamburger.focus();
+        }
+    });
+}
+
+// Sluit menu bij klik op link
+document.querySelectorAll('.nav-links a').forEach(link => {
+    link.addEventListener('click', () => {
+        hamburger?.classList.remove('active');
+        navLinks.classList.remove('active');
+        hamburger?.setAttribute('aria-expanded', 'false');
+        document.body.style.overflow = '';
+    });
+});
+
+// ═══════════════════════════════════════════
+// Audio Visualizer Player
+// ═══════════════════════════════════════════
+const bgAudio = document.getElementById('bg-audio');
+const audioVisualizer = document.getElementById('audio-visualizer');
+const volumeSlider = document.getElementById('volume-slider');
+const visualizerBars = document.querySelector('.visualizer-bars');
+
+// State
+let isMuted = true;
+let savedVolume = 0.3;
+let audioPlaying = false;
+let audioStarted = false;
+
+// Audio starten bij page load (gemuted = volume 0)
+bgAudio.volume = 0;
+
+// Start audio bij page load
+window.addEventListener('load', () => {
+    const playPromise = bgAudio.play();
+    if (playPromise !== undefined) {
+        playPromise
+            .then(() => {
+                audioPlaying = true;
+                audioStarted = true;
+                updateVisualizer();
+            })
+            .catch(error => {
+                console.log('Audio autoplay prevented:', error);
+                audioPlaying = false;
+                audioStarted = false;
+                updateVisualizer();
+            });
+    }
+});
+
+// Check of audio speelt
+bgAudio.addEventListener('playing', () => {
+    audioPlaying = true;
+    audioStarted = true;
+    updateVisualizer();
+});
+
+bgAudio.addEventListener('pause', () => {
+    audioPlaying = false;
+    updateVisualizer();
+});
+
+// Smooth fade functie
+function fadeVolume(targetVol, duration = 1000) {
+    const startVol = bgAudio.volume;
+    const startTime = performance.now();
+
+    function animateFade(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+
+        // Ease-in-out
+        const easeProgress = progress < 0.5
+            ? 2 * progress * progress
+            : 1 - Math.pow(-2 * progress + 2, 2) / 2;
+
+        bgAudio.volume = startVol + (targetVol - startVol) * easeProgress;
+
+        if (progress < 1) {
+            requestAnimationFrame(animateFade);
+        }
+    }
+
+    requestAnimationFrame(animateFade);
+}
+
+// Klik op visualizer = play/pause
+if (audioVisualizer) {
+    audioVisualizer.addEventListener('click', (e) => {
+        if (e.target.classList.contains('volume-slider')) return;
+
+        if (!audioStarted) {
+            bgAudio.play().then(() => {
+                audioStarted = true;
+                audioPlaying = true;
+                fadeVolume(savedVolume, 1000);
+                isMuted = false;
+                volumeSlider.value = savedVolume * 100;
+                updateVisualizer();
+            });
+            return;
+        }
+
+        if (isMuted) {
+            fadeVolume(savedVolume, 1000);
+            isMuted = false;
+            volumeSlider.value = savedVolume * 100;
+        } else {
+            savedVolume = bgAudio.volume;
+            fadeVolume(0, 1000);
+            isMuted = true;
+            volumeSlider.value = 0;
+        }
+        updateVisualizer();
+    });
+}
+
+// Toetsenbord: Enter of spatie doet hetzelfde als een klik
+if (audioVisualizer) {
+    audioVisualizer.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            audioVisualizer.click();
+        }
+    });
+}
+
+// Volume slider
+volumeSlider.addEventListener('input', (e) => {
+    e.stopPropagation();
+    const newVolume = parseFloat(e.target.value) / 100;
+    savedVolume = newVolume;
+    bgAudio.volume = newVolume;
+
+    if (newVolume === 0) {
+        isMuted = true;
+    } else {
+        isMuted = false;
+    }
+    updateVisualizer();
+});
+
+// Update visualizer state
+function updateVisualizer() {
+    if (!audioVisualizer) return;
+
+    if (audioPlaying && !isMuted) {
+        // Muziek speelt - toon visualizer
+        audioVisualizer.classList.add('playing');
+        audioVisualizer.classList.remove('paused');
+        audioVisualizer.setAttribute('aria-pressed', 'true');
+    } else {
+        // Muziek gepauzeerd/gemuted - toon play icon
+        audioVisualizer.classList.add('paused');
+        audioVisualizer.classList.remove('playing');
+        audioVisualizer.setAttribute('aria-pressed', 'false');
+    }
+}
+
+// Initial state - start met play icon
+audioVisualizer?.classList.add('paused');
+
+// ═══════════════════════════════════════════
+// Jaartal automatisch bijwerken
+// ═══════════════════════════════════════════
+// Elke plek met data-year (de paarse balk en de footer) toont het huidige jaar,
+// zodat er na nieuwjaar niets handmatig aangepast hoeft te worden.
+document.querySelectorAll('[data-year]').forEach(el => {
+    el.textContent = new Date().getFullYear();
 });
