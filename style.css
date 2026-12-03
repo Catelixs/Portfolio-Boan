@@ -24,12 +24,41 @@
     border-radius: 4px;
 }
 
+/* Op een telefoon: geen grijze flits bij het tikken en geen wachttijd */
+a,
+button,
+input,
+textarea,
+.audio-visualizer {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+/* Koppen niet met één los woord op de laatste regel */
+h1,
+h2,
+h3 {
+    text-wrap: balance;
+}
+
+/* De fotoviewer houdt het scrollen tegen, zodat de pagina eronder stil blijft */
+.lightbox {
+    overscroll-behavior: contain;
+}
+
 :root {
     --white: #ffffff;
     --dark: #111111;
     --purple: #5f0df2;
     --purple-light: #8b5cf6;
     --gray: #f5f5f5;
+
+    /* Beweging: één set snelheden en easings, zodat alles hetzelfde aanvoelt */
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+    --dur-fast: 180ms;
+    --dur: 320ms;
+    --dur-slow: 640ms;
 }
 
 html {
@@ -259,6 +288,7 @@ body {
     background: var(--white);
     position: relative;
     overflow: hidden;
+
 }
 
 .hero-bg {
@@ -292,35 +322,67 @@ body {
 .hero-content {
     position: relative;
     z-index: 1;
+    width: 100%;
+    display: flex;
+    justify-content: center;
 }
 
+/* De naam is het beeld: schermvullend, strak gestapeld, zonder franje */
 .animated-name {
     display: flex;
     flex-direction: column;
+    align-items: center;
     gap: 0;
+    font-weight: 800;
+    line-height: 0.86;
+    letter-spacing: -0.045em;
+    text-align: center;
+    user-select: none;
 }
 
 .name-line {
     display: block;
-    font-size: 6rem;
-    font-weight: 800;
+    font-size: clamp(3rem, 16vw, 15rem);
+    font-weight: inherit;
     color: var(--dark);
-    letter-spacing: -3px;
-    opacity: 0;
-    transform: translateY(50px);
-    animation: fadeInUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    line-height: 1;
+    line-height: inherit;
+    letter-spacing: inherit;
 }
 
 .name-line:nth-child(2) {
     color: var(--purple);
-    animation-delay: 0.15s;
 }
 
-@keyframes fadeInUp {
+/* Elke letter komt apart omhoog en scherpt aan; het script hakt de naam in
+   losse letters. Zonder script staat de naam er in één keer, zonder animatie. */
+.letter {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(0.55em);
+    filter: blur(5px);
+    animation: letterUp 1000ms var(--ease-out) forwards;
+    animation-delay: calc(var(--i, 0) * 54ms + 140ms);
+    transition: translate var(--dur-fast) var(--ease-soft);
+    will-change: transform, opacity;
+}
+
+@keyframes letterUp {
+    55% {
+        filter: blur(0);
+    }
+
     to {
         opacity: 1;
         transform: translateY(0);
+        filter: blur(0);
+    }
+}
+
+/* Met de muis komt de letter onder je cursor iets omhoog; van kleur
+   verandert hij niet. */
+@media (hover: hover) and (pointer: fine) {
+    .letter:hover {
+        translate: 0 -0.05em;
     }
 }
 
@@ -338,6 +400,11 @@ body {
     display: flex;
     animation: bannerScroll 20s linear infinite;
     width: max-content;
+}
+
+/* Stilstaan als je eroverheen gaat, dan kun je de regel lezen */
+.animated-banner:hover .banner-track {
+    animation-play-state: paused;
 }
 
 .banner-content {
@@ -391,6 +458,7 @@ body {
     border-radius: 50%;
     box-shadow: 3px 3px 0 rgba(95, 13, 242, 0.25);
 }
+
 
 /* Hero section - scattered deco with variation */
 .deco-hero-1 {
@@ -661,9 +729,6 @@ h2 {
 .about-text {
     flex: 1;
     text-align: left;
-    opacity: 0;
-    transform: translateY(30px);
-    animation: fadeInUp 0.8s ease forwards;
 }
 
 .about-photo {
@@ -675,16 +740,10 @@ h2 {
     box-shadow: 0 8px 30px rgba(95, 13, 242, 0.2);
     border: 4px solid var(--white);
     transition: transform 0.4s ease, box-shadow 0.4s ease;
-    opacity: 0;
-    animation: fadeInUp 0.8s ease forwards 0.2s;
     user-select: none;
     -webkit-user-drag: none;
 }
 
-.about-photo:hover {
-    transform: scale(1.05);
-    box-shadow: 0 12px 40px rgba(95, 13, 242, 0.3);
-}
 
 /* ═══════════════════════════════════════════
    Gallery Section - Masonry Layout
@@ -823,6 +882,16 @@ h2 {
 }
 
 .gallery-item {
+    /* Een echte knop, maar zonder knop-uiterlijk: Enter en spatie werken vanzelf */
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    appearance: none;
+    -webkit-appearance: none;
     break-inside: avoid;
     margin-bottom: 1.5rem;
     overflow: hidden;
@@ -834,12 +903,18 @@ h2 {
     transition: box-shadow 0.3s ease;
 }
 
+/* Een uitgefilterde tegel moet echt wegblijven, ook nu de tegel een knop is
+   met een eigen display-waarde. */
+.gallery-item[hidden] {
+    display: none;
+}
+
 .gallery-item img {
     width: 100%;
     height: auto;
     display: block;
     opacity: 0;
-    transition: opacity 0.5s ease;
+    transition: opacity 0.5s ease, transform var(--dur-slow) var(--ease-out);
     user-select: none;
     -webkit-user-drag: none;
 }
@@ -849,6 +924,17 @@ h2 {
 }
 
 .gallery-item:hover {
+    box-shadow: 0 12px 30px rgba(95, 13, 242, 0.15);
+}
+
+/* Het beeld komt heel langzaam iets naar voren; bij hover én bij toetsenbordfocus,
+   zodat je met Tab hetzelfde ziet als met de muis. */
+.gallery-item:hover img,
+.gallery-item:focus-visible img {
+    transform: scale(1.04);
+}
+
+.gallery-item:focus-visible {
     box-shadow: 0 12px 30px rgba(95, 13, 242, 0.15);
 }
 
@@ -863,7 +949,8 @@ h2 {
     border-radius: 12px;
 }
 
-.gallery-item:hover::before {
+.gallery-item:hover::before,
+.gallery-item:focus-visible::before {
     background: rgba(95, 13, 242, 0.1);
 }
 
@@ -882,6 +969,12 @@ h2 {
     letter-spacing: 0.02em;
     border-radius: 999px;
     pointer-events: none;
+    transition: transform var(--dur) var(--ease-out);
+}
+
+.gallery-set:hover::after,
+.gallery-set:focus-visible::after {
+    transform: translateY(-3px);
 }
 
 /* ═══════════════════════════════════════════
@@ -944,19 +1037,23 @@ h2 {
     transform: scale(1.1);
 }
 
+/* Lichte knop met paarse pijlen: op de donkere overlay is paars op zwart
+   nauwelijks te zien, op wit staat het contrast op ongeveer 7:1. */
 .lightbox-nav {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
     width: 60px;
     height: 60px;
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.92);
     border: none;
     border-radius: 50%;
-    color: white;
-    font-size: 1.5rem;
+    color: var(--purple);
+    font-size: 1.7rem;
+    font-weight: 700;
+    line-height: 1;
     cursor: pointer;
-    transition: background 0.3s ease, transform 0.3s ease;
+    transition: background var(--dur-fast) var(--ease-soft), transform var(--dur-fast) var(--ease-soft);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -964,8 +1061,12 @@ h2 {
 }
 
 .lightbox-nav:hover {
-    background: rgba(255, 255, 255, 0.2);
+    background: var(--white);
     transform: translateY(-50%) scale(1.1);
+}
+
+.lightbox-nav:active {
+    transform: translateY(-50%) scale(0.96);
 }
 
 .lightbox-prev {
@@ -1122,15 +1223,22 @@ footer {
 /* ═══════════════════════════════════════════
    Scroll Animations
 ══════════════════════════════════════════ */
-.fade-in {
-    opacity: 0;
-    transform: translateY(40px);
-    transition: opacity 0.8s ease, transform 0.8s ease;
+/* Een blok is gewoon zichtbaar; pas als het in beeld komt speelt de animatie.
+   Zo kan er nooit tekst verdwijnen wanneer een animatie niet loopt. */
+.fade-in.visible {
+    animation: fadeInUp 700ms var(--ease-out) both;
 }
 
-.fade-in.visible {
-    opacity: 1;
-    transform: translateY(0);
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(28px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
 }
 
 /* ═══════════════════════════════════════════
@@ -1352,9 +1460,6 @@ footer {
         width: 60px;
     }
 
-    .name-line {
-        font-size: 3.5rem;
-    }
 
     section {
         padding: 5rem 1.5rem;
@@ -1507,9 +1612,5 @@ footer {
 
     .deco-shape {
         display: none;
-    }
-
-    .name-line {
-        font-size: 3rem;
     }
 }

@@ -131,22 +131,32 @@ hoverElements.forEach(el => {
 // ═══════════════════════════════════════════
 // Scroll Animations
 // ═══════════════════════════════════════════
-const observerOptions = {
-    threshold: 0.1,
-    rootMargin: '0px 0px -50px 0px'
-};
+// Wat in beeld komt, schuift tevoorschijn. We meten dat zelf bij het scrollen
+// in plaats van het aan een IntersectionObserver over te laten: die melding
+// komt niet in elke browser of omgeving door, en dan blijft de tekst op
+// opacity 0 staan. Zo is de sectie altijd te lezen.
+let nogTeOnthullen = [...document.querySelectorAll('.fade-in')];
 
-const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-        }
+function onthulWatInBeeldStaat() {
+    if (!nogTeOnthullen.length) return;
+
+    const grens = window.innerHeight - 50;
+
+    nogTeOnthullen = nogTeOnthullen.filter((el) => {
+        const box = el.getBoundingClientRect();
+        const inBeeld = box.top < grens && box.bottom > 0;
+        if (inBeeld) el.classList.add('visible');
+        return !inBeeld;
     });
-}, observerOptions);
+}
 
-document.querySelectorAll('.fade-in').forEach(el => {
-    observer.observe(el);
-});
+// Geen requestAnimationFrame: dat wacht op een beeldtick, en als die uitblijft
+// blijft de tekst onzichtbaar. Tien elementen meten is op zichzelf al snel.
+window.addEventListener('scroll', onthulWatInBeeldStaat, { passive: true });
+window.addEventListener('resize', onthulWatInBeeldStaat);
+window.addEventListener('load', onthulWatInBeeldStaat);
+window.addEventListener('pageshow', onthulWatInBeeldStaat);
+onthulWatInBeeldStaat();
 
 // ═══════════════════════════════════════════
 // Image Fade-in on Load
@@ -367,19 +377,11 @@ galleryItems.forEach((item, index) => {
     const paginas = item.dataset.pages ? item.dataset.pages.split('|') : null;
     const titel = item.dataset.titel || img.alt || 'afbeelding ' + (index + 1);
 
-    // Een klikbare div is met een toetsenbord niet te bereiken; zo wel.
-    item.setAttribute('role', 'button');
-    item.setAttribute('tabindex', '0');
+    // De tegel is een echte <button>, dus Enter en spatie werken al vanzelf.
     item.setAttribute('aria-label', (paginas ? 'Blader door: ' : 'Vergroot: ') + titel);
 
     const open = () => (paginas ? openSet(paginas, titel) : openLightbox(actieveItems.indexOf(item)));
     item.addEventListener('click', open);
-    item.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            open();
-        }
-    });
 });
 
 // Close lightbox
@@ -391,6 +393,46 @@ lightbox.addEventListener('click', (e) => {
 // Navigate through images
 prevBtn.addEventListener('click', showPrevImage);
 nextBtn.addEventListener('click', showNextImage);
+
+// ═══════════════════════════════════════════
+// Vegen door de foto's (telefoon en tablet)
+// ═══════════════════════════════════════════
+// Een korte horizontale veeg gaat naar de vorige of volgende foto. Een tik
+// (bijna geen beweging) of een verticale beweging doet niets, zodat je niet
+// per ongeluk doorschiet als je alleen even naar de foto kijkt.
+const VEEG_MINIMAAL = 45;   // pixels voordat het als veeg telt
+let veegStartX = 0;
+let veegStartY = 0;
+let veegBezig = false;
+
+lightbox.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) {   // twee vingers (zoomen): geen veeg
+        veegBezig = false;
+        return;
+    }
+    veegStartX = e.touches[0].clientX;
+    veegStartY = e.touches[0].clientY;
+    veegBezig = true;
+}, { passive: true });
+
+lightbox.addEventListener('touchend', (e) => {
+    if (!veegBezig) return;
+    veegBezig = false;
+
+    const raak = e.changedTouches[0];
+    const dx = raak.clientX - veegStartX;
+    const dy = raak.clientY - veegStartY;
+
+    if (Math.abs(dx) < VEEG_MINIMAAL) return;        // tik, geen veeg
+    if (Math.abs(dx) < Math.abs(dy)) return;         // vooral verticaal
+
+    if (dx < 0) showNextImage();                     // naar links = volgende
+    else showPrevImage();                            // naar rechts = vorige
+}, { passive: true });
+
+lightbox.addEventListener('touchcancel', () => {
+    veegBezig = false;
+}, { passive: true });
 
 // ═══════════════════════════════════════════
 // Filter op categorie (de url onthoudt je keuze)
@@ -518,6 +560,34 @@ document.querySelectorAll('.nav-links a').forEach(link => {
         document.body.style.overflow = '';
     });
 });
+
+// ═══════════════════════════════════════════
+// De naam: letters komen één voor één omhoog
+// ═══════════════════════════════════════════
+// De naam staat gewoon in de HTML; pas als dit script loopt wordt hij in losse
+// letters gehakt. Zonder JavaScript lees je dus dezelfde naam, zonder animatie.
+const animatedName = document.querySelector('.animated-name');
+
+if (animatedName) {
+    // Voor een schermlezer blijft de h1 één naam, de losse letters zijn beeld
+    animatedName.setAttribute('aria-label', animatedName.textContent.replace(/\s+/g, ' ').trim());
+
+    let volgnummer = 0;
+    animatedName.querySelectorAll('.name-line').forEach((regel) => {
+        const tekst = regel.textContent;
+        regel.textContent = '';
+        regel.setAttribute('aria-hidden', 'true');
+
+        [...tekst].forEach((teken) => {
+            const letter = document.createElement('span');
+            letter.className = 'letter';
+            letter.textContent = teken;
+            letter.style.setProperty('--i', volgnummer);
+            volgnummer += 1;
+            regel.appendChild(letter);
+        });
+    });
+}
 
 // ═══════════════════════════════════════════
 // Audio Visualizer Player
