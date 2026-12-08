@@ -17,6 +17,12 @@
     }
 }
 
+/* Tekst die je selecteert wordt paars in plaats van het standaard blauw */
+::selection {
+    background: rgba(95, 13, 242, 0.24);
+    color: inherit;
+}
+
 /* Toetsenbord: altijd een zichtbare rand, ook op de paarse knoppen */
 :focus-visible {
     outline: 3px solid var(--purple);
@@ -29,7 +35,7 @@ a,
 button,
 input,
 textarea,
-.audio-visualizer {
+.audio-control {
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
 }
@@ -62,6 +68,23 @@ h3 {
         #5f0df2 0%, #7b2ff7 16.667%, #2d6bff 33.333%, #7b2ff7 50%,
         #5f0df2 66.667%, #7b2ff7 83.333%, #2d6bff 100%);
 
+    /* Voor de knoppen: drie zachte kleurvlokken (blauw, violet, paars) in
+       plaats van één balk die van links naar rechts schuift. Elke vlok loopt
+       aan de rand over in de eigen kleur met alpha 0, dus er komt geen grijze
+       rand tussen de kleuren. */
+    --blob-layer:
+        radial-gradient(closest-side, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 100%),
+        radial-gradient(closest-side, #2d6bff 0%, rgba(45, 107, 255, 0) 100%),
+        radial-gradient(closest-side, #7b2ff7 0%, rgba(123, 47, 247, 0) 100%),
+        radial-gradient(closest-side, #5f0df2 0%, rgba(95, 13, 242, 0) 100%);
+    --blob-tijd: 15s;
+
+    /* De zachte hoekgloed: paars linksonder, blauw rechtsboven. De home page
+       gebruikt hem vol, de contact-sectie dezelfde vorm maar zwakker. */
+    --gloed:
+        radial-gradient(circle at 20% 80%, rgba(95, 13, 242, 0.18) 0%, transparent 45%),
+        radial-gradient(circle at 80% 20%, rgba(45, 107, 255, 0.16) 0%, transparent 45%);
+
     /* Licht thema: dit zijn de namen die de pagina echt gebruikt */
     color-scheme: light;
     --bg: #ffffff;
@@ -75,8 +98,8 @@ h3 {
     --placeholder: #aaaaaa;
     --media-bg: #ececec;
     --chip-line: rgba(95, 13, 242, 0.18);
-    --nav-bg: rgba(255, 255, 255, 0.95);
-    --menu-bg: rgba(255, 255, 255, 0.98);
+    --nav-bg: #ffffff;
+    --menu-bg: #ffffff;
     --footer-bg: #111111;
     --footer-text: #ffffff;
     --card-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
@@ -116,8 +139,8 @@ html[data-theme="dark"] {
     --placeholder: #83839a;
     --media-bg: #1e1e29;
     --chip-line: rgba(139, 92, 246, 0.35);
-    --nav-bg: rgba(11, 11, 16, 0.9);
-    --menu-bg: rgba(17, 17, 25, 0.99);
+    --nav-bg: #0b0b10;
+    --menu-bg: #111119;
     --footer-bg: #06060a;
     --footer-text: #dcdce6;
     --card-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
@@ -128,31 +151,100 @@ html[data-theme="dark"] {
 }
 
 /* ═══════════════════════════════════════════
-   Thema-knop (licht / donker)
+   De knoppen in de bovenbalk: muziek, thema, geluid
 ══════════════════════════════════════════ */
-.theme-toggle {
+/* Alle drie zijn ze een gevulde bel met de kleurvlokken van de merklaag; de
+   muziekknop zelf staat verderop (met het volumepaneel erbij). */
+.theme-toggle,
+.sound-toggle {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     width: 42px;
     height: 42px;
     padding: 0;
-    background: transparent;
-    border: 1.5px solid var(--line);
+    background: #5f0df2;
+    border: 1.5px solid transparent;
     border-radius: 50%;
-    color: var(--text);
+    color: #ffffff;
     cursor: pointer;
     flex-shrink: 0;
-    transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+    box-shadow: 0 4px 18px rgba(95, 13, 242, 0.35);
+    transition: filter 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
 }
 
-.theme-toggle:hover {
+/* Alle drie de knoppen in de balk reageren hetzelfde: twee pixels omhoog, een
+   diepere schaduw en iets helderder — hetzelfde teken als de CV-knop. */
+.audio-visualizer:hover,
+.theme-toggle:hover,
+.sound-toggle:hover {
+    filter: brightness(1.12);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(95, 13, 242, 0.45);
+}
+
+/* De vlokkenlaag onder de bel. Elk van de drie begint op een ander moment in
+   de beweging, zodat ze niet als één blok heen en weer schuiven. */
+.audio-visualizer::before,
+.theme-toggle::before,
+.sound-toggle::before {
+    content: "";
+    position: absolute;
+    inset: -50%;
+    z-index: -1;
+    background-image: var(--blob-layer);
+    background-repeat: no-repeat;
+    background-size: 34% 34%, 48% 48%, 66% 66%, 92% 92%;
+    background-position: 32% 74%, 74% 22%, 20% 34%, 55% 60%;
+    animation: blopDrift var(--blob-tijd) var(--ease-soft) infinite alternate;
+    pointer-events: none;
+}
+
+.theme-toggle::before {
+    background-size: 38% 38%, 52% 52%, 64% 64%, 88% 88%;
+    background-position: 62% 30%, 26% 70%, 74% 62%, 44% 48%;
+    animation-delay: -5s;
+    animation-duration: 16s;
+}
+
+.sound-toggle::before {
+    background-size: 32% 32%, 46% 46%, 70% 70%, 92% 92%;
+    background-position: 26% 62%, 70% 34%, 30% 24%, 64% 66%;
+    animation-delay: -10s;
+    animation-duration: 18s;
+}
+
+/* Uit is uit: muziek en geluid zijn alleen gevuld als ze aan staan, anders
+   blijven het rustige cirkels met alleen een rand. Het thema is geen aan/uit-
+   schakelaar maar een keuze, dus die knop is in beide standen gekleurd. */
+.audio-visualizer:not(.playing),
+.sound-toggle[aria-pressed="false"] {
+    background: transparent;
+    border-color: var(--line);
+    color: var(--text);
+    box-shadow: none;
+}
+
+.audio-visualizer:not(.playing)::before,
+.sound-toggle[aria-pressed="false"]::before {
+    display: none;
+}
+
+.audio-visualizer:not(.playing):hover,
+.sound-toggle[aria-pressed="false"]:hover {
     border-color: var(--purple);
     color: var(--purple);
     background: rgba(95, 13, 242, 0.08);
+    /* Ook in de rustige stand komt hij omhoog, met een lichtere schaduw dan
+       de gevulde knop: hij is dan immers ook lichter. */
+    box-shadow: 0 6px 16px rgba(95, 13, 242, 0.22);
 }
 
-.theme-toggle svg {
+.theme-toggle svg,
+.sound-toggle svg {
     width: 20px;
     height: 20px;
     display: block;
@@ -171,6 +263,20 @@ html[data-theme="dark"] .theme-toggle .icon-moon {
     display: none;
 }
 
+/* De geluidsknop toont wat er nú is: luidspreker met streepjes als het geluid
+   aan staat, een doorgestreepte luidspreker als het uit staat. */
+.sound-toggle .icon-silent {
+    display: none;
+}
+
+.sound-toggle[aria-pressed="false"] .icon-sound {
+    display: none;
+}
+
+.sound-toggle[aria-pressed="false"] .icon-silent {
+    display: block;
+}
+
 /* ═══════════════════════════════════════════
    Het merkverloop: paars → blauw, één kant op
 ══════════════════════════════════════════ */
@@ -181,6 +287,27 @@ html[data-theme="dark"] .theme-toggle .icon-moon {
 
     to {
         background-position: 100% 50%;
+    }
+}
+
+/* De vlokkenlaag onder de knoppen drijft rond, kantelt een beetje en wordt
+   intussen iets groter en kleiner. Alleen transform: dat kan de browser op de
+   grafische kaart doen, zonder de knop opnieuw te tekenen. */
+@keyframes blopDrift {
+    0% {
+        transform: translate3d(-10%, -6%, 0) scale(1) rotate(0deg);
+    }
+
+    35% {
+        transform: translate3d(4%, 7%, 0) scale(1.16) rotate(6deg);
+    }
+
+    70% {
+        transform: translate3d(9%, -3%, 0) scale(1.06) rotate(-4deg);
+    }
+
+    100% {
+        transform: translate3d(-3%, 6%, 0) scale(1.12) rotate(3deg);
     }
 }
 
@@ -215,8 +342,15 @@ html[data-theme="dark"] .theme-toggle .icon-moon {
 
 html {
     scroll-behavior: smooth;
-    /* De navigatiebalk staat vast: zonder deze marge schuift een kop eronder */
-    scroll-padding-top: 5.5rem;
+}
+
+/* De navigatiebalk staat vast. Elke sectie houdt daarom ruimte vrij op het
+   moment dat je ernaartoe springt, zodat de sectiekop er netjes onder begint
+   in plaats van erachter te verdwijnen. De marge staat op de secties zelf
+   (scroll-margin-top) en niet op de pagina (scroll-padding-top): dat laatste
+   werkt niet in elke browser, deze wel. Aan de layout verandert het niets. */
+section[id] {
+    scroll-margin-top: 6.5rem;   /* balk is 91 px hoog, plus wat lucht */
 }
 
 body {
@@ -366,9 +500,11 @@ body {
 }
 
 .nav-cv-btn {
-    background: var(--gradient-flow);
-    background-size: 300% 100%;
-    animation: gradientLoop 18s linear infinite;
+    /* block + fit-content: op een inline-element werkt overflow: hidden niet,
+       en dan loopt de vlokkenlaag buiten de knop als een grote paarse gloed. */
+    display: block;
+    width: fit-content;
+    line-height: 1.2;
     color: white;
     padding: 0.6rem 1.4rem;
     border-radius: 50px;
@@ -376,7 +512,7 @@ body {
     font-weight: 600;
     font-size: 0.9rem;
     transition: background 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
-    box-shadow: 0 2px 10px rgba(95, 13, 242, 0.3);
+    box-shadow: 0 1px 3px rgba(95, 13, 242, 0.18);
 }
 
 .nav-cv-btn::after {
@@ -387,7 +523,7 @@ body {
     color: #ffffff !important;
     filter: brightness(1.1);
     transform: translateY(-2px);
-    box-shadow: 0 4px 20px rgba(95, 13, 242, 0.4);
+    box-shadow: 0 3px 10px rgba(95, 13, 242, 0.22);
 }
 
 /* ═══════════════════════════════════════════
@@ -399,9 +535,7 @@ body {
     height: 4px;
     border-radius: 2px;
     background: rgba(95, 13, 242, 0.3);
-    outline: none;
     cursor: pointer;
-    transition: width 0.3s ease;
 }
 
 .volume-slider::-webkit-slider-thumb {
@@ -441,7 +575,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--bg);
+    background-color: var(--bg);
     position: relative;
     overflow: hidden;
 }
@@ -460,9 +594,7 @@ body {
     content: '';
     position: absolute;
     inset: 0;
-    background:
-        radial-gradient(circle at 20% 80%, rgba(95, 13, 242, 0.18) 0%, transparent 45%),
-        radial-gradient(circle at 80% 20%, rgba(45, 107, 255, 0.16) 0%, transparent 45%);
+    background: var(--gloed);
     opacity: 0.2;
     transition: opacity 320ms ease;
 }
@@ -968,7 +1100,7 @@ html[data-theme="dark"] .about-photo-wrap::before {
    Gallery Section - Masonry Layout
 ══════════════════════════════════════════ */
 .gallery {
-    background: var(--bg);
+    background-color: var(--bg);
     position: relative;
 }
 
@@ -1014,12 +1146,9 @@ html[data-theme="dark"] .about-photo-wrap::before {
     transform: translateY(-1px);
 }
 
-/* Alleen de gekozen knop heeft een verloop; dat verloop schuift rustig door,
-   net als bij de paarse balk. De knoppen zelf blijven stil staan. */
+/* Alleen de gekozen knop is gevuld met de kleurvlokken van de merklaag; de
+   knoppen zelf blijven stil staan, alleen de kleur eronder drijft. */
 .filter-chip[aria-pressed="true"] {
-    background: var(--gradient-flow);
-    background-size: 300% 100%;
-    animation: gradientLoop 12s linear infinite;
     border-color: transparent;
     color: var(--white);
 }
@@ -1332,6 +1461,7 @@ html[data-theme="dark"] .about-photo-wrap::before {
 }
 
 .social-card {
+    position: relative;
     background: var(--card);
     padding: 2rem;
     border-radius: 16px;
@@ -1344,17 +1474,60 @@ html[data-theme="dark"] .about-photo-wrap::before {
     transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
 }
 
-.social-card:hover {
+/* De gloed volgt de vorm van het kaartje: een dunne paarse rand die precies
+   langs de afronding loopt, met daarachter een zachte halo in plaats van één
+   grote waas. Hij komt op bij hover en ademt dan heel rustig mee. */
+.social-card::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow:
+        0 0 0 1px rgba(95, 13, 242, 0.25),
+        0 4px 12px -4px rgba(95, 13, 242, 0.28),
+        0 16px 32px -16px rgba(95, 13, 242, 0.5);
+    opacity: 0;
+    transition: opacity 0.45s ease;
+}
+
+/* Op licht valt de gloed sneller op, dus hij is er wel maar zwakker — en hij
+   staat niet meer alleen onder het kaartje: alle drie de lagen hebben geen
+   verschuiving, zodat het licht gelijkmatig om de hele rand heen komt en niet
+   als een veeg onderaan blijft hangen. */
+html[data-theme="light"] .social-card::after {
+    box-shadow:
+        0 0 0 1px rgba(95, 13, 242, 0.3),
+        0 0 12px 0 rgba(95, 13, 242, 0.18),
+        0 0 30px 2px rgba(95, 13, 242, 0.12);
+}
+
+/* Hover en toetsenbordfocus doen hetzelfde: het kaartje licht op en komt omhoog,
+   zodat je met Tab dezelfde beweging voelt als met de muis. */
+.social-card:hover,
+.social-card:focus-visible {
     transform: translateY(-8px);
-    box-shadow: 0 20px 40px rgba(95, 13, 242, 0.15);
+}
+
+.social-card:hover::after,
+.social-card:focus-visible::after {
+    animation: socialGloed 4.2s ease-in-out infinite;
+}
+
+@keyframes socialGloed {
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.55;
+    }
 }
 
 .social-icon {
     width: 60px;
     height: 60px;
-    background: var(--gradient-flow);
-    background-size: 300% 100%;
-    animation: gradientLoop 18s linear infinite;
     border-radius: 12px;
     display: flex;
     align-items: center;
@@ -1365,23 +1538,24 @@ html[data-theme="dark"] .about-photo-wrap::before {
     transition: transform 0.3s ease;
 }
 
-.social-card:hover .social-icon {
+.social-card:hover .social-icon,
+.social-card:focus-visible .social-icon {
     transform: scale(1.1);
 }
 
-/* Elk icoon staat op een ander punt in het lopende verloop, zodat ze niet
-   alle vier dezelfde kleur hebben. De vertraging is negatief: het icoon
-   begint meteen te lopen, maar al verderop in het verloop. */
-.socials-grid .social-card:nth-child(2) .social-icon {
-    animation-delay: -4.5s;
+/* Elk icoon begint op een ander moment in de beweging, zodat de vier vlokken
+   niet tegelijk dezelfde kant op drijven. Negatief, dus ze beginnen meteen
+   maar al verderop in hun ronde. */
+.socials-grid .social-card:nth-child(2) .social-icon::before {
+    animation-delay: -3.75s;
 }
 
-.socials-grid .social-card:nth-child(3) .social-icon {
-    animation-delay: -9s;
+.socials-grid .social-card:nth-child(3) .social-icon::before {
+    animation-delay: -7.5s;
 }
 
-.socials-grid .social-card:nth-child(4) .social-icon {
-    animation-delay: -13.5s;
+.socials-grid .social-card:nth-child(4) .social-icon::before {
+    animation-delay: -11.25s;
 }
 
 .social-card span {
@@ -1395,6 +1569,28 @@ html[data-theme="dark"] .about-photo-wrap::before {
 ══════════════════════════════════════════ */
 .contact {
     background: var(--bg);
+    /* Nodig zodat de gloed hieronder achter de inhoud kan liggen en niet
+       over de titel en het formulier heen valt. */
+    isolation: isolate;
+}
+
+/* Dezelfde gloed als op de home page, maar een stuk rustiger: die twee hoeken
+   zijn daar één groot vlak waard, hier staan een titel en een formulier op een
+   veel kleiner stuk, dus hij blijft zachter en onder de inhoud. */
+.contact::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--gloed);
+    opacity: 0.12;
+    transition: opacity 320ms ease;
+}
+
+/* Op donker doet de hero-gloed bijna vol mee; hier blijft hij ook dan onder de
+   helft daarvan, zodat het contactvlak rustig blijft. */
+html[data-theme="dark"] .contact::before {
+    opacity: 0.42;
 }
 
 .contact-form {
@@ -1434,9 +1630,6 @@ html[data-theme="dark"] .about-photo-wrap::before {
 .btn {
     display: inline-block;
     padding: 1rem 2.5rem;
-    background: var(--gradient-flow);
-    background-size: 300% 100%;
-    animation: gradientLoop 18s linear infinite;
     color: var(--white);
     text-decoration: none;
     font-weight: 600;
@@ -1454,6 +1647,70 @@ html[data-theme="dark"] .about-photo-wrap::before {
 
 .btn:active {
     transform: translateY(-1px);
+}
+
+/* ═══════════════════════════════════════════
+   De knoppen: kleurvlokken in plaats van een schuivende balk
+══════════════════════════════════════════ */
+/* De knop zelf houdt één merkkleur; daaronder ligt een laag die groter is dan
+   de knop (inset is negatief) met drie zachte vlokken. Die laag drijft rond,
+   waardoor de kleuren als bubbels door elkaar schuiven. Doordat de laag groter
+   is dan de knop, komt er nooit een rand of een leeg stuk in beeld. */
+.btn,
+.nav-cv-btn,
+.filter-chip[aria-pressed="true"],
+.social-icon {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: #5f0df2;
+}
+
+.btn::before,
+.nav-cv-btn::before,
+.filter-chip[aria-pressed="true"]::before,
+.social-icon::before {
+    content: "";
+    position: absolute;
+    inset: -50%;
+    z-index: -1;
+    background-image: var(--blob-layer);
+    background-repeat: no-repeat;
+    background-size: 34% 34%, 48% 48%, 66% 66%, 92% 92%;
+    background-position: 32% 74%, 74% 22%, 20% 34%, 55% 60%;
+    animation: blopDrift var(--blob-tijd) var(--ease-soft) infinite alternate;
+    pointer-events: none;
+    will-change: transform;
+}
+
+/* Elke knop krijgt zijn eigen vlokken: andere plekken, andere maat en een
+   ander tempo. Zo bewegen twee knoppen nooit hetzelfde en zie je aan de
+   beweging waar je bent. */
+.btn::before {
+    background-size: 36% 36%, 50% 50%, 68% 68%, 94% 94%;
+    background-position: 40% 70%, 70% 30%, 25% 45%, 58% 58%;
+    animation-delay: -11s;
+    animation-duration: 16s;
+}
+
+.nav-cv-btn::before {
+    background-size: 40% 40%, 55% 55%, 70% 70%, 90% 90%;
+    background-position: 68% 28%, 22% 68%, 80% 74%, 40% 40%;
+    animation-delay: -4s;
+    animation-duration: 17s;
+}
+
+.filter-chip[aria-pressed="true"]::before {
+    background-size: 30% 30%, 52% 52%, 62% 62%, 88% 88%;
+    background-position: 18% 30%, 78% 62%, 40% 84%, 62% 34%;
+    animation-delay: -8s;
+    animation-duration: 14s;
+}
+
+.social-icon::before {
+    background-size: 38% 38%, 54% 54%, 66% 66%, 92% 92%;
+    background-position: 64% 70%, 30% 26%, 76% 40%, 48% 62%;
+    animation-duration: 15s;
 }
 
 /* ═══════════════════════════════════════════
@@ -1490,126 +1747,105 @@ footer {
 }
 
 /* ═══════════════════════════════════════════
-   Audio Visualizer Player
+   Muziekknop
 ══════════════════════════════════════════ */
-.audio-visualizer {
+/* Eén ronde knop, even groot als de thema- en geluidsknop ernaast, zodat de
+   bovenbalk één rij van drie wordt. Uit is hij een rand met een play-teken;
+   aan is hij gevuld met dezelfde kleurvlokken als de andere knoppen en staat
+   er een pauzeteken in. Het volume zit in een klein paneel onder de knop. */
+.audio-control {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 0.8rem;
-    padding: 0.5rem 1rem;
-    background: rgba(95, 13, 242, 0.05);
-    border-radius: 50px;
-    cursor: pointer;
-    transition: background 0.3s ease;
-    position: relative;
-    min-width: 40px;
-    justify-content: center;
+    flex-shrink: 0;
 }
 
-.audio-visualizer:hover {
-    background: rgba(95, 13, 242, 0.1);
+.audio-visualizer {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    background: #5f0df2;
+    border: 1.5px solid transparent;
+    border-radius: 50%;
+    color: #ffffff;
+    cursor: pointer;
+    flex-shrink: 0;
+    box-shadow: 0 4px 18px rgba(95, 13, 242, 0.35);
+    transition: filter 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
 }
 
 .visualizer-icon {
-    width: 24px;
-    height: 24px;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: opacity 0.3s ease;
+    width: 22px;
+    height: 22px;
 }
 
 .visualizer-icon svg {
-    width: 20px;
-    height: 20px;
-    fill: var(--purple);
-    transition: opacity 0.3s ease;
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
 }
 
 .visualizer-icon .pause-icon {
     display: none;
 }
 
-.visualizer-bars {
-    display: none;
-    align-items: flex-end;
-    gap: 3px;
-    height: 24px;
+/* Een driehoek staat optisch iets links van het midden; één pixel naar rechts
+   laat hem echt gecentreerd lijken. */
+.visualizer-icon .play-icon {
+    transform: translateX(1px);
 }
 
-.visualizer-bars .bar {
-    width: 4px;
-    background: linear-gradient(180deg, var(--purple), var(--purple-light));
-    border-radius: 2px;
-    animation: visualizerBounce 0.8s ease-in-out infinite;
-    transform-origin: bottom;
-}
-
-.visualizer-bars .bar:nth-child(1) { animation-delay: 0s; height: 40%; }
-.visualizer-bars .bar:nth-child(2) { animation-delay: 0.1s; height: 70%; }
-.visualizer-bars .bar:nth-child(3) { animation-delay: 0.2s; height: 100%; }
-.visualizer-bars .bar:nth-child(4) { animation-delay: 0.3s; height: 60%; }
-.visualizer-bars .bar:nth-child(5) { animation-delay: 0.4s; height: 80%; }
-.visualizer-bars .bar:nth-child(6) { animation-delay: 0.5s; height: 50%; }
-.visualizer-bars .bar:nth-child(7) { animation-delay: 0.6s; height: 90%; }
-.visualizer-bars .bar:nth-child(8) { animation-delay: 0.7s; height: 65%; }
-
-/* Playing state - show visualizer, hide icon */
-.audio-visualizer.playing .visualizer-icon {
+.audio-visualizer.playing .play-icon {
     display: none;
 }
 
-.audio-visualizer.playing .visualizer-bars {
-    display: flex;
-}
-
-/* Paused/Muted state - show play icon */
-.audio-visualizer.paused .visualizer-bars {
-    display: none;
-}
-
-.audio-visualizer.paused .visualizer-icon {
-    display: flex;
-}
-
-.audio-visualizer.paused .visualizer-icon .play-icon {
+.audio-visualizer.playing .pause-icon {
     display: block;
 }
 
-.audio-visualizer.paused .visualizer-icon .pause-icon {
-    display: none;
-}
-
-.visualizer-bars.playing .bar {
-    animation-play-state: running;
-}
-
-.visualizer-bars.paused .bar {
-    animation-play-state: paused;
-    height: 20%;
-    transition: height 0.3s ease;
-}
-
-@keyframes visualizerBounce {
-    0%, 100% { transform: scaleY(0.3); }
-    50% { transform: scaleY(1); }
-}
-
-/* Volume indicator in visualizer */
-.audio-visualizer .volume-control {
-    width: 0;
-    overflow: hidden;
-    transition: width 0.3s ease;
+/* Het volume: een klein paneel onder de knop */
+.volume-control {
+    position: absolute;
+    top: calc(100% + 12px);
+    left: 50%;
+    width: 132px;
+    padding: 0.75rem 0.9rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--card-shadow);
+    transform: translate(-50%, -6px);
     opacity: 0;
+    /* Niet visibility: hidden, want dan kan de schuif ook geen focus krijgen en
+       is hij met een toetsenbord niet te bereiken. Onzichtbaar maar wel
+       focusbaar, en zodra hij focus heeft schuift het paneel open. */
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 30;
 }
 
-.audio-visualizer:hover .volume-control {
-    width: 60px;
+/* Open bij hover. Met een toetsenbord opent hij bij de knop (maar niet na een
+   gewone muisklik) en zodra de schuif zelf focus heeft; die laatste regel
+   werkt in elke browser, ook zonder :has(). */
+.audio-control:hover .volume-control,
+.audio-control:has(.audio-visualizer:focus-visible) .volume-control,
+.volume-control:focus-within {
     opacity: 1;
+    pointer-events: auto;
+    transform: translate(-50%, 0);
 }
 
-.audio-visualizer .volume-slider {
-    width: 60px;
+.volume-slider {
+    width: 100%;
     height: 4px;
 }
 
@@ -1678,6 +1914,11 @@ footer {
         justify-content: space-between;
     }
 
+    /* Op mobiel is de balk lager (71 px), dus mag de marge kleiner */
+    section[id] {
+        scroll-margin-top: 5.5rem;
+    }
+
     .navbar-left {
         gap: 1rem;
     }
@@ -1686,7 +1927,7 @@ footer {
         font-size: 1.1rem;
     }
 
-    .audio-visualizer {
+    .audio-control {
         order: 2;
     }
 
@@ -1719,14 +1960,6 @@ footer {
 
     .nav-links a {
         font-size: 1.1rem;
-    }
-
-    .volume-slider {
-        width: 60px;
-    }
-
-    .volume-slider:hover {
-        width: 60px;
     }
 
 
@@ -1935,14 +2168,34 @@ footer {
         scale: 0.55;
     }
 
-    .theme-toggle {
+    .theme-toggle,
+    .sound-toggle,
+    .audio-visualizer {
         width: 38px;
         height: 38px;
     }
 
-    .theme-toggle svg {
+    .theme-toggle svg,
+    .sound-toggle svg {
         width: 18px;
         height: 18px;
+    }
+}
+
+/* Op de smalste telefoons (320 px) is er naast de naam, de muziek, het thema
+   en het geluid geen ruimte meer voor het menu. Alles gaat daar een maatje
+   kleiner en dichter op elkaar, zodat er niets van het scherm valt. */
+@media (max-width: 374px) {
+    .navbar {
+        padding: 1rem 1.25rem;
+    }
+
+    .navbar-left {
+        gap: 0.5rem;
+    }
+
+    .logo {
+        font-size: 1rem;
     }
 }
 

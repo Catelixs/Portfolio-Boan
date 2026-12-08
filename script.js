@@ -181,6 +181,9 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
             // Wie "beweging verminderen" aan heeft staan, springt meteen naar de
             // sectie in plaats van er rustig naartoe te schuiven.
             const geenBeweging = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            // Staat het mobiele menu nog open, dan houdt dat de pagina op slot en
+            // kan de browser niet schuiven. Eerst dicht, dan pas springen.
+            sluitMenu();
             target.scrollIntoView({
                 behavior: geenBeweging ? 'instant' : 'smooth',
                 block: 'start'
@@ -289,57 +292,119 @@ let currentIndex = 0;
 
 let focusVoorLightbox = null;
 
-// Een "set" is een werk met meerdere pagina's (magazine, flyer, kaartje, expo).
-// Dan blader je binnen dat werk in plaats van door de hele gallery.
-let setPaginas = null;
-let setTitel = '';
+// Alles wat je op dat moment ziet, achter elkaar: een werk met meerdere
+// pagina's levert elke pagina apart. Zo loop je na de laatste pagina van een
+// werk vanzelf door naar het volgende werk, in plaats van binnen dat ene werk
+// rond te blijven hangen.
+let reeks = [];
 
-function toonBeeld() {
-    if (setPaginas) {
-        lightboxImg.src = setPaginas[currentIndex];
-        lightboxImg.alt = `${setTitel}, pagina ${currentIndex + 1} van ${setPaginas.length}`;
-        lightboxCounter.textContent = `${currentIndex + 1} / ${setPaginas.length}`;
-        return;
+function bouwReeks() {
+    const lijst = [];
+
+    actieveItems.forEach((item) => {
+        const img = item.querySelector('img');
+        const titel = item.dataset.titel || img.alt;
+        const paginas = item.dataset.pages ? item.dataset.pages.split('|') : null;
+
+        if (paginas) {
+            paginas.forEach((bron, p) => {
+                lijst.push({
+                    bron,
+                    alt: `${titel}, pagina ${p + 1} van ${paginas.length}`,
+                });
+            });
+        } else {
+            // In de tegel staat een kleinere versie; in de lightbox de volledige.
+            lijst.push({ bron: img.dataset.vol || img.src, alt: img.alt });
+        }
+    });
+
+    return lijst;
+}
+
+// Waar begint deze tegel in de reeks? Alles vóór hem telt zijn pagina's mee.
+function beginVan(item) {
+    let i = 0;
+    const tot = actieveItems.indexOf(item);
+
+    for (let n = 0; n < tot; n++) {
+        const vorige = actieveItems[n];
+        i += vorige.dataset.pages ? vorige.dataset.pages.split('|').length : 1;
     }
 
-    const img = actieveItems[currentIndex].querySelector('img');
-    lightboxImg.src = img.src;
-    lightboxImg.alt = img.alt;
-    lightboxCounter.textContent = `${currentIndex + 1} / ${actieveItems.length}`;
+    return i;
+}
+
+function toonBeeld() {
+    const beeld = reeks[currentIndex];
+    lightboxCounter.textContent = `${currentIndex + 1} / ${reeks.length}`;
+    wisselBeeld(beeld.bron, beeld.alt);
+    laadBurenVoor();
+}
+
+// Het nieuwe beeld wordt eerst opgehaald en pas daarna verwisseld. Zo blijft de
+// huidige foto staan terwijl de volgende binnenkomt, in plaats van een lege
+// flits. De teller is er voor als je snel doorklikt: alleen de laatste telt.
+let wisselTeller = 0;
+
+function wisselBeeld(bron, alt) {
+    const beurt = ++wisselTeller;
+
+    const plaats = () => {
+        if (beurt !== wisselTeller) return;
+
+        lightboxImg.src = bron;
+        lightboxImg.alt = alt;
+
+        // Mini-animatie bij het wisselen: het beeld komt terug uit zijn eigen
+        // maat en fadet in. Staat beweging uit, dan gebeurt dit niet.
+        const rustig = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!rustig && lightboxImg.animate) {
+            lightboxImg.animate(
+                [
+                    { opacity: 0, transform: 'scale(0.985)' },
+                    { opacity: 1, transform: 'scale(1)' },
+                ],
+                { duration: 240, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
+            );
+        }
+    };
+
+    const voor = new Image();
+    voor.onload = plaats;
+    voor.onerror = plaats;
+    voor.src = bron;
+}
+
+// De buren alvast binnenhalen, zodat doorbladeren meteen doorloopt.
+function laadBurenVoor() {
+    if (reeks.length < 2) return;
+
+    [currentIndex + 1, currentIndex - 1].forEach((i) => {
+        const plek = (i + reeks.length) % reeks.length;
+        const vast = new Image();
+        vast.src = reeks[plek].bron;
+    });
 }
 
 function aantalBeelden() {
-    return setPaginas ? setPaginas.length : actieveItems.length;
+    return reeks.length;
 }
 
-function openSet(paginas, titel) {
-    setPaginas = paginas;
-    setTitel = titel;
-    currentIndex = 0;
-    focusVoorLightbox = document.activeElement;
-    toonBeeld();
-    lightbox.classList.add('active');
-    document.body.style.overflow = 'hidden';
-    closeBtn.focus();
-    cursor.style.borderColor = '#ffffff';
-    cursorDot.style.background = '#ffffff';
-}
-
-function openLightbox(index) {
-    setPaginas = null;
-    setTitel = '';
-    currentIndex = index;
+function openBij(item) {
+    reeks = bouwReeks();
+    currentIndex = beginVan(item);
     focusVoorLightbox = document.activeElement;
     toonBeeld();
     lightbox.classList.add('active');
     document.body.style.overflow = 'hidden';
     closeBtn.focus();
 
-    // Maak cursor wit in lightbox
+    // De cursor wordt wit in de lightbox, zodat hij op het donkere vlak te
+    // zien blijft.
     cursor.style.borderColor = '#ffffff';
     cursorDot.style.background = '#ffffff';
 
-    // Re-apply hover effects for lightbox buttons
     const lightboxButtons = document.querySelectorAll('.lightbox-close, .lightbox-nav');
     lightboxButtons.forEach(el => {
         el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
@@ -350,8 +415,7 @@ function openLightbox(index) {
 function closeLightbox() {
     lightbox.classList.remove('active');
     document.body.style.overflow = '';
-    setPaginas = null;
-    setTitel = '';
+    reeks = [];
 
     // Terug naar de foto die je openklikte, niet naar boven aan de pagina
     if (focusVoorLightbox) {
@@ -383,8 +447,9 @@ galleryItems.forEach((item, index) => {
     // De tegel is een echte <button>, dus Enter en spatie werken al vanzelf.
     item.setAttribute('aria-label', (paginas ? 'Blader door: ' : 'Vergroot: ') + titel);
 
-    const open = () => (paginas ? openSet(paginas, titel) : openLightbox(actieveItems.indexOf(item)));
-    item.addEventListener('click', open);
+    // Welke tegel je ook aanklikt, je komt in dezelfde doorlopende reeks
+    // terecht: eerst alle pagina's van dit werk, daarna het volgende werk.
+    item.addEventListener('click', () => openBij(item));
 });
 
 // Close lightbox
@@ -541,6 +606,16 @@ function zetMenu(open) {
     document.body.style.overflow = open ? 'hidden' : '';
 }
 
+// Menu dicht en de pagina weer scrollbaar. De sectielinks gebruiken dit ook,
+// zodat ze pas schuiven als het menu de pagina niet meer op slot houdt.
+function sluitMenu() {
+    if (!hamburger || !navLinks) return;
+    hamburger.classList.remove('active');
+    navLinks.classList.remove('active');
+    hamburger.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+}
+
 if (hamburger) {
     hamburger.addEventListener('click', () => {
         zetMenu(!navLinks.classList.contains('active'));
@@ -556,12 +631,7 @@ if (hamburger) {
 
 // Sluit menu bij klik op link
 document.querySelectorAll('.nav-links a').forEach(link => {
-    link.addEventListener('click', () => {
-        hamburger?.classList.remove('active');
-        navLinks.classList.remove('active');
-        hamburger?.setAttribute('aria-expanded', 'false');
-        document.body.style.overflow = '';
-    });
+    link.addEventListener('click', sluitMenu);
 });
 
 // ═══════════════════════════════════════════
@@ -598,7 +668,6 @@ if (animatedName) {
 const bgAudio = document.getElementById('bg-audio');
 const audioVisualizer = document.getElementById('audio-visualizer');
 const volumeSlider = document.getElementById('volume-slider');
-const visualizerBars = document.querySelector('.visualizer-bars');
 
 // State
 let isMuted = true;
@@ -666,9 +735,7 @@ function fadeVolume(targetVol, duration = 1000) {
 
 // Klik op visualizer = play/pause
 if (audioVisualizer) {
-    audioVisualizer.addEventListener('click', (e) => {
-        if (e.target.classList.contains('volume-slider')) return;
-
+    audioVisualizer.addEventListener('click', () => {
         if (!audioStarted) {
             bgAudio.play().then(() => {
                 audioStarted = true;
@@ -692,16 +759,6 @@ if (audioVisualizer) {
             volumeSlider.value = 0;
         }
         updateVisualizer();
-    });
-}
-
-// Toetsenbord: Enter of spatie doet hetzelfde als een klik
-if (audioVisualizer) {
-    audioVisualizer.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            audioVisualizer.click();
-        }
     });
 }
 
@@ -739,6 +796,114 @@ function updateVisualizer() {
 
 // Initial state - start met play icon
 audioVisualizer?.classList.add('paused');
+
+// ═══════════════════════════════════════════
+// Geluidjes: klik en thema-sweep
+// ═══════════════════════════════════════════
+// Twee korte geluiden uit assets/audio. De stilte aan het begin is eruit
+// geknipt, zodat je ze hoort op het moment dat je klikt.
+//
+// Wie geen geluid wil, zet het uit met de knop naast het thema. Die keuze
+// blijft bewaard, net als het thema zelf.
+let geluidAan = true;
+try {
+    geluidAan = localStorage.getItem('geluid') !== 'uit';
+} catch (fout) { /* niets */ }
+//
+// De klik is één bestand, maar we spelen hem nooit twee keer hetzelfde af:
+// de toonhoogte en het volume verschillen telkens een beetje. Zo klinkt een
+// rij klikken niet als een stempel. Vijf spelers naast elkaar, zodat snel
+// doorklikken elkaar niet afkapt.
+const klikSpelers = Array.from({ length: 5 }, () => {
+    const speler = new Audio('assets/audio/click.wav');
+    speler.preload = 'auto';
+    // Zonder dit houdt de browser de toonhoogte gelijk en klinkt alleen het
+    // tempo anders; nu verschuift de toon mee met de snelheid.
+    speler.preservesPitch = false;
+    speler.mozPreservesPitch = false;
+    speler.webkitPreservesPitch = false;
+    return speler;
+});
+let klikBeurt = 0;
+
+function speelKlik() {
+    if (!geluidAan) return;
+
+    const speler = klikSpelers[klikBeurt];
+    klikBeurt = (klikBeurt + 1) % klikSpelers.length;
+
+    // Iets lager of hoger, en nooit even hard.
+    speler.playbackRate = 0.92 + Math.random() * 0.16;
+    speler.volume = 0.12 + Math.random() * 0.06;
+
+    try {
+        speler.currentTime = 0;
+        const bezig = speler.play();
+        if (bezig && bezig.catch) bezig.catch(() => { /* stil */ });
+    } catch (fout) { /* browser zonder geluid: gewoon doorgaan */ }
+}
+
+// De sweep hoort bij de themawissel. Ook die verschuift elke keer een beetje
+// van toonhoogte en sterkte, maar blijft verder rustig.
+const sweepSpeler = new Audio('assets/audio/sweep.wav');
+sweepSpeler.preload = 'auto';
+sweepSpeler.preservesPitch = false;
+sweepSpeler.mozPreservesPitch = false;
+sweepSpeler.webkitPreservesPitch = false;
+
+function speelSweep() {
+    if (!geluidAan) return;
+
+    sweepSpeler.playbackRate = 0.92 + Math.random() * 0.16;
+    sweepSpeler.volume = 0.28 + Math.random() * 0.10;
+
+    try {
+        sweepSpeler.currentTime = 0;
+        const bezig = sweepSpeler.play();
+        if (bezig && bezig.catch) bezig.catch(() => { /* stil */ });
+    } catch (fout) { /* browser zonder geluid: gewoon doorgaan */ }
+}
+
+// Alleen op dingen die je echt kunt aanklikken, niet op elke klik in de pagina.
+const KLIKBAAR = 'a[href], button, [role="button"], summary';
+
+document.addEventListener('click', (e) => {
+    const doel = e.target.closest(KLIKBAAR);
+    if (!doel) return;
+
+    // De volumeschuif zit in de muziekknop: daar hoort geen klik bij.
+    if (e.target.closest('.volume-control')) return;
+
+    // De themaknop heeft de sweep, anders hoorde je twee geluiden door elkaar.
+    if (doel.id === 'theme-toggle') return;
+
+    // De geluidsknop zelf blijft stil: die zet het geluid juist aan of uit.
+    if (doel.id === 'sound-toggle') return;
+
+    speelKlik();
+});
+
+// De knop naast het thema: geluidjes aan of uit
+const soundToggle = document.getElementById('sound-toggle');
+
+function zetGeluid(aan, onthoud) {
+    geluidAan = aan;
+
+    if (soundToggle) {
+        soundToggle.setAttribute('aria-pressed', String(aan));
+        soundToggle.setAttribute('aria-label', aan ? 'Geluidjes uitzetten' : 'Geluidjes aanzetten');
+    }
+
+    if (onthoud) {
+        try { localStorage.setItem('geluid', aan ? 'aan' : 'uit'); } catch (fout) { /* niets */ }
+    }
+}
+
+zetGeluid(geluidAan, false);
+
+if (soundToggle) {
+    soundToggle.addEventListener('click', () => zetGeluid(!geluidAan, true));
+}
 
 // ═══════════════════════════════════════════
 // Jaartal automatisch bijwerken
@@ -782,6 +947,7 @@ zetThema(themaDonker, false);
 if (themeToggle) {
     themeToggle.addEventListener('click', () => {
         themaDonker = !themaDonker;
+        speelSweep();
 
         // De wissel tekent een cirkel die vanuit de knop over de pagina trekt.
         // De kleuren mengen dus nooit, wat met een gewoon kleurverloop de grote
@@ -805,7 +971,13 @@ if (themeToggle) {
         const minderBeweging = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         if (document.startViewTransition && !minderBeweging) {
-            document.startViewTransition(wissel);
+            const overgang = document.startViewTransition(wissel);
+            // Wie snel nog eens klikt, breekt de vorige wissel af. Dat is
+            // normaal, maar het mag geen fout in de console achterlaten.
+            if (overgang) {
+                overgang.ready.catch(() => { /* afgebroken: niets aan de hand */ });
+                overgang.finished.catch(() => { /* afgebroken: niets aan de hand */ });
+            }
         } else {
             wissel();
         }
