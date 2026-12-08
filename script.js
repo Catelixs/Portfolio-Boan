@@ -178,8 +178,11 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         e.preventDefault();
         const target = document.querySelector(this.getAttribute('href'));
         if (target) {
+            // Wie "beweging verminderen" aan heeft staan, springt meteen naar de
+            // sectie in plaats van er rustig naartoe te schuiven.
+            const geenBeweging = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             target.scrollIntoView({
-                behavior: 'smooth',
+                behavior: geenBeweging ? 'instant' : 'smooth',
                 block: 'start'
             });
         }
@@ -745,3 +748,176 @@ audioVisualizer?.classList.add('paused');
 document.querySelectorAll('[data-year]').forEach(el => {
     el.textContent = new Date().getFullYear();
 });
+
+// ═══════════════════════════════════════════
+// Licht / donker thema
+// ═══════════════════════════════════════════
+// De eerste keuze staat al in de <head> (tegen een witte flits); hier komt de
+// knop en wordt de keuze onthouden.
+const themeToggle = document.getElementById('theme-toggle');
+const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+
+function zetThema(donker, onthoud) {
+    document.documentElement.dataset.theme = donker ? 'dark' : 'light';
+
+    if (themeToggle) {
+        themeToggle.setAttribute('aria-pressed', String(donker));
+        themeToggle.setAttribute('aria-label', donker
+            ? 'Licht thema aanzetten'
+            : 'Donker thema aanzetten');
+    }
+
+    if (themeColorMeta) {
+        themeColorMeta.setAttribute('content', donker ? '#0b0b10' : '#ffffff');
+    }
+
+    if (onthoud) {
+        try { localStorage.setItem('thema', donker ? 'donker' : 'licht'); } catch (e) { /* niets */ }
+    }
+}
+
+let themaDonker = document.documentElement.dataset.theme === 'dark';
+zetThema(themaDonker, false);
+
+if (themeToggle) {
+    themeToggle.addEventListener('click', () => {
+        themaDonker = !themaDonker;
+
+        // De wissel tekent een cirkel die vanuit de knop over de pagina trekt.
+        // De kleuren mengen dus nooit, wat met een gewoon kleurverloop de grote
+        // naam halverwege liet wegvallen.
+        const box = themeToggle.getBoundingClientRect();
+        const html = document.documentElement;
+        const x = Math.round(box.left + box.width / 2);
+        const y = Math.round(box.top + box.height / 2);
+        html.style.setProperty('--wissel-x', x + 'px');
+        html.style.setProperty('--wissel-y', y + 'px');
+
+        // De cirkel groeit precies tot de verste hoek: anders is hij ruim
+        // eerder klaar dan de animatie en lijkt hij ineens te stoppen.
+        const versteHoek = Math.hypot(
+            Math.max(x, innerWidth - x),
+            Math.max(y, innerHeight - y)
+        );
+        html.style.setProperty('--wissel-r', Math.ceil(versteHoek) + 'px');
+
+        const wissel = () => zetThema(themaDonker, true);
+        const minderBeweging = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        if (document.startViewTransition && !minderBeweging) {
+            document.startViewTransition(wissel);
+        } else {
+            wissel();
+        }
+    });
+}
+
+// Zolang de bezoeker zelf niets koos, verandert de site mee met het systeem
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    try {
+        if (localStorage.getItem('thema')) return;
+    } catch (fout) {
+        return;
+    }
+    themaDonker = e.matches;
+    zetThema(themaDonker, false);
+});
+
+// ═══════════════════════════════════════════
+// De paarse balk: stilstaan onder de muis, meeschuiven met je vinger
+// ═══════════════════════════════════════════
+// De balk loopt als CSS-animatie. We bedienen die animatie rechtstreeks, zodat
+// hij tijdens het vegen stil blijft staan en daarna verder loopt op precies
+// de plek waar je hem losliet. Nooit een sprong of een lege rand.
+const banner = document.querySelector('.animated-banner');
+const bannerTrack = banner ? banner.querySelector('.banner-track') : null;
+
+if (banner && bannerTrack && bannerTrack.getAnimations) {
+    const gevonden = bannerTrack.getAnimations();
+    const animatie = gevonden.find(a => a.animationName === 'bannerScroll') || gevonden[0] || null;
+
+    // De duur van de animatie bepaalt hoeveel milliseconden één pixel veeg is
+    const timing = animatie ? animatie.effect.getComputedTiming().duration : 0;
+    const cyclus = typeof timing === 'number' ? timing : 20000;
+    let kopieBreedte = bannerTrack.scrollWidth / 4;   // breedte van één herhaling
+
+    const minderBeweging = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const kanSchuiven = () => Boolean(animatie) && cyclus > 100 && !minderBeweging.matches;
+
+    let sleept = false;
+    let sleeptHorizontaal = false;
+    let startX = 0;
+    let startY = 0;
+    let startTijd = 0;
+
+    banner.addEventListener('pointerdown', (e) => {
+        if (!kanSchuiven()) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+        sleept = true;
+        sleeptHorizontaal = false;
+        startX = e.clientX;
+        startY = e.clientY;
+        startTijd = Number(animatie.currentTime || 0) % cyclus;
+
+        // Meteen vasthouden, zodat het loslaten altijd hier binnenkomt, ook
+        // als de muis de balk intussen heeft verlaten. Anders zou de balk
+        // stil kunnen blijven staan.
+        try { banner.setPointerCapture(e.pointerId); } catch (fout) { /* zonder capture ook goed */ }
+
+        animatie.pause();               // de balk staat stil onder je vinger
+    });
+
+    banner.addEventListener('pointermove', (e) => {
+        if (!sleept) return;
+
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+
+        if (!sleeptHorizontaal) {
+            // Eerst kijken welke kant de beweging op gaat: pas bij een
+            // duidelijke horizontale veeg gaan we meeschuiven.
+            if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+            if (Math.abs(dy) > Math.abs(dx)) {         // verticaal: pagina scrollen
+                sleept = false;
+                animatie.play();
+                return;
+            }
+            sleeptHorizontaal = true;
+        }
+
+        if (!kopieBreedte) kopieBreedte = bannerTrack.scrollWidth / 4;
+        if (!kopieBreedte) return;
+
+        // Eén ronde duurt `cyclus` ms en verschuift precies één kopie breed
+        let tijd = (startTijd - dx * (cyclus / kopieBreedte)) % cyclus;
+        if (tijd < 0) tijd += cyclus;
+        animatie.currentTime = tijd;
+    });
+
+    function stopSchuiven() {
+        if (!sleept) return;
+        sleept = false;
+        sleeptHorizontaal = false;
+        animatie.play();
+    }
+
+    banner.addEventListener('pointerup', stopSchuiven);
+    banner.addEventListener('pointercancel', stopSchuiven);
+    banner.addEventListener('lostpointercapture', stopSchuiven);
+
+    // Alleen met een echte muis stilstaan bij hover; op een telefoon blijft de
+    // balk dus lopen en stopt hij niet meer zodra je hem aanraakt.
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        banner.addEventListener('mouseenter', () => {
+            if (kanSchuiven() && !sleept) animatie.pause();
+        });
+        banner.addEventListener('mouseleave', () => {
+            if (kanSchuiven() && !sleept) animatie.play();
+        });
+    }
+
+    window.addEventListener('resize', () => {
+        kopieBreedte = bannerTrack.scrollWidth / 4;
+    });
+}

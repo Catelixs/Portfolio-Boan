@@ -3,9 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#ffffff">
+    <meta name="theme-color" content="#0b0b10">
     <title>Boan Lardinois | Mediavormgever</title>
     <link rel="stylesheet" href="style.css">
+    <script>
+        // Zet het thema vóór de eerste tekening, zodat er geen flits komt.
+        // Standaard staat de site op donker; alleen wie zelf licht koos, krijgt licht.
+        (function () {
+            try {
+                if (localStorage.getItem('thema') !== 'licht') {
+                    document.documentElement.dataset.theme = 'dark';
+                } else {
+                    document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff');
+                }
+            } catch (e) {
+                document.documentElement.dataset.theme = 'dark';
+            }
+        })();
+    </script>
 </head>
 <body>
     <a class="skip-link" href="#main">Naar de inhoud</a>
@@ -42,6 +57,18 @@
                     <input type="range" min="0" max="100" value="30" class="volume-slider" id="volume-slider">
                 </div>
             </div>
+            <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="true"
+                    aria-label="Licht thema aanzetten">
+                <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+                <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4"></circle>
+                    <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+                </svg>
+            </button>
         </div>
         <ul class="nav-links" id="nav-links">
             <li><a href="#home">Home</a></li>
@@ -130,7 +157,9 @@
             <div class="about-text">
                 <p>Mijn naam is Boan Lardinois en ik ben mediavormgever. Ik werk graag met foto en video en vind het leuk om deze te bewerken tot iets creatiefs. Ik ben iemand die graag nieuwe dingen leert en beter wil worden in wat ik doe. Met mijn werk wil ik laten zien wat ik kan en mij verder ontwikkelen in de mediawereld.</p>
             </div>
-            <img decoding="async" src="assets/about me foto/Boan_portofolio.jpeg" width="1184" height="1776" alt="Boan Lardinois, mediavormgever, met koptelefoon op" class="about-photo">
+            <div class="about-photo-wrap">
+                <img decoding="async" src="assets/about me foto/Boan_portofolio.jpeg" width="1184" height="1776" alt="Boan Lardinois, mediavormgever, met koptelefoon op" class="about-photo">
+            </div>
         </div>
     </section>
 

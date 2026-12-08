@@ -47,11 +47,39 @@ h3 {
 }
 
 :root {
+    /* De merkkleuren: die blijven in beide thema's hetzelfde */
     --white: #ffffff;
-    --dark: #111111;
     --purple: #5f0df2;
     --purple-light: #8b5cf6;
-    --gray: #f5f5f5;
+
+    /* Het lopende verloop. Het beeld is drie keer zo breed als het element
+       (background-size: 300%), waardoor je maar een halve kleurcyclus ziet:
+       paars loopt over de volle breedte naar blauw in plaats van binnen een
+       paar pixels heen en weer te klappen. De reeks staat zo in het beeld dat
+       de zichtbare strook na één ronde precies hetzelfde is, dus de beweging
+       blijft naadloos rondgaan. */
+    --gradient-flow: linear-gradient(90deg,
+        #5f0df2 0%, #7b2ff7 16.667%, #2d6bff 33.333%, #7b2ff7 50%,
+        #5f0df2 66.667%, #7b2ff7 83.333%, #2d6bff 100%);
+
+    /* Licht thema: dit zijn de namen die de pagina echt gebruikt */
+    color-scheme: light;
+    --bg: #ffffff;
+    --section-alt: #f5f5f5;
+    --card: #ffffff;
+    --text: #111111;
+    --text-soft: #444444;
+    --text-muted: #555555;
+    --line: rgba(0, 0, 0, 0.06);
+    --input-line: #eeeeee;
+    --placeholder: #aaaaaa;
+    --media-bg: #ececec;
+    --chip-line: rgba(95, 13, 242, 0.18);
+    --nav-bg: rgba(255, 255, 255, 0.95);
+    --menu-bg: rgba(255, 255, 255, 0.98);
+    --footer-bg: #111111;
+    --footer-text: #ffffff;
+    --card-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
 
     /* Beweging: één set snelheden en easings, zodat alles hetzelfde aanvoelt */
     --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -59,6 +87,130 @@ h3 {
     --dur-fast: 180ms;
     --dur: 320ms;
     --dur-slow: 640ms;
+}
+
+/* Waar de browser het kan, worden paars en blauw in een gelijkmatiger
+   kleurruimte gemengd (oklab). De kleuren zelf blijven exact hetzelfde, maar
+   er ontstaat geen grauw stuk meer tussen de twee, en de overgang is dus
+   egaal. Oudere browsers houden het gewone verloop hierboven. */
+@supports (background-image: linear-gradient(in oklab, red, blue)) {
+    :root {
+        --gradient-flow: linear-gradient(90deg in oklab,
+            #5f0df2 0%, #7b2ff7 16.667%, #2d6bff 33.333%, #7b2ff7 50%,
+            #5f0df2 66.667%, #7b2ff7 83.333%, #2d6bff 100%);
+    }
+}
+
+/* Donker thema: dezelfde opbouw, alleen andere waarden. Het script zet
+   data-theme op <html>, met de keuze uit localStorage of het systeem. */
+html[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0b0b10;
+    --section-alt: #121219;
+    --card: #171720;
+    --text: #f4f4f7;
+    --text-soft: #c7c7d4;
+    --text-muted: #a3a3b5;
+    --line: rgba(255, 255, 255, 0.1);
+    --input-line: rgba(255, 255, 255, 0.14);
+    --placeholder: #83839a;
+    --media-bg: #1e1e29;
+    --chip-line: rgba(139, 92, 246, 0.35);
+    --nav-bg: rgba(11, 11, 16, 0.9);
+    --menu-bg: rgba(17, 17, 25, 0.99);
+    --footer-bg: #06060a;
+    --footer-text: #dcdce6;
+    --card-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+
+    /* Op donker is het lichte paars beter leesbaar dan het donkere */
+    --purple: #8b5cf6;
+    --purple-light: #a78bfa;
+}
+
+/* ═══════════════════════════════════════════
+   Thema-knop (licht / donker)
+══════════════════════════════════════════ */
+.theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    background: transparent;
+    border: 1.5px solid var(--line);
+    border-radius: 50%;
+    color: var(--text);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+.theme-toggle:hover {
+    border-color: var(--purple);
+    color: var(--purple);
+    background: rgba(95, 13, 242, 0.08);
+}
+
+.theme-toggle svg {
+    width: 20px;
+    height: 20px;
+    display: block;
+}
+
+/* In het lichte thema zie je de maan ("zet donker aan"), anders de zon */
+.theme-toggle .icon-sun {
+    display: none;
+}
+
+html[data-theme="dark"] .theme-toggle .icon-sun {
+    display: block;
+}
+
+html[data-theme="dark"] .theme-toggle .icon-moon {
+    display: none;
+}
+
+/* ═══════════════════════════════════════════
+   Het merkverloop: paars → blauw, één kant op
+══════════════════════════════════════════ */
+@keyframes gradientLoop {
+    from {
+        background-position: 0% 50%;
+    }
+
+    to {
+        background-position: 100% 50%;
+    }
+}
+
+/* ═══════════════════════════════════════════
+   De wissel tussen licht en donker
+══════════════════════════════════════════ */
+/* De browser maakt een momentopname van de oude en de nieuwe pagina. De nieuwe
+   komt als een cirkel vanuit de knop over de oude heen. Zo staan oud en nieuw
+   nooit door elkaar: bij een kleurverloop werd de grote naam halverwege grijs
+   op grijs, en dat zag je als knipperen. Zonder ondersteuning wisselt de site
+   gewoon in één keer. */
+::view-transition-old(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+    mix-blend-mode: normal;
+    /* Rustig op gang en zacht uit, in plaats van de snelle expo-curve */
+    animation: themaWipe 760ms var(--ease-soft);
+}
+
+@keyframes themaWipe {
+    from {
+        clip-path: circle(0 at var(--wissel-x, 50%) var(--wissel-y, 50%));
+    }
+
+    to {
+        clip-path: circle(var(--wissel-r, 150vmax) at var(--wissel-x, 50%) var(--wissel-y, 50%));
+    }
 }
 
 html {
@@ -70,8 +222,8 @@ html {
 body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
     line-height: 1.6;
-    color: var(--dark);
-    background: var(--white);
+    color: var(--text);
+    background: var(--bg);
     overflow-x: hidden;
 }
 
@@ -130,7 +282,9 @@ body {
     left: 0;
     width: 0%;
     height: 4px;
-    background: linear-gradient(90deg, var(--purple), var(--purple-light));
+    background: var(--gradient-flow);
+    background-size: 300% 100%;
+    animation: gradientLoop 18s linear infinite;
     z-index: 1001;
     transition: width 0.1s ease-out;
     box-shadow: 0 2px 10px rgba(95, 13, 242, 0.4);
@@ -143,14 +297,14 @@ body {
     position: fixed;
     top: 0;
     width: 100%;
-    background: rgba(255, 255, 255, 0.95);
+    background: var(--nav-bg);
     backdrop-filter: blur(10px);
     padding: 1.5rem 4rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
     z-index: 1000;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    border-bottom: 1px solid var(--line);
 }
 
 .navbar-left {
@@ -162,7 +316,7 @@ body {
 .logo {
     font-size: 1.3rem;
     font-weight: 700;
-    color: var(--dark);
+    color: var(--text);
     letter-spacing: -0.5px;
     transition: color 0.3s ease;
     text-decoration: none;
@@ -179,7 +333,7 @@ body {
 }
 
 .nav-links a {
-    color: var(--dark);
+    color: var(--text);
     text-decoration: none;
     font-size: 0.95rem;
     font-weight: 500;
@@ -212,7 +366,9 @@ body {
 }
 
 .nav-cv-btn {
-    background: var(--purple);
+    background: var(--gradient-flow);
+    background-size: 300% 100%;
+    animation: gradientLoop 18s linear infinite;
     color: white;
     padding: 0.6rem 1.4rem;
     border-radius: 50px;
@@ -228,8 +384,8 @@ body {
 }
 
 .nav-cv-btn:hover {
-    background: var(--purple) !important;
     color: #ffffff !important;
+    filter: brightness(1.1);
     transform: translateY(-2px);
     box-shadow: 0 4px 20px rgba(95, 13, 242, 0.4);
 }
@@ -285,10 +441,9 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--white);
+    background: var(--bg);
     position: relative;
     overflow: hidden;
-
 }
 
 .hero-bg {
@@ -297,9 +452,19 @@ body {
     left: 0;
     width: 100%;
     height: 100%;
+}
+
+/* De gloed heeft vaste kleuren; alleen de helderheid verschilt per thema. Zo
+   kan hij bij het wisselen rustig in- en uitfaden in plaats van om te klappen. */
+.hero-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
     background:
-        radial-gradient(circle at 20% 80%, rgba(95, 13, 242, 0.03) 0%, transparent 40%),
-        radial-gradient(circle at 80% 20%, rgba(95, 13, 242, 0.03) 0%, transparent 40%);
+        radial-gradient(circle at 20% 80%, rgba(95, 13, 242, 0.18) 0%, transparent 45%),
+        radial-gradient(circle at 80% 20%, rgba(45, 107, 255, 0.16) 0%, transparent 45%);
+    opacity: 0.2;
+    transition: opacity 320ms ease;
 }
 
 .hero-bg::before {
@@ -309,14 +474,16 @@ body {
     left: 50%;
     width: 600px;
     height: 600px;
-    background: radial-gradient(circle, rgba(95, 13, 242, 0.05) 0%, transparent 70%);
+    background: radial-gradient(circle, rgba(95, 13, 242, 0.2) 0%, transparent 70%);
     transform: translate(-50%, -50%);
+    opacity: 0.22;
+    transition: opacity 320ms ease;
     animation: heroPulse 6s ease-in-out infinite;
 }
 
 @keyframes heroPulse {
-    0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.5; }
-    50% { transform: translate(-50%, -50%) scale(1.2); opacity: 0.8; }
+    0%, 100% { transform: translate(-50%, -50%) scale(1); }
+    50% { transform: translate(-50%, -50%) scale(1.2); }
 }
 
 .hero-content {
@@ -344,7 +511,7 @@ body {
     display: block;
     font-size: clamp(3rem, 16vw, 15rem);
     font-weight: inherit;
-    color: var(--dark);
+    color: var(--text);
     line-height: inherit;
     letter-spacing: inherit;
 }
@@ -390,10 +557,16 @@ body {
    Animated Banner
 ══════════════════════════════════════════ */
 .animated-banner {
-    background: var(--purple);
+    background: var(--gradient-flow);
+    background-size: 300% 100%;
+    animation: gradientLoop 18s linear infinite;
     padding: 1.2rem 0;
     overflow: hidden;
     position: relative;
+    /* Horizontaal vegen is van het script, verticaal blijft de pagina scrollen */
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
 }
 
 .banner-track {
@@ -402,10 +575,9 @@ body {
     width: max-content;
 }
 
-/* Stilstaan als je eroverheen gaat, dan kun je de regel lezen */
-.animated-banner:hover .banner-track {
-    animation-play-state: paused;
-}
+/* Stilstaan onder de muis en meebewegen met je vinger gebeurt allebei in het
+   script. Zo kan de balk niet twee keer tegelijk gepauzeerd worden en loopt
+   hij na het vegen gewoon weer verder waar hij was. */
 
 .banner-content {
     display: flex;
@@ -703,7 +875,7 @@ section {
 h2 {
     font-size: 2.5rem;
     font-weight: 700;
-    color: var(--dark);
+    color: var(--text);
     margin-bottom: 3rem;
     letter-spacing: -1px;
 }
@@ -712,7 +884,11 @@ h2 {
    About Section
 ══════════════════════════════════════════ */
 .about {
-    background: var(--gray);
+    /* Het grijze vlak blijft boven staan en loopt naar onderen toe zacht uit
+       in de paginakleur, zodat de rand met "Mijn werk" geen harde lijn is. */
+    background: linear-gradient(to bottom,
+            var(--section-alt) calc(100% - 8rem),
+            var(--bg) 100%);
 }
 
 .about-content {
@@ -722,23 +898,66 @@ h2 {
     align-items: center;
     gap: 4rem;
     font-size: 1.2rem;
-    color: #444;
+    color: var(--text-soft);
     line-height: 1.8;
 }
 
 .about-text {
     flex: 1;
     text-align: left;
+    /* De gloed achter de foto steekt een stuk buiten het kader; de tekst moet
+       daar zichtbaar bovenop blijven liggen. */
+    position: relative;
+    z-index: 1;
+}
+
+/* De foto staat in een eigen kader, zodat er een gloed achter kan liggen.
+   Het beeld zelf ligt bovenop; de gloed drijft er rustig achterlangs. */
+.about-photo-wrap {
+    position: relative;
+    width: 300px;
+    flex-shrink: 0;
+}
+
+.about-photo-wrap::before {
+    content: '';
+    position: absolute;
+    inset: -13%;
+    z-index: 0;
+    background:
+        radial-gradient(circle at 32% 30%, rgba(95, 13, 242, 0.6) 0%, transparent 62%),
+        radial-gradient(circle at 70% 72%, rgba(45, 107, 255, 0.55) 0%, transparent 62%);
+    filter: blur(34px);
+    opacity: 0.3;
+    pointer-events: none;
+    transition: opacity 320ms ease;
+    animation: fotoGloed 11s ease-in-out infinite alternate;
+}
+
+html[data-theme="dark"] .about-photo-wrap::before {
+    opacity: 0.5;
+}
+
+@keyframes fotoGloed {
+    from {
+        transform: translate(-5%, -4%) scale(0.96);
+    }
+
+    to {
+        transform: translate(5%, 4%) scale(1.06);
+    }
 }
 
 .about-photo {
-    width: 300px;
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
     height: auto;
     border-radius: 12px;
     object-fit: cover;
-    flex-shrink: 0;
     box-shadow: 0 8px 30px rgba(95, 13, 242, 0.2);
-    border: 4px solid var(--white);
+    border: 4px solid var(--card);
     transition: transform 0.4s ease, box-shadow 0.4s ease;
     user-select: none;
     -webkit-user-drag: none;
@@ -749,7 +968,7 @@ h2 {
    Gallery Section - Masonry Layout
 ══════════════════════════════════════════ */
 .gallery {
-    background: var(--white);
+    background: var(--bg);
     position: relative;
 }
 
@@ -781,9 +1000,9 @@ h2 {
     font-size: 0.9rem;
     font-weight: 600;
     padding: 0.55rem 1rem;
-    background: var(--white);
-    color: var(--dark);
-    border: 2px solid rgba(95, 13, 242, 0.18);
+    background: var(--card);
+    color: var(--text);
+    border: 2px solid var(--chip-line);
     border-radius: 50px;
     cursor: pointer;
     touch-action: manipulation;
@@ -795,9 +1014,13 @@ h2 {
     transform: translateY(-1px);
 }
 
+/* Alleen de gekozen knop heeft een verloop; dat verloop schuift rustig door,
+   net als bij de paarse balk. De knoppen zelf blijven stil staan. */
 .filter-chip[aria-pressed="true"] {
-    background: var(--purple);
-    border-color: var(--purple);
+    background: var(--gradient-flow);
+    background-size: 300% 100%;
+    animation: gradientLoop 12s linear infinite;
+    border-color: transparent;
     color: var(--white);
 }
 
@@ -810,7 +1033,7 @@ h2 {
 .filter-status {
     margin: 0 0 0 auto;
     font-size: 0.9rem;
-    color: #555;
+    color: var(--text-muted);
 }
 
 /* Mobiel: één rij die je opzij schuift, in plaats van zes regels hoog */
@@ -825,7 +1048,9 @@ h2 {
         flex-wrap: nowrap;
         gap: 0.5rem;
         overflow-x: auto;
-        padding-bottom: 0.4rem;
+        /* Een scrollvak knipt af wat buiten zijn kader valt; de knop komt bij
+           hover 1 px omhoog, dus er blijft een klein beetje lucht boven. */
+        padding: 2px 0 0.4rem;
         scrollbar-width: none;
         -webkit-overflow-scrolling: touch;
     }
@@ -898,8 +1123,8 @@ h2 {
     position: relative;
     border-radius: 12px;
     cursor: pointer;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
-    background: #ececec;
+    box-shadow: var(--card-shadow);
+    background: var(--media-bg);
     transition: box-shadow 0.3s ease;
 }
 
@@ -1091,7 +1316,11 @@ h2 {
    Socials Section
 ══════════════════════════════════════════ */
 .socials {
-    background: var(--gray);
+    /* Zelfde zachte overgang als onder "Over mij": de sectie begint in de
+       paginakleur en gaat over de bovenruimte over in het grijze vlak. */
+    background: linear-gradient(to bottom,
+            var(--bg) 0,
+            var(--section-alt) 8rem);
 }
 
 .socials-grid {
@@ -1103,7 +1332,7 @@ h2 {
 }
 
 .social-card {
-    background: var(--white);
+    background: var(--card);
     padding: 2rem;
     border-radius: 16px;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
@@ -1123,7 +1352,9 @@ h2 {
 .social-icon {
     width: 60px;
     height: 60px;
-    background: linear-gradient(135deg, var(--purple), var(--purple-light));
+    background: var(--gradient-flow);
+    background-size: 300% 100%;
+    animation: gradientLoop 18s linear infinite;
     border-radius: 12px;
     display: flex;
     align-items: center;
@@ -1138,8 +1369,23 @@ h2 {
     transform: scale(1.1);
 }
 
+/* Elk icoon staat op een ander punt in het lopende verloop, zodat ze niet
+   alle vier dezelfde kleur hebben. De vertraging is negatief: het icoon
+   begint meteen te lopen, maar al verderop in het verloop. */
+.socials-grid .social-card:nth-child(2) .social-icon {
+    animation-delay: -4.5s;
+}
+
+.socials-grid .social-card:nth-child(3) .social-icon {
+    animation-delay: -9s;
+}
+
+.socials-grid .social-card:nth-child(4) .social-icon {
+    animation-delay: -13.5s;
+}
+
 .social-card span {
-    color: var(--dark);
+    color: var(--text);
     font-weight: 600;
     font-size: 1rem;
 }
@@ -1148,7 +1394,7 @@ h2 {
    Contact Section
 ══════════════════════════════════════════ */
 .contact {
-    background: var(--white);
+    background: var(--bg);
 }
 
 .contact-form {
@@ -1162,12 +1408,12 @@ h2 {
 .contact-form input,
 .contact-form textarea {
     padding: 1.2rem 1.5rem;
-    border: 2px solid #eee;
+    border: 2px solid var(--input-line);
     border-radius: 12px;
     font-size: 1rem;
     font-family: inherit;
-    background: var(--white);
-    color: var(--dark);
+    background: var(--card);
+    color: var(--text);
     transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
@@ -1179,7 +1425,7 @@ h2 {
 
 .contact-form input::placeholder,
 .contact-form textarea::placeholder {
-    color: #aaa;
+    color: var(--placeholder);
 }
 
 /* ═══════════════════════════════════════════
@@ -1188,7 +1434,9 @@ h2 {
 .btn {
     display: inline-block;
     padding: 1rem 2.5rem;
-    background: var(--purple);
+    background: var(--gradient-flow);
+    background-size: 300% 100%;
+    animation: gradientLoop 18s linear infinite;
     color: var(--white);
     text-decoration: none;
     font-weight: 600;
@@ -1199,7 +1447,7 @@ h2 {
 }
 
 .btn:hover {
-    background: var(--purple-light);
+    filter: brightness(1.12);
     transform: translateY(-3px);
     box-shadow: 0 10px 30px rgba(95, 13, 242, 0.3);
 }
@@ -1212,8 +1460,8 @@ h2 {
    Footer
 ══════════════════════════════════════════ */
 footer {
-    background: var(--dark);
-    color: var(--white);
+    background: var(--footer-bg);
+    color: var(--footer-text);
     text-align: center;
     padding: 2.5rem;
     font-size: 0.9rem;
@@ -1382,7 +1630,7 @@ footer {
 .hamburger span {
     width: 25px;
     height: 3px;
-    background: var(--dark);
+    background: var(--text);
     border-radius: 2px;
     transition: transform 0.3s ease, opacity 0.3s ease;
 }
@@ -1402,6 +1650,27 @@ footer {
 /* ═══════════════════════════════════════════
    Responsive
 ══════════════════════════════════════════ */
+/* Tussen tablet en klein laptop past het brede menu niet naast de naam: met
+   iets minder ruimte tussen de items en minder kantmarge blijft het kloppen
+   zonder dat er iets van het scherm valt. */
+@media (min-width: 769px) and (max-width: 1024px) {
+    .navbar {
+        padding: 1.25rem 2rem;
+    }
+
+    .navbar-left {
+        gap: 1rem;
+    }
+
+    .nav-links {
+        gap: 1.5rem;
+    }
+
+    .nav-links a {
+        font-size: 0.9rem;
+    }
+}
+
 @media (max-width: 768px) {
     .navbar {
         padding: 1rem 1.5rem;
@@ -1432,7 +1701,7 @@ footer {
         width: 70%;
         max-width: 300px;
         height: 100vh;
-        background: rgba(255, 255, 255, 0.98);
+        background: var(--menu-bg);
         backdrop-filter: blur(10px);
         flex-direction: column;
         padding: 5rem 2rem;
@@ -1465,6 +1734,20 @@ footer {
         padding: 5rem 1.5rem;
     }
 
+    /* De uitloop onderaan "Over mij" volgt de kleinere onderruimte van mobiel. */
+    .about {
+        background: linear-gradient(to bottom,
+                var(--section-alt) calc(100% - 5rem),
+                var(--bg) 100%);
+    }
+
+    /* En dezelfde kortere uitloop bovenaan "Socials". */
+    .socials {
+        background: linear-gradient(to bottom,
+                var(--bg) 0,
+                var(--section-alt) 5rem);
+    }
+
     .about-content {
         flex-direction: column-reverse;
         text-align: center;
@@ -1475,7 +1758,7 @@ footer {
         text-align: center;
     }
 
-    .about-photo {
+    .about-photo-wrap {
         width: 100%;
         max-width: 250px;
     }
@@ -1515,8 +1798,41 @@ footer {
         cursor: auto;
     }
 
+    /* De losse scale-eigenschap werkt naast de zweef-animatie, terwijl een
+       transform hier door die animatie overschreven zou worden. */
     .deco-shape {
-        transform: scale(0.6);
+        scale: 0.72;
+    }
+
+    /* Op een smal scherm is er geen marge meer naast de tekst, dus staan de
+       figuren alleen in de lege band boven en onder de inhoud. `inset` zet in
+       één keer de vier kanten goed, zodat er niets achter de tekst hangt. */
+    .deco-about-1,
+    .deco-gallery-2,
+    .deco-socials-2,
+    .deco-contact-1 {
+        inset: 12px 16px auto auto;
+    }
+
+    .deco-about-2,
+    .deco-gallery-1,
+    .deco-socials-1,
+    .deco-contact-2 {
+        inset: 12px auto auto 16px;
+    }
+
+    .deco-about-3,
+    .deco-gallery-3,
+    .deco-socials-3,
+    .deco-contact-3 {
+        inset: auto auto 12px 16px;
+    }
+
+    .deco-about-4,
+    .deco-gallery-4,
+    .deco-socials-4,
+    .deco-contact-4 {
+        inset: auto 16px 12px auto;
     }
 }
 
@@ -1586,7 +1902,11 @@ footer {
     *::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
+        /* Ook de wachttijd weg: anders blijft de naam letter voor letter
+           secondenlang onzichtbaar voordat hij verschijnt. */
+        animation-delay: 0ms !important;
         transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
     }
 
     .cursor,
@@ -1610,7 +1930,36 @@ footer {
         column-count: 1;
     }
 
+    /* De figuren blijven ook op een telefoon staan, alleen kleiner */
     .deco-shape {
-        display: none;
+        scale: 0.55;
     }
+
+    .theme-toggle {
+        width: 38px;
+        height: 38px;
+    }
+
+    .theme-toggle svg {
+        width: 18px;
+        height: 18px;
+    }
+}
+
+/* Op donker is dezelfde gloed veel sterker; hij fadet mee met het thema */
+html[data-theme="dark"] .hero-bg::after {
+    opacity: 1;
+}
+
+html[data-theme="dark"] .hero-bg::before {
+    opacity: 0.9;
+}
+
+/* De statusregels van het formulier zijn op donker te donker */
+html[data-theme="dark"] .form-status[data-staat="goed"] {
+    color: #4ade80;
+}
+
+html[data-theme="dark"] .form-status[data-staat="fout"] {
+    color: #fca5a5;
 }
