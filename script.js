@@ -281,7 +281,10 @@ document.querySelectorAll('.social-card').forEach((card, index) => {
 // ═══════════════════════════════════════════
 const lightbox = document.getElementById('lightbox');
 const lightboxImg = document.getElementById('lightbox-img');
+const lightboxOnder = document.getElementById('lightbox-img-onder');
 const lightboxCounter = document.getElementById('lightbox-counter');
+const lightboxCaption = document.getElementById('lightbox-caption');
+const lightboxInfo = document.querySelector('.lightbox-info');
 const closeBtn = document.getElementById('lightbox-close');
 const prevBtn = document.getElementById('lightbox-prev');
 const nextBtn = document.getElementById('lightbox-next');
@@ -335,10 +338,12 @@ function beginVan(item) {
     return i;
 }
 
-function toonBeeld() {
+// richting: 1 = volgende, -1 = vorige, 0 = openen. De foto schuift daarmee
+// van de goede kant binnen.
+function toonBeeld(richting = 0) {
     const beeld = reeks[currentIndex];
     lightboxCounter.textContent = `${currentIndex + 1} / ${reeks.length}`;
-    wisselBeeld(beeld.bron, beeld.alt);
+    wisselBeeld(beeld.bron, beeld.alt, richting);
     laadBurenVoor();
 }
 
@@ -347,32 +352,132 @@ function toonBeeld() {
 // flits. De teller is er voor als je snel doorklikt: alleen de laatste telt.
 let wisselTeller = 0;
 
-function wisselBeeld(bron, alt) {
+// Een swipe zoals een rij foto's: de oude foto schuift links het kader uit
+// terwijl de nieuwe rechts binnenkomt. Beide bewegen even hard en blijven
+// volop zichtbaar, dus je ziet geen flits en geen dubbele foto.
+function wisselBeeld(bron, alt, richting = 0) {
     const beurt = ++wisselTeller;
+    const rustig = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const kanBewegen = !rustig && typeof lightboxImg.animate === 'function';
+    const duurSwipe = kanBewegen ? 420 : 0;
+    const duurIn = kanBewegen ? 220 : 0;
+    const zacht = 'cubic-bezier(0.33, 0.6, 0.25, 1)';
 
     const plaats = () => {
         if (beurt !== wisselTeller) return;
 
+        // Oude animaties eerst opruimen, anders blijft een vorige stand hangen.
+        [lightboxImg, lightboxOnder].forEach((el) => {
+            if (el) el.getAnimations().forEach((a) => a.cancel());
+        });
+
+        const hadBeeld = Boolean(lightboxImg.getAttribute('src'));
+        const kader = lightboxImg.parentElement;
+
+        // De maat van het kader nu, en de maat die het moet worden. Zo groeit
+        // of krimpt het kader rustig mee in plaats van meteen te verspringen
+        // wanneer een liggende foto een staande wordt.
+        const oudBreed = kader ? kader.clientWidth : 0;
+        const oudHoog = kader ? kader.clientHeight : 0;
+        let nieuwBreed = oudBreed;
+        let nieuwHoog = oudHoog;
+
+        if (kader && voor.naturalWidth) {
+            const stijl = getComputedStyle(lightboxImg);
+            const maxBreed = parseFloat(stijl.maxWidth) || Infinity;
+            const maxHoog = parseFloat(stijl.maxHeight) || Infinity;
+            const verhouding = voor.naturalWidth / voor.naturalHeight;
+            nieuwBreed = Math.min(maxBreed, maxHoog * verhouding);
+            nieuwHoog = nieuwBreed / verhouding;
+        }
+
+        // Afstand die de foto's samen afleggen: de breedste van de twee
+        // kaders plus een randje, zodat de oude foto helemaal uit beeld gaat.
+        const afstand = Math.round(Math.max(oudBreed, nieuwBreed) + 24);
+
+        if (kader) {
+            // Eerst de huidige maat vastleggen, dan pas oude animaties wissen.
+            kader.getAnimations().forEach((a) => a.cancel());
+            kader.style.width = oudBreed + 'px';
+            kader.style.height = oudHoog + 'px';
+
+            if (richting && hadBeeld && kanBewegen && nieuwBreed && nieuwHoog) {
+                const groei = kader.animate(
+                    [
+                        { width: oudBreed + 'px', height: oudHoog + 'px' },
+                        { width: nieuwBreed + 'px', height: nieuwHoog + 'px' },
+                    ],
+                    { duration: duurSwipe, easing: zacht, fill: 'forwards' }
+                );
+                // Klaar: laat het kader weer zelf de maat van de foto nemen.
+                groei.finished.then(() => {
+                    if (beurt !== wisselTeller) return;
+                    kader.style.width = '';
+                    kader.style.height = '';
+                }).catch(() => {});
+            } else {
+                kader.style.width = '';
+                kader.style.height = '';
+            }
+        }
+
+        if (lightboxOnder && richting && hadBeeld) {
+            // De oude foto schuift het kader uit.
+            lightboxOnder.src = lightboxImg.src;
+            lightboxOnder.style.opacity = '1';
+            const uit = lightboxOnder.animate(
+                kanBewegen
+                    ? [
+                        { transform: 'translateX(0)' },
+                        { transform: `translateX(${-richting * afstand}px)` },
+                    ]
+                    : [{ opacity: 1 }, { opacity: 0 }],
+                { duration: duurSwipe, easing: zacht, fill: 'forwards' }
+            );
+            // Na de beweging is hij klaar: wegwezen, anders blijft hij staan.
+            uit.finished.then(() => {
+                if (beurt === wisselTeller) lightboxOnder.style.opacity = '0';
+            }).catch(() => {});
+        } else if (lightboxOnder) {
+            lightboxOnder.style.opacity = '0';
+        }
+
         lightboxImg.src = bron;
         lightboxImg.alt = alt;
 
-        // Mini-animatie bij het wisselen: het beeld komt terug uit zijn eigen
-        // maat en fadet in. Staat beweging uit, dan gebeurt dit niet.
-        const rustig = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (!rustig && lightboxImg.animate) {
+        // De beschrijving staat niet meer onder de foto; hij zit in de alt-tekst
+        // van het beeld, zodat een schermlezer hem nog wel voorleest.
+        if (lightboxCaption) lightboxCaption.textContent = alt;
+
+        if (!richting) {
+            // Bij openen: de foto komt zacht binnen.
             lightboxImg.animate(
-                [
-                    { opacity: 0, transform: 'scale(0.985)' },
-                    { opacity: 1, transform: 'scale(1)' },
-                ],
-                { duration: 240, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
+                [{ opacity: 0 }, { opacity: 1 }],
+                { duration: duurIn, easing: 'ease-out' }
             );
+            return;
         }
+
+        // De nieuwe foto komt van de andere kant binnenschuiven.
+        lightboxImg.animate(
+            kanBewegen
+                ? [
+                    { transform: `translateX(${richting * afstand}px)` },
+                    { transform: 'translateX(0)' },
+                ]
+                : [{ opacity: 0 }, { opacity: 1 }],
+            { duration: duurSwipe, easing: zacht }
+        );
+    };
+
+    const klaar = () => {
+        if (beurt !== wisselTeller) return;
+        plaats();
     };
 
     const voor = new Image();
-    voor.onload = plaats;
-    voor.onerror = plaats;
+    voor.onload = klaar;
+    voor.onerror = klaar;
     voor.src = bron;
 }
 
@@ -417,6 +522,15 @@ function closeLightbox() {
     document.body.style.overflow = '';
     reeks = [];
 
+    // Het kader weer zijn eigen maat laten nemen, zodat de volgende foto die
+    // je opent niet in de vorm van de vorige begint.
+    const kader = lightboxImg.parentElement;
+    if (kader) {
+        kader.getAnimations().forEach((a) => a.cancel());
+        kader.style.width = '';
+        kader.style.height = '';
+    }
+
     // Terug naar de foto die je openklikte, niet naar boven aan de pagina
     if (focusVoorLightbox) {
         focusVoorLightbox.focus();
@@ -430,12 +544,12 @@ function closeLightbox() {
 
 function showPrevImage() {
     currentIndex = (currentIndex - 1 + aantalBeelden()) % aantalBeelden();
-    toonBeeld();
+    toonBeeld(-1);
 }
 
 function showNextImage() {
     currentIndex = (currentIndex + 1) % aantalBeelden();
-    toonBeeld();
+    toonBeeld(1);
 }
 
 // Click on gallery item to open lightbox
@@ -508,6 +622,11 @@ lightbox.addEventListener('touchcancel', () => {
 const filterChips = document.querySelectorAll('.filter-chip');
 const filterStatus = document.querySelector('.filter-status');
 
+// Beweegt de bezoeker het liefst niets? Dan slaan we animaties over.
+const kanAnimaties = () =>
+    typeof Element.prototype.animate === 'function' &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 // De tellers komen uit de html zelf, dus ze kloppen ook als je werk toevoegt
 function telPerCategorie() {
     const perCategorie = {};
@@ -541,6 +660,34 @@ function zetFilter(waarde, onthoud = true) {
 
     if (filterStatus) {
         filterStatus.textContent = `${zichtbaar} van ${galleryItems.length} werken`;
+    }
+
+    // Kleine entree bij het wisselen van tab: de tegels komen na elkaar
+    // binnengeschoven, en de gekozen knop geeft een korte tik. Alleen bij een
+    // klik, niet als de pagina net opent.
+    if (onthoud && kanAnimaties()) {
+        actieveItems.slice(0, 16).forEach((item, i) => {
+            item.animate(
+                [
+                    { opacity: 0, transform: 'translateY(16px) scale(0.985)' },
+                    { opacity: 1, transform: 'translateY(0) scale(1)' },
+                ],
+                {
+                    duration: 380,
+                    delay: Math.min(i, 12) * 24,
+                    easing: 'cubic-bezier(0.22, 0.61, 0.36, 1)',
+                    fill: 'backwards',
+                }
+            );
+        });
+
+        const gekozen = [...filterChips].find(chip => chip.dataset.filter === waarde);
+        if (gekozen) {
+            gekozen.animate(
+                [{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }],
+                { duration: 300, easing: 'ease-out' }
+            );
+        }
     }
 
     if (onthoud) {
@@ -776,6 +923,37 @@ volumeSlider.addEventListener('input', (e) => {
     }
     updateVisualizer();
 });
+
+// Het volumevenster: blijft een halve seconde open als de muis van de knop
+// naar de schuif gaat. Zo valt het nooit weg onderweg, ook niet als je snel
+// of schuin beweegt.
+const audioControl = document.querySelector('.audio-control');
+if (audioControl) {
+    let sluitTimer = 0;
+
+    const openVenster = () => {
+        clearTimeout(sluitTimer);
+        audioControl.classList.add('is-open');
+    };
+
+    const sluitVenster = () => {
+        clearTimeout(sluitTimer);
+        sluitTimer = window.setTimeout(() => {
+            if (!audioControl.matches(':hover')) audioControl.classList.remove('is-open');
+        }, 400);
+    };
+
+    audioControl.addEventListener('pointerenter', openVenster);
+    audioControl.addEventListener('pointerleave', sluitVenster);
+    audioControl.addEventListener('focusin', openVenster);
+    audioControl.addEventListener('focusout', sluitVenster);
+    volumeSlider.addEventListener('pointerdown', openVenster);
+
+    // klik je ergens anders, dan gaat het venster meteen dicht
+    document.addEventListener('pointerdown', (e) => {
+        if (!audioControl.contains(e.target)) audioControl.classList.remove('is-open');
+    });
+}
 
 // Update visualizer state
 function updateVisualizer() {

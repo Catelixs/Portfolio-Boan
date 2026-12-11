@@ -1,0 +1,56 @@
+/* naam-sleep.css — alleen wat het script nodig heeft.
+   De beweging zelf zit in naam-sleep.js; hier staat de cursor en het scrollen. */
+
+html.naam-sleep .animated-name {
+    /* verticaal blijft de pagina scrollen, horizontaal kun je een letter slepen */
+    touch-action: pan-y;
+}
+
+html.naam-sleep .animated-name .letter {
+    cursor: grab;
+    touch-action: pan-y;
+    will-change: translate, rotate;
+}
+
+html.naam-sleep .animated-name .letter.is-sleep {
+    cursor: grabbing;
+    /* geen overgang: de letter moet meteen aan de muis plakken */
+    transition: none;
+}
+
+/* Ook tijdens het terugschieten geen overgang, anders wordt de beweging
+   zacht en traag in plaats van een snap. */
+html.naam-sleep .animated-name .letter.is-terug {
+    transition: none;
+}
+
+/* Elke letter ademt: hij zweeft heel langzaam op en neer. De letter zelf
+   blijft vrij om te slepen; alleen de binnenkant beweegt. */
+html.naam-sleep .drijf {
+    display: inline-block;
+    animation: drijf var(--adem-duur, 5.4s) ease-in-out infinite;
+    animation-delay: var(--adem-start, 0s);
+    will-change: translate, rotate;
+}
+
+html.naam-sleep .letter.is-sleep .drijf {
+    animation-play-state: paused;
+}
+
+@keyframes drijf {
+    0%, 100% { translate: 0 0; rotate: 0deg; }
+    35% { translate: 0 -0.038em; rotate: -0.5deg; }
+    70% { translate: 0 0.012em; rotate: 0.4deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.naam-sleep .drijf { animation: none; }
+}
+
+/* Wie minder beweging wil, houdt de naam stil en ziet geen greep-cursor. */
+@media (prefers-reduced-motion: reduce) {
+    html.naam-sleep .animated-name .letter,
+    html.naam-sleep .animated-name .letter.is-sleep {
+        cursor: default;
+    }
+}

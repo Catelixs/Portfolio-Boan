@@ -5,7 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0b0b10">
     <title>Boan Lardinois | Mediavormgever</title>
-    <link rel="stylesheet" href="style.css">
+    <!-- De ?v= is een versienummer. Zet je een bestand om, hoog dan dit getal
+         op: zo pakt de browser meteen de nieuwe versie in plaats van de oude
+         uit zijn opslag. -->
+    <link rel="stylesheet" href="style.css?v=20261211-21">
+    <link rel="stylesheet" href="naam-sleep.css?v=20261211-21">
     <script>
         // Zet het thema vóór de eerste tekening, zodat er geen flits komt.
         // Standaard staat de site op donker; alleen wie zelf licht koos, krijgt licht.
@@ -82,7 +86,7 @@
             <li><a href="#gallery">Werk</a></li>
             <li><a href="#socials">Socials</a></li>
             <li><a href="#contact">Contact</a></li>
-            <li><a href="assets/CV/CV Boan 2026.pdf" download class="nav-cv-btn">CV</a></li>
+            <li><a href="assets/CV/CV%20Boan%202026.pdf" target="_blank" rel="noopener" class="nav-cv-btn">CV</a></li>
         </ul>
         <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">
             <span></span>
@@ -182,7 +186,6 @@
             <button type="button" class="filter-chip" data-filter="poster" aria-pressed="false">Poster &amp; typografie <span class="filter-count"></span></button>
             <button type="button" class="filter-chip" data-filter="fotografie" aria-pressed="false">Fotografie <span class="filter-count"></span></button>
             <button type="button" class="filter-chip" data-filter="beeldbewerking" aria-pressed="false">Beeldbewerking <span class="filter-count"></span></button>
-            <button type="button" class="filter-chip" data-filter="3d" aria-pressed="false">3D <span class="filter-count"></span></button>
             </div>
             <p class="filter-status" role="status"></p>
         </div>
@@ -192,21 +195,21 @@
         <div class="gallery-grid">
             <button type="button" class="gallery-item" data-categorie="poster"><img decoding="async" loading="lazy" width="1131" height="1600" src="assets/thumbs/werk/basement-poster.jpg" data-vol="assets/werk/basement-poster.jpg" alt="Poster voor BASEMENT in Weerstand Roermond: zwart-wit portret ondersteboven naast een klassiek beeld, met datum en line-up"></button>
             <button type="button" class="gallery-item gallery-set" data-categorie="branding" data-titel="Logo — Maaslandj Blaosorkes Beeg" data-badge="2 varianten"
-                 data-pages="assets/werk/maaslandj-logo-teken.jpg|assets/werk/maaslandj-logo-naam.jpg">
-                <img decoding="async" loading="lazy" width="1600" height="1600" src="assets/thumbs/werk/maaslandj-logo-naam.jpg" data-vol="assets/werk/maaslandj-logo-naam.jpg" alt="Logo van Maaslandj Blaosorkes Beeg: blauwe letters MB op een zwarte scheepsvorm, met de naam eronder">
+                 data-pages="assets/werk/maaslandj-logo-teken.jpg?v=20261211-12|assets/werk/maaslandj-logo-naam.jpg?v=20261211-12">
+                <img decoding="async" loading="lazy" width="621" height="541" src="assets/thumbs/werk/maaslandj-logo-naam.jpg?v=20261211-12" data-vol="assets/werk/maaslandj-logo-naam.jpg?v=20261211-12" alt="Logo van Maaslandj Blaosorkes Beeg: blauwe letters MB op een zwarte scheepsvorm, met de naam eronder">
             </button>
             <!-- Weert Riders MTB: het examemateriaal, valt onder Branding, klikbaar als set -->
             <button type="button" class="gallery-item gallery-set" data-categorie="branding" data-titel="Magazine — Ontdek Weert" data-badge="11 pagina's"
-                 data-pages="assets/exam/magazine-01.jpg|assets/exam/magazine-02.jpg|assets/exam/magazine-03.jpg|assets/exam/magazine-04.jpg|assets/exam/magazine-05.jpg|assets/exam/magazine-06.jpg|assets/exam/magazine-07.jpg|assets/exam/magazine-08.jpg|assets/exam/magazine-09.jpg|assets/exam/magazine-10.jpg|assets/exam/magazine-11.jpg">
-                <img decoding="async" loading="lazy" width="1082" height="1500" src="assets/thumbs/exam/magazine-01.jpg" data-vol="assets/exam/magazine-01.jpg" alt="Cover van het magazine Ontdek Weert, met een mountainbiker in het bos">
+                 data-pages="assets/exam/magazine-01.jpg?v=20261211-21|assets/exam/magazine-02.jpg?v=20261211-21|assets/exam/magazine-03.jpg?v=20261211-21|assets/exam/magazine-04.jpg?v=20261211-21|assets/exam/magazine-05.jpg?v=20261211-21|assets/exam/magazine-06.jpg?v=20261211-21|assets/exam/magazine-07.jpg?v=20261211-21|assets/exam/magazine-08.jpg?v=20261211-21|assets/exam/magazine-09.jpg?v=20261211-21|assets/exam/magazine-10.jpg?v=20261211-21|assets/exam/magazine-11.jpg?v=20261211-21">
+                <img decoding="async" loading="lazy" width="540" height="768" src="assets/thumbs/exam/magazine-01.jpg?v=20261211-21" data-vol="assets/exam/magazine-01.jpg?v=20261211-21" alt="Cover van het magazine Ontdek Weert, met een mountainbiker in het bos">
             </button>
             <button type="button" class="gallery-item gallery-set" data-categorie="branding" data-titel="Flyer — Weert Riders MTB" data-badge="2 pagina's"
-                 data-pages="assets/exam/flyer-01.jpg|assets/exam/flyer-02.jpg">
+                 data-pages="assets/exam/flyer-01.jpg|assets/exam/flyer-02.jpg?v=20261211-12">
                 <img decoding="async" loading="lazy" width="917" height="1300" src="assets/thumbs/exam/flyer-01.jpg" data-vol="assets/exam/flyer-01.jpg" alt="Voorkant van de flyer met een mountainbiker tussen de bomen">
             </button>
             <button type="button" class="gallery-item gallery-set" data-categorie="branding" data-titel="Visitekaartje — Weert Riders MTB" data-badge="2 pagina's"
-                 data-pages="assets/exam/kaartje-01.jpg|assets/exam/kaartje-02.jpg">
-                <img decoding="async" loading="lazy" width="1300" height="842" src="assets/thumbs/exam/kaartje-01.jpg" data-vol="assets/exam/kaartje-01.jpg" alt="Voorkant van het visitekaartje met het logo van Weert Riders MTB">
+                 data-pages="assets/exam/kaartje-01.jpg?v=20261211-21|assets/exam/kaartje-02.jpg?v=20261211-12">
+                <img decoding="async" loading="lazy" width="800" height="516" src="assets/thumbs/exam/kaartje-01.jpg?v=20261211-21" data-vol="assets/exam/kaartje-01.jpg?v=20261211-21" alt="Voorkant van het visitekaartje met het logo van Weert Riders MTB">
             </button>
             <button type="button" class="gallery-item gallery-set" data-categorie="branding" data-titel="Foto-expositie — Weert Riders MTB" data-badge="16 pagina's"
                  data-pages="assets/exam/expo-01.jpg|assets/exam/expo-02.jpg|assets/exam/expo-03.jpg|assets/exam/expo-04.jpg|assets/exam/expo-05.jpg|assets/exam/expo-06.jpg|assets/exam/expo-07.jpg|assets/exam/expo-08.jpg|assets/exam/expo-09.jpg|assets/exam/expo-10.jpg|assets/exam/expo-11.jpg|assets/exam/expo-12.jpg|assets/exam/expo-13.jpg|assets/exam/expo-14.jpg|assets/exam/expo-15.jpg|assets/exam/expo-16.jpg">
@@ -231,7 +234,7 @@
             <button type="button" class="gallery-item" data-categorie="beeldbewerking"><img decoding="async" loading="lazy" width="900" height="636" src="assets/thumbs/Photo's/BoanDV1 Large.jpeg" data-vol="assets/Photo's/BoanDV1 Large.jpeg" alt="Fotobewerking van een vrouw met bloemen en een ijsvogel op een paarse achtergrond"></button>
             <button type="button" class="gallery-item" data-categorie="poster"><img decoding="async" loading="lazy" width="905" height="1280" src="assets/thumbs/Photo's/Boan_verpakking Large.jpeg" data-vol="assets/Photo's/Boan_verpakking Large.jpeg" alt="Poster met de tekst your water your way, met een waterfles tussen bubbels"></button>
             <button type="button" class="gallery-item" data-categorie="poster"><img decoding="async" loading="lazy" width="636" height="900" src="assets/thumbs/Photo's/Brick wall poster Large.jpeg" data-vol="assets/Photo's/Brick wall poster Large.jpeg" alt="Poster met de tekst Feels like I am talking to a wall op een bakstenen muur"></button>
-            <button type="button" class="gallery-item" data-categorie="beeldbewerking"><img decoding="async" loading="lazy" width="809" height="1280" src="assets/thumbs/Photo's/Building_moon Large.jpeg" data-vol="assets/Photo's/Building_moon Large.jpeg" alt="Silhouet van een persoon op een gebouw tegen de maan"></button>
+            <button type="button" class="gallery-item" data-categorie="beeldbewerking"><img decoding="async" loading="lazy" width="503" height="800" src="assets/thumbs/Photo's/Building_moon Large.jpeg?v=20261211-21" data-vol="assets/Photo's/Building_moon Large.jpeg?v=20261211-21" alt="Silhouet van een persoon op een gebouw tegen de maan"></button>
             <button type="button" class="gallery-item" data-categorie="beeldbewerking"><img decoding="async" loading="lazy" width="636" height="900" src="assets/thumbs/Photo's/Fish DV Large.jpeg" data-vol="assets/Photo's/Fish DV Large.jpeg" alt="Collage met de tekst Be a free fish, rode bloemen en een vis"></button>
             <button type="button" class="gallery-item" data-categorie="fotografie"><img decoding="async" loading="lazy" width="924" height="1280" src="assets/thumbs/Photo's/IMG-20221123-WA0007 Large.jpeg" data-vol="assets/Photo's/IMG-20221123-WA0007 Large.jpeg" alt="Straatfoto bij nacht met neonlichten en een voorbijganger"></button>
             <button type="button" class="gallery-item" data-categorie="fotografie"><img decoding="async" loading="lazy" width="600" height="900" src="assets/thumbs/Photo's/IMG-20221214-WA0000 Large.jpeg" data-vol="assets/Photo's/IMG-20221214-WA0000 Large.jpeg" alt="Iemand die een bospad in loopt tussen hoge bomen"></button>
@@ -242,7 +245,7 @@
             <button type="button" class="gallery-item" data-categorie="beeldbewerking"><img decoding="async" loading="lazy" width="752" height="900" src="assets/thumbs/Photo's/Screenshot 2023-10-06 at 13.36.03 2 Large.jpeg" data-vol="assets/Photo's/Screenshot 2023-10-06 at 13.36.03 2 Large.jpeg" alt="Dubbelexpositie van iemand met capuchon die een gasmasker vasthoudt"></button>
             <button type="button" class="gallery-item" data-categorie="beeldbewerking"><img decoding="async" loading="lazy" width="728" height="876" src="assets/thumbs/Photo's/Screenshot 2023-10-09 at 15.29.46 2 Large.jpeg" data-vol="assets/Photo's/Screenshot 2023-10-09 at 15.29.46 2 Large.jpeg" alt="Persoon met capuchon en gasmasker in een besneeuwd bos met rook"></button>
             <button type="button" class="gallery-item" data-categorie="poster"><img decoding="async" loading="lazy" width="850" height="1206" src="assets/thumbs/Photo's/Screenshot 2023-12-12 at 09.57.43 Large.jpeg" data-vol="assets/Photo's/Screenshot 2023-12-12 at 09.57.43 Large.jpeg" alt="Poster met de tekst Your deter or dead in rood en zwart"></button>
-            <button type="button" class="gallery-item" data-categorie="3d"><img decoding="async" loading="lazy" width="852" height="748" src="assets/thumbs/Photo's/Screenshot 2023-12-12 at 10.09.46 Large.jpeg" data-vol="assets/Photo's/Screenshot 2023-12-12 at 10.09.46 Large.jpeg" alt="Driedimensionale typografie in rood en groen"></button>
+            <button type="button" class="gallery-item" data-categorie="beeldbewerking"><img decoding="async" loading="lazy" width="800" height="653" src="assets/thumbs/Photo's/Screenshot 2023-12-12 at 10.09.46 Large.jpeg?v=20261211-12" data-vol="assets/Photo's/Screenshot 2023-12-12 at 10.09.46 Large.jpeg?v=20261211-12" alt="Driedimensionale typografie in rood en groen"></button>
             <button type="button" class="gallery-item" data-categorie="poster"><img decoding="async" loading="lazy" width="818" height="1160" src="assets/thumbs/Photo's/You Can't do it Large.jpeg" data-vol="assets/Photo's/You Can't do it Large.jpeg" alt="Poster met de tekst You can't do it in een roze en blauw verloop"></button>
             <button type="button" class="gallery-item" data-categorie="beeldbewerking"><img decoding="async" loading="lazy" width="579" height="867" src="assets/thumbs/Photo's/image-6 Large.jpeg" data-vol="assets/Photo's/image-6 Large.jpeg" alt="Fotobewerking van iemand die op een wereldbol van klokken in de ruimte staat"></button>
         </div>
@@ -307,11 +310,19 @@
         <button class="lightbox-nav lightbox-prev" id="lightbox-prev" aria-label="Vorige afbeelding">&#10094;</button>
         <button class="lightbox-nav lightbox-next" id="lightbox-next" aria-label="Volgende afbeelding">&#10095;</button>
         <div class="lightbox-content">
-            <img alt="" class="lightbox-img" id="lightbox-img">
-            <div class="lightbox-counter" id="lightbox-counter" aria-hidden="true"></div>
+            <div class="lightbox-stage">
+                <img alt="" class="lightbox-img" id="lightbox-img">
+                <!-- De foto die net wegging, blijft heel even bovenop liggen zodat
+                     je hem ziet wegschuiven terwijl de nieuwe al binnenkomt. -->
+                <img alt="" aria-hidden="true" class="lightbox-img lightbox-img--onder" id="lightbox-img-onder">
+            </div>
+            <div class="lightbox-info">
+                <p class="lightbox-counter" id="lightbox-counter" aria-hidden="true"></p>
+            </div>
         </div>
     </div>
 
-    <script src="script.js"></script>
+    <script src="script.js?v=20261211-21"></script>
+    <script src="naam-sleep.js?v=20261211-21"></script>
 </body>
 </html>

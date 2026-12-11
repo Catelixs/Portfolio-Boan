@@ -597,6 +597,15 @@ body {
     background: var(--gloed);
     opacity: 0.2;
     transition: opacity 320ms ease;
+    /* De gloed drijft heel langzaam heen en weer. Zo leeft het vlak, maar
+       valt het niet op als je leest. */
+    will-change: transform;
+    animation: gloedDrijf 22s ease-in-out infinite alternate;
+}
+
+@keyframes gloedDrijf {
+    from { transform: translate3d(-1.6%, -1.2%, 0) scale(1.02); }
+    to   { transform: translate3d(1.6%, 1.2%, 0) scale(1.07); }
 }
 
 .hero-bg::before {
@@ -674,14 +683,6 @@ body {
         opacity: 1;
         transform: translateY(0);
         filter: blur(0);
-    }
-}
-
-/* Met de muis komt de letter onder je cursor iets omhoog; van kleur
-   verandert hij niet. */
-@media (hover: hover) and (pointer: fine) {
-    .letter:hover {
-        translate: 0 -0.05em;
     }
 }
 
@@ -1281,8 +1282,8 @@ html[data-theme="dark"] .about-photo-wrap::before {
     box-shadow: 0 12px 30px rgba(95, 13, 242, 0.15);
 }
 
-/* Het beeld komt heel langzaam iets naar voren; bij hover én bij toetsenbordfocus,
-   zodat je met Tab hetzelfde ziet als met de muis. */
+/* Het beeld komt bij hover heel rustig een stukje naar voren. Bij
+   toetsenbordfocus gebeurt hetzelfde, zodat je met Tab hetzelfde ziet. */
 .gallery-item:hover img,
 .gallery-item:focus-visible img {
     transform: scale(1.04);
@@ -1292,15 +1293,16 @@ html[data-theme="dark"] .about-photo-wrap::before {
     box-shadow: 0 12px 30px rgba(95, 13, 242, 0.15);
 }
 
+/* Een zachte paarse gloed over de foto bij hover, zonder beweging. */
 .gallery-item::before {
     content: '';
     position: absolute;
     inset: 0;
-    background: rgba(95, 13, 242, 0);
     z-index: 1;
-    transition: background 0.4s ease;
     pointer-events: none;
     border-radius: 12px;
+    background: rgba(95, 13, 242, 0);
+    transition: background 0.4s ease;
 }
 
 .gallery-item:hover::before,
@@ -1351,20 +1353,79 @@ html[data-theme="dark"] .about-photo-wrap::before {
     opacity: 1;
 }
 
+/* Foto, beschrijving en teller staan onder elkaar. De foto houdt ruimte over
+   voor de tekst eronder, zodat er niets over de foto valt. */
 .lightbox-content {
     position: relative;
-    max-width: 90vw;
-    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.9rem;
+    max-width: min(92vw, 1500px);
+    max-height: 92vh;
+}
+
+/* Twee foto's op dezelfde plek: die van nu, en heel even die van net. Het
+   kader knipt af, zodat een foto die wegschuift netjes achter de rand
+   verdwijnt in plaats van over de nieuwe heen te schuiven. */
+.lightbox-stage {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 8px;
+    box-shadow: 0 0 60px rgba(0, 0, 0, 0.5);
 }
 
 .lightbox-img {
-    max-width: 90vw;
-    max-height: 85vh;
+    display: block;
+    max-width: min(92vw, 1500px);
+    max-height: 74vh;
+    /* De foto krijgt breedte en hoogte mee als verhouding; met height: auto
+       houdt hij zijn eigen vorm en wordt hij nooit uitgerekt. */
+    height: auto;
     object-fit: contain;
     border-radius: 8px;
-    box-shadow: 0 0 60px rgba(0, 0, 0, 0.5);
     user-select: none;
     -webkit-user-drag: none;
+}
+
+/* De oude foto houdt zijn eigen maat en blijft gecentreerd. De animatie
+   verplaatst hem met transform; daarom staat het centreren hier los van. */
+.lightbox-img--onder {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    z-index: 2;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.lightbox-info {
+    max-width: 62ch;
+    padding: 0 1rem;
+    text-align: center;
+}
+
+/* De beschrijving hoort bij de foto die je nu ziet. Hij leest als één rustige
+   regel onder de foto, niet als een blok tekst. */
+.lightbox-caption {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 0.95rem;
+    line-height: 1.5;
+    text-wrap: pretty;
+}
+
+.lightbox-caption:empty {
+    display: none;
+}
+
+/* Op het donkere vlak is paars te zwak voor een focusrand; wit zie je wel. */
+.lightbox :focus-visible {
+    outline-color: var(--white);
 }
 
 .lightbox-close {
@@ -1432,13 +1493,12 @@ html[data-theme="dark"] .about-photo-wrap::before {
 }
 
 .lightbox-counter {
-    position: absolute;
-    bottom: 2rem;
-    left: 50%;
-    transform: translateX(-50%);
-    color: rgba(255, 255, 255, 0.7);
-    font-size: 0.9rem;
+    margin: 0.4rem 0 0;
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 0.82rem;
     font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.03em;
 }
 
 /* ═══════════════════════════════════════════
@@ -1585,6 +1645,14 @@ html[data-theme="light"] .social-card::after {
     background: var(--gloed);
     opacity: 0.12;
     transition: opacity 320ms ease;
+    /* Zelfde beweging als op de home page, maar nog een tikje rustiger. */
+    will-change: transform;
+    animation: gloedDrijfZacht 26s ease-in-out infinite alternate;
+}
+
+@keyframes gloedDrijfZacht {
+    from { transform: translate3d(-1.2%, 1%, 0) scale(1.01); }
+    to   { transform: translate3d(1.2%, -1%, 0) scale(1.05); }
 }
 
 /* Op donker doet de hero-gloed bijna vol mee; hier blijft hij ook dan onder de
@@ -1833,20 +1901,65 @@ footer {
     z-index: 30;
 }
 
-/* Open bij hover. Met een toetsenbord opent hij bij de knop (maar niet na een
-   gewone muisklik) en zodra de schuif zelf focus heeft; die laatste regel
-   werkt in elke browser, ook zonder :has(). */
-.audio-control:hover .volume-control,
-.audio-control:has(.audio-visualizer:focus-visible) .volume-control,
-.volume-control:focus-within {
+/* Een onzichtbare brug over de lege ruimte tussen knop en paneel. Zonder
+   deze brug valt de hover weg zodra je muis de knop verlaat, en verdwijnt
+   het paneel voordat je de schuif bereikt. */
+.volume-control::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: 20px;
+}
+
+/* Open bij hover, en bij het openen vanuit het script (is-open). Deze regel
+   staat los van de toetsenbordregel hieronder: een browser die :has() niet
+   kent laat die regel vallen, en dan zou hover het ook niet meer doen. */
+.audio-control.is-open .volume-control,
+.audio-control:hover .volume-control {
     opacity: 1;
     pointer-events: auto;
     transform: translate(-50%, 0);
 }
 
+/* Met een toetsenbord opent hij bij de knop of bij de schuif zelf. Het is
+   :focus-visible en niet :focus-within: anders blijft het paneel open staan
+   nadat je met de muis aan de schuif hebt gedraaid. */
+@supports selector(:has(*)) {
+    .audio-control:has(.audio-visualizer:focus-visible) .volume-control,
+    .volume-control:has(:focus-visible) {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translate(-50%, 0);
+    }
+}
+
+/* De schuif zelf is 20 pixels hoog, zodat je hem makkelijk raakt met de muis.
+   Alleen de balk erin is 4 pixels; de rest is onzichtbaar. */
 .volume-slider {
     width: 100%;
+    height: 20px;
+    margin: 0;
+    background: transparent;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.volume-slider::-webkit-slider-runnable-track {
     height: 4px;
+    border-radius: 2px;
+    background: rgba(95, 13, 242, 0.3);
+}
+
+.volume-slider::-webkit-slider-thumb {
+    margin-top: -5px;
+}
+
+.volume-slider::-moz-range-track {
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(95, 13, 242, 0.3);
 }
 
 /* ═══════════════════════════════════════════
