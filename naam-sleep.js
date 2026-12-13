@@ -63,7 +63,9 @@
     // één keer. De letter laat altijd los net voor het einde, en nooit later
     // dan SPEELTIJD. Zo werkt een ander geluid zonder de timing aan te raken.
     const GELUID_MAP = 'lettershake-';   // of 'lettershake2-' voor het korte geluid
-    const VOLUME = 0.26;                 // rustig, het is een accent en geen effect
+    const GELUID_VERSIE = '?v=20261213'; // nieuwe geluidsbestanden, niet uit de cache
+    // Op een telefoon zijn de speakers klein. Daar speelt het geluid harder.
+    const VOLUME = window.matchMedia('(pointer: coarse)').matches ? 0.62 : 0.3;
     const SPEELTIJD = 1850;              // ms: langer dan dit blijft geen letter hangen
     const HERHAAL = 300;                 // ms tussen twee tikken bij een kort geluid
     const TERUG_MARGE = 140;             // ms voor het einde laat de letter los
@@ -76,7 +78,7 @@
     }
 
     const GELUIDEN = ['1', '2', '3'].map((nr) => {
-        const a = new Audio('assets/audio/' + GELUID_MAP + nr + '.m4a');
+        const a = new Audio('assets/audio/' + GELUID_MAP + nr + '.m4a' + GELUID_VERSIE);
         a.preload = 'auto';
         a.volume = 0;
         const klaar = () => { tikBezig.delete(a); werkGeluidVlag(); };
