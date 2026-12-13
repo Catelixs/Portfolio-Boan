@@ -263,6 +263,15 @@
         s.rot = Math.max(-12, Math.min(12, s.x * 0.05 + golf * 1.6));
         teken(el, s);
 
+        // Zet je de letter zelf weer rustig terug? Dan stopt het geluid meteen
+        // en laat hij niet meer vanzelf los. Trek je hem weer uit, dan begint
+        // het trillen en het geluid opnieuw.
+        if (!schud && s.sleep.geluidGehad && ruw < drempel * 0.9) {
+            s.sleep.geluidGehad = false;
+            stopTimers(s);
+            stopGeluid();
+        }
+
         // geluid pas als hij echt schudt (meteen gevolgd door het loslaten)
         if (schud > 0.8) {
             if (!s.sleep.geluidGehad) {
