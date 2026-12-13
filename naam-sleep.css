@@ -2,13 +2,16 @@
    De beweging zelf zit in naam-sleep.js; hier staat de cursor en het scrollen. */
 
 html.naam-sleep .animated-name {
-    /* verticaal blijft de pagina scrollen, horizontaal kun je een letter slepen */
+    /* naast de letters blijft de pagina scrollen */
     touch-action: pan-y;
 }
 
 html.naam-sleep .animated-name .letter {
     cursor: grab;
-    touch-action: pan-y;
+    /* Op een telefoon wint slepen van scrollen, ook bij een schuine beweging.
+       touch-action: none laat de browser de beweging niet overnemen. */
+    touch-action: none;
+    -webkit-touch-callout: none;
     will-change: translate, rotate;
 }
 
