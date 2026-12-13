@@ -267,8 +267,9 @@
 
         // Zet je de letter zelf weer rustig terug? Dan stopt het geluid meteen
         // en laat hij niet meer vanzelf los. Trek je hem weer uit, dan begint
-        // het trillen en het geluid opnieuw.
-        if (!schud && s.sleep.geluidGehad && ruw < drempel * 0.9) {
+        // het trillen en het geluid opnieuw. Onder 0,9 keer de drempel is hij
+        // rustig, dus dan staat het schudden toch al stil.
+        if (s.sleep.geluidGehad && ruw < drempel * 0.9) {
             s.sleep.geluidGehad = false;
             stopTimers(s);
             stopGeluid();
