@@ -1025,7 +1025,9 @@ h2 {
 }
 
 .about-content {
-    max-width: 1000px;
+    /* zonder de pasfoto staat de tekst alleen: iets smaller, zodat de regel
+       prettig leest en het vlak toch gevuld is */
+    max-width: 780px;
     margin: 0 auto;
     display: flex;
     align-items: center;
@@ -2328,4 +2330,178 @@ html[data-theme="dark"] .form-status[data-staat="goed"] {
 
 html[data-theme="dark"] .form-status[data-staat="fout"] {
     color: #fca5a5;
+}
+
+/* ═══════════════════════════════════════════
+   Intro — één keer per bezoeker
+══════════════════════════════════════════ */
+/* Zonder data-intro bestaat de intro niet: dan staat hij nergens in de weg. */
+.intro {
+    display: none;
+}
+
+html[data-intro="1"] .intro {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    z-index: 10020;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--bg);
+    background-image: var(--gloed);
+    /* Het vlak trekt samen tot het midden: de pagina opent zich van binnenuit */
+    animation: introWeg 620ms cubic-bezier(0.72, 0, 0.28, 1) 1080ms forwards;
+    will-change: clip-path;
+}
+
+/* De eigen cursor hoort ook boven het intro-vlak te blijven */
+html[data-intro="1"] .cursor,
+html[data-intro="1"] .cursor-dot {
+    z-index: 10030;
+}
+
+/* Naam, lijn en label verdwijnen samen: één geheel, geen losse stukken */
+.intro-inner {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    animation: introInnerWeg 380ms var(--ease-soft) 940ms forwards;
+    will-change: opacity, transform;
+}
+
+/* De paarse flits in het midden, op het moment dat het vlak bijna dicht is */
+.intro-punt {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 16px;
+    height: 16px;
+    margin: -8px 0 0 -8px;
+    z-index: 2;
+    border-radius: 50%;
+    background: var(--gradient-flow);
+    background-size: 300% 100%;
+    box-shadow: 0 0 30px 8px rgba(95, 13, 242, 0.75), 0 0 70px 20px rgba(45, 107, 255, 0.35);
+    opacity: 0;
+    transform: scale(0);
+    animation: introPunt 620ms var(--ease-out) 1500ms forwards,
+               gradientLoop 2.4s linear infinite;
+}
+
+.intro-naam {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-weight: 800;
+    line-height: 0.86;
+    letter-spacing: -0.045em;
+}
+
+.intro-regel {
+    display: block;
+    font-size: clamp(2.4rem, 11vw, 7rem);
+}
+
+.intro-regel:nth-child(2) {
+    color: var(--purple);
+    text-shadow: 0 0 30px rgba(95, 13, 242, 0.55), 0 0 80px rgba(45, 107, 255, 0.35);
+}
+
+/* Elke letter komt apart omhoog, net als de naam in de hero */
+.intro-letter {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(0.7em);
+    filter: blur(6px);
+    animation: introLetterOp 560ms var(--ease-out) forwards;
+    animation-delay: calc(var(--i, 0) * 30ms + 70ms);
+}
+
+.intro-lijn {
+    display: block;
+    width: min(42vw, 260px);
+    height: 3px;
+    margin: 1.2rem auto 0;
+    background: var(--gradient-flow);
+    background-size: 300% 100%;
+    box-shadow: 0 0 18px rgba(95, 13, 242, 0.75), 0 0 42px rgba(45, 107, 255, 0.45);
+    transform: scaleX(0);
+    transform-origin: center;
+    animation: introLijn 560ms var(--ease-out) 240ms forwards,
+               gradientLoop 3.2s linear infinite;
+}
+
+.intro-label {
+    margin-top: 1rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    opacity: 0;
+    animation: introLabel 480ms var(--ease-soft) 420ms forwards;
+}
+
+/* De naam in de hero wacht tot het vlak wegschuift; daarna begint hij meteen. */
+html.naam-wacht .letter {
+    animation: none;
+    opacity: 0;
+    transform: translateY(0.55em);
+    filter: blur(5px);
+}
+
+/* Wegdrukken: eerst kort de intro zelf, pas daarna de pagina */
+html[data-intro="1"] .intro.intro-snel {
+    animation: introWeg 200ms var(--ease-soft) forwards;
+}
+
+@keyframes introLetterOp {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+    }
+}
+
+@keyframes introLijn {
+    to {
+        transform: scaleX(1);
+    }
+}
+
+@keyframes introLabel {
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes introInnerWeg {
+    to {
+        opacity: 0;
+        transform: translateY(-0.75rem);
+    }
+}
+
+/* Het vlak krimpt tot een stip in het midden en is dan echt weg, ook als het
+   script niet meedoet. */
+@keyframes introWeg {
+    from {
+        clip-path: circle(150% at 50% 50%);
+    }
+
+    to {
+        clip-path: circle(0% at 50% 50%);
+        visibility: hidden;
+    }
+}
+
+@keyframes introPunt {
+    30% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(3.4);
+    }
 }

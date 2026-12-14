@@ -8,7 +8,7 @@
     <!-- De ?v= is een versienummer. Zet je een bestand om, hoog dan dit getal
          op: zo pakt de browser meteen de nieuwe versie in plaats van de oude
          uit zijn opslag. -->
-    <link rel="stylesheet" href="style.css?v=20261211-21">
+    <link rel="stylesheet" href="style.css?v=20261214-8">
     <link rel="stylesheet" href="naam-sleep.css?v=20261213-26">
     <script>
         // Zet het thema vóór de eerste tekening, zodat er geen flits komt.
@@ -24,9 +24,51 @@
                 document.documentElement.dataset.theme = 'dark';
             }
         })();
+
+        // De intro draait alleen bij het eerste bezoek en alleen als de bezoeker
+        // geen "minder beweging" aan heeft staan. De twee markeringen staan er
+        // vóór de eerste tekening: data-intro toont het vlak, naam-wacht houdt
+        // de naam in de hero tegen tot het vlak wegschuift.
+        (function () {
+            var eerste = false;
+            try {
+                eerste = !localStorage.getItem('intro-gezien');
+            } catch (e) {
+                eerste = false;
+            }
+            if (!eerste || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                return;
+            }
+            var html = document.documentElement;
+            html.dataset.intro = '1';
+            html.classList.add('naam-wacht');
+            // Vangnet: laadt intro.js niet, dan komt de naam hier alsnog tevoorschijn.
+            window.setTimeout(function () {
+                html.removeAttribute('data-intro');
+                html.classList.remove('naam-wacht');
+            }, 4500);
+        })();
     </script>
 </head>
 <body>
+    <!-- Intro: één keer per bezoeker. De tijdlijn staat in style.css (de letters,
+         de lijn en het wegschuiven), intro.js haalt hem daarna weg. -->
+    <div class="intro" id="intro" aria-hidden="true">
+        <div class="intro-inner">
+            <p class="intro-naam">
+                <span class="intro-regel">
+                    <span class="intro-letter" style="--i: 0">B</span><span class="intro-letter" style="--i: 1">o</span><span class="intro-letter" style="--i: 2">a</span><span class="intro-letter" style="--i: 3">n</span>
+                </span>
+                <span class="intro-regel">
+                    <span class="intro-letter" style="--i: 4">L</span><span class="intro-letter" style="--i: 5">a</span><span class="intro-letter" style="--i: 6">r</span><span class="intro-letter" style="--i: 7">d</span><span class="intro-letter" style="--i: 8">i</span><span class="intro-letter" style="--i: 9">n</span><span class="intro-letter" style="--i: 10">o</span><span class="intro-letter" style="--i: 11">i</span><span class="intro-letter" style="--i: 12">s</span>
+                </span>
+            </p>
+            <span class="intro-lijn"></span>
+            <p class="intro-label">Mediavormgever · Weert · 2026</p>
+        </div>
+        <span class="intro-punt"></span>
+    </div>
+
     <a class="skip-link" href="#main">Naar de inhoud</a>
     <div class="scroll-progress"></div>
     <div class="cursor"></div>
@@ -167,9 +209,7 @@
             <div class="about-text">
                 <p>Mijn naam is Boan Lardinois en ik ben mediavormgever. Ik werk graag met foto en video en vind het leuk om deze te bewerken tot iets creatiefs. Ik ben iemand die graag nieuwe dingen leert en beter wil worden in wat ik doe. Met mijn werk wil ik laten zien wat ik kan en mij verder ontwikkelen in de mediawereld.</p>
             </div>
-            <div class="about-photo-wrap">
-                <img decoding="async" src="assets/about me foto/Boan_portofolio.jpeg" width="1184" height="1776" alt="Boan Lardinois, mediavormgever, met koptelefoon op" class="about-photo">
-            </div>
+            <!-- geen pasfoto meer: de tekst staat alleen -->
         </div>
     </section>
 
@@ -207,7 +247,7 @@
             <button type="button" class="gallery-item" data-categorie="branding"><img decoding="async" loading="lazy" width="800" height="270" src="assets/thumbs/werk/retail-logo.jpg?v=20261214-2" data-vol="assets/werk/retail-logo.jpg?v=20261214-2" alt="Logo van RETAIL education &amp; development: een blauwe cirkel met verticale strepen en zwarte letters"></button>
             <button type="button" class="gallery-item" data-categorie="poster"><img decoding="async" loading="lazy" width="566" height="800" src="assets/thumbs/werk/new-fast-poster.jpg?v=20261214-2" data-vol="assets/werk/new-fast-poster.jpg?v=20261214-2" alt="Poster met de tekst The New Fast! en een groengele sportwagen voor kleurige verfvlekken"></button>
             <!-- Weert Riders MTB: het examemateriaal, valt onder Branding, klikbaar als set -->
-            <button type="button" class="gallery-item gallery-set" data-categorie="branding" data-titel="Magazine — Ontdek Weert" data-badge="11 pagina's"
+            <button type="button" class="gallery-item gallery-set" data-categorie="branding" data-titel="Magazine — Ontdek Weert" data-badge="20 pagina's"
                  data-pages="assets/exam/magazine-01.jpg?v=20261211-21|assets/exam/magazine-02.jpg?v=20261211-21|assets/exam/magazine-03.jpg?v=20261211-21|assets/exam/magazine-04.jpg?v=20261211-21|assets/exam/magazine-05.jpg?v=20261211-21|assets/exam/magazine-06.jpg?v=20261211-21|assets/exam/magazine-07.jpg?v=20261211-21|assets/exam/magazine-08.jpg?v=20261211-21|assets/exam/magazine-09.jpg?v=20261211-21|assets/exam/magazine-10.jpg?v=20261211-21|assets/exam/magazine-11.jpg?v=20261211-21">
                 <img decoding="async" loading="lazy" width="540" height="768" src="assets/thumbs/exam/magazine-01.jpg?v=20261211-21" data-vol="assets/exam/magazine-01.jpg?v=20261211-21" alt="Cover van het magazine Ontdek Weert, met een mountainbiker in het bos">
             </button>
@@ -334,5 +374,7 @@
 
     <script src="script.js?v=20261211-21"></script>
     <script src="naam-sleep.js?v=20261213-25"></script>
+    <script src="intro.js?v=20261214-6"></script>
+<script src="shot.js"></script>
 </body>
 </html>
