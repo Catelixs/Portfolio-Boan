@@ -1,14 +1,12 @@
-// intro.js — het vlak dat één keer bij het eerste bezoek over de pagina schuift.
-// De tijdlijn zelf staat in style.css. Dit script doet vier dingen:
-//   1. het onthoudt dat de intro gezien is,
-//   2. het laat de naam in de hero beginnen op het moment dat het vlak weggaat,
-//   3. een klik of een toets slaat de intro over,
-//   4. zolang INTRO_KNOP aan staat, speelt een klik linksboven op je naam
+// intro.js — het vlak dat bij elk bezoek over de pagina schuift.
+// De tijdlijn zelf staat in style.css. Dit script doet drie dingen:
+//   1. het laat de naam in de hero beginnen op het moment dat het vlak weggaat,
+//   2. een klik of een toets slaat de intro over,
+//   3. zolang INTRO_KNOP aan staat, speelt een klik linksboven op je naam
 //      (B.Lardinois) de intro opnieuw af, zodat je hem kunt bekijken en testen.
 
 (() => {
     const html = document.documentElement;
-    const SLEUTEL = 'intro-gezien';
 
     // Klikken op het logo speelt de intro opnieuw af (handig om te testen).
     // Staat hij op false, dan is het logo gewoon de link naar de bovenkant.
@@ -29,12 +27,6 @@
     function start() {
         stop();
         bezig = true;
-        // Meteen opslaan: wie tijdens de intro herlaadt, houdt hem niet eindeloos.
-        try {
-            localStorage.setItem(SLEUTEL, '1');
-        } catch (e) {
-            // Geen opslag (privémodus): dan komt de intro bij elk bezoek terug.
-        }
         // Het gat opent in het midden, precies waar de naam in de hero staat.
         timers.push(window.setTimeout(() => html.classList.remove('naam-wacht'), 1150));
         timers.push(window.setTimeout(() => {

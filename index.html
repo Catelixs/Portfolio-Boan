@@ -8,7 +8,7 @@
     <!-- De ?v= is een versienummer. Zet je een bestand om, hoog dan dit getal
          op: zo pakt de browser meteen de nieuwe versie in plaats van de oude
          uit zijn opslag. -->
-    <link rel="stylesheet" href="style.css?v=20261215-3">
+    <link rel="stylesheet" href="style.css?v=20261215-4">
     <link rel="stylesheet" href="naam-sleep.css?v=20261213-26">
     <script>
         // Zet het thema vóór de eerste tekening, zodat er geen flits komt.
@@ -25,21 +25,14 @@
             }
         })();
 
-        // De intro draait alleen bij het eerste bezoek en alleen als de bezoeker
-        // geen "minder beweging" aan heeft staan. De twee markeringen staan er
-        // vóór de eerste tekening: data-intro toont het vlak, naam-wacht houdt
-        // de naam in de hero tegen tot het vlak wegschuift.
+        // De intro draait bij elk bezoek, behalve als de bezoeker "minder
+        // beweging" aan heeft staan. De twee markeringen staan er vóór de
+        // eerste tekening: data-intro toont het vlak, naam-wacht houdt de
+        // naam in de hero tegen tot het vlak wegschuift.
         (function () {
-            var eerste = false;
-            try {
-                eerste = !localStorage.getItem('intro-gezien');
-            } catch (e) {
-                // Geen opslag (privémodus of geblokkeerde cookies): dan wel tonen.
-                eerste = true;
-            }
             var minder = window.matchMedia &&
                 window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            if (!eerste || minder) {
+            if (minder) {
                 return;
             }
             var html = document.documentElement;
@@ -54,20 +47,16 @@
     </script>
 </head>
 <body>
-    <!-- Intro: één keer per bezoeker. De tijdlijn staat in style.css (de letters,
-         de lijn en het wegschuiven), intro.js haalt hem daarna weg. -->
+    <!-- Intro: bij elk bezoek. De tijdlijn staat in style.css (de letters, de
+         lijn en de cirkel), intro.js haalt hem daarna weg. -->
     <div class="intro" id="intro" aria-hidden="true">
         <div class="intro-inner">
             <p class="intro-naam">
-                <span class="intro-regel">
-                    <span class="intro-letter" style="--i: 0">B</span><span class="intro-letter" style="--i: 1">o</span><span class="intro-letter" style="--i: 2">a</span><span class="intro-letter" style="--i: 3">n</span>
-                </span>
-                <span class="intro-regel">
-                    <span class="intro-letter" style="--i: 4">L</span><span class="intro-letter" style="--i: 5">a</span><span class="intro-letter" style="--i: 6">r</span><span class="intro-letter" style="--i: 7">d</span><span class="intro-letter" style="--i: 8">i</span><span class="intro-letter" style="--i: 9">n</span><span class="intro-letter" style="--i: 10">o</span><span class="intro-letter" style="--i: 11">i</span><span class="intro-letter" style="--i: 12">s</span>
+                <span class="intro-regel intro-woord">
+                    <span class="intro-letter" style="--i: 0">P</span><span class="intro-letter" style="--i: 1">O</span><span class="intro-letter" style="--i: 2">R</span><span class="intro-letter" style="--i: 3">T</span><span class="intro-letter" style="--i: 4">F</span><span class="intro-letter" style="--i: 5">O</span><span class="intro-letter" style="--i: 6">L</span><span class="intro-letter" style="--i: 7">I</span><span class="intro-letter" style="--i: 8">O</span>
                 </span>
             </p>
             <span class="intro-lijn"></span>
-            <p class="intro-label">Portfolio</p>
         </div>
         <span class="intro-punt"></span>
     </div>
@@ -379,6 +368,6 @@
 
     <script src="script.js?v=20261211-21"></script>
     <script src="naam-sleep.js?v=20261213-25"></script>
-    <script src="intro.js?v=20261215-2"></script>
+    <script src="intro.js?v=20261215-3"></script>
 </body>
 </html>

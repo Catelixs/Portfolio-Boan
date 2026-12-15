@@ -2333,7 +2333,7 @@ html[data-theme="dark"] .form-status[data-staat="fout"] {
 }
 
 /* ═══════════════════════════════════════════
-   Intro — één keer per bezoeker
+   Intro — bij elk bezoek
 ══════════════════════════════════════════ */
 /* Zonder data-intro bestaat de intro niet: dan staat hij nergens in de weg. */
 .intro {
@@ -2353,11 +2353,26 @@ html[data-intro="1"] .intro {
     z-index: 10020;
     align-items: center;
     justify-content: center;
+    overflow: hidden;
+}
+
+/* Het ronde vlak is groter dan het scherm en krimpt tot een stip in het
+   midden. Alleen scale: dat doet de browser op de grafische kaart, dus ook
+   op een telefoon blijft de cirkel vloeiend. */
+html[data-intro="1"] .intro::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 130vmax;
+    height: 130vmax;
+    z-index: 0;
+    border-radius: 50%;
     background-color: var(--bg);
     background-image: var(--gloed);
-    /* Het vlak trekt samen tot het midden: de pagina opent zich van binnenuit */
+    transform: translate(-50%, -50%) scale(1);
     animation: introWeg 620ms cubic-bezier(0.72, 0, 0.28, 1) 1080ms forwards;
-    will-change: clip-path;
+    will-change: transform;
 }
 
 /* De eigen cursor hoort ook boven het intro-vlak te blijven */
@@ -2366,7 +2381,7 @@ html[data-intro="1"] .cursor-dot {
     z-index: 10030;
 }
 
-/* Naam, lijn en label verdwijnen samen: één geheel, geen losse stukken */
+/* Woord, lijn en gloed verdwijnen samen: één geheel, geen losse stukken */
 .intro-inner {
     position: relative;
     z-index: 1;
@@ -2382,8 +2397,8 @@ html[data-intro="1"] .cursor-dot {
     position: absolute;
     top: 50%;
     left: 50%;
-    width: min(86vw, 560px);
-    height: min(86vw, 560px);
+    width: min(100vw, 900px);
+    height: min(100vw, 900px);
     z-index: -1;
     border-radius: 50%;
     background:
@@ -2422,18 +2437,19 @@ html[data-intro="1"] .cursor-dot {
     flex-direction: column;
     align-items: center;
     font-weight: 800;
-    line-height: 0.86;
+    line-height: 1;
     letter-spacing: -0.045em;
 }
 
 .intro-regel {
     display: block;
-    font-size: clamp(2.4rem, 11vw, 7rem);
+    font-size: clamp(2.8rem, 14vw, 9rem);
 }
 
-.intro-regel:nth-child(2) {
+/* PORT houdt de tekstkleur, FOLIO krijgt de merkkleur en een zachte gloed. */
+.intro-letter:nth-child(n+5) {
     color: var(--purple);
-    text-shadow: 0 0 30px rgba(95, 13, 242, 0.55), 0 0 80px rgba(45, 107, 255, 0.35);
+    text-shadow: 0 0 24px rgba(95, 13, 242, 0.5), 0 0 60px rgba(45, 107, 255, 0.3);
 }
 
 /* Elke letter komt apart omhoog, net als de naam in de hero */
@@ -2448,7 +2464,7 @@ html[data-intro="1"] .cursor-dot {
 
 .intro-lijn {
     display: block;
-    width: min(42vw, 260px);
+    width: min(46vw, 320px);
     height: 3px;
     margin: 1.2rem auto 0;
     background: var(--gradient-flow);
@@ -2460,16 +2476,6 @@ html[data-intro="1"] .cursor-dot {
                gradientLoop 3.2s linear infinite;
 }
 
-.intro-label {
-    margin-top: 1rem;
-    font-size: 0.72rem;
-    letter-spacing: 0.28em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-    opacity: 0;
-    animation: introLabel 480ms var(--ease-soft) 420ms forwards;
-}
-
 /* De naam in de hero wacht tot het vlak wegschuift; daarna begint hij meteen. */
 html.naam-wacht .letter {
     animation: none;
@@ -2479,7 +2485,7 @@ html.naam-wacht .letter {
 }
 
 /* Wegdrukken: eerst kort de intro zelf, pas daarna de pagina */
-html[data-intro="1"] .intro.intro-snel {
+html[data-intro="1"] .intro.intro-snel::before {
     animation: introWeg 200ms var(--ease-soft) forwards;
 }
 
@@ -2497,12 +2503,6 @@ html[data-intro="1"] .intro.intro-snel {
     }
 }
 
-@keyframes introLabel {
-    to {
-        opacity: 1;
-    }
-}
-
 @keyframes introInnerWeg {
     to {
         opacity: 0;
@@ -2510,15 +2510,15 @@ html[data-intro="1"] .intro.intro-snel {
     }
 }
 
-/* Het vlak krimpt tot een stip in het midden en is dan echt weg, ook als het
-   script niet meedoet. */
+/* Het ronde vlak krimpt tot een stip in het midden en is dan echt weg, ook
+   als het script niet meedoet. */
 @keyframes introWeg {
     from {
-        clip-path: circle(150% at 50% 50%);
+        transform: translate(-50%, -50%) scale(1);
     }
 
     to {
-        clip-path: circle(0% at 50% 50%);
+        transform: translate(-50%, -50%) scale(0);
         visibility: hidden;
     }
 }
@@ -2551,18 +2551,9 @@ html[data-intro="1"] .intro.intro-snel {
     }
 }
 
-/* Op telefoons en touchscreens: geen blur, geen clip-path en geen lopend
-   verloop. Alleen transform en opacity, zodat de intro vloeiend blijft. */
+/* Op telefoons en touchscreens: geen blur en geen lopend verloop. De cirkel
+   gebruikt alleen scale, zodat de intro ook daar vloeiend blijft. */
 @media (max-width: 768px), (hover: none) {
-    html[data-intro="1"] .intro {
-        animation: introWegMob 520ms var(--ease-soft) 1080ms forwards;
-        will-change: transform, opacity;
-    }
-
-    html[data-intro="1"] .intro.intro-snel {
-        animation: introWegMob 180ms var(--ease-soft) forwards;
-    }
-
     .intro-inner::before {
         width: min(92vw, 460px);
         height: min(92vw, 460px);
@@ -2573,7 +2564,7 @@ html[data-intro="1"] .intro.intro-snel {
         animation-name: introLetterOpMob;
     }
 
-    .intro-regel:nth-child(2) {
+    .intro-letter:nth-child(n+5) {
         text-shadow: none;
     }
 
@@ -2589,14 +2580,6 @@ html[data-intro="1"] .intro.intro-snel {
     .letter {
         filter: none;
         animation-name: letterUpMob;
-    }
-}
-
-@keyframes introWegMob {
-    to {
-        opacity: 0;
-        transform: scale(1.06);
-        visibility: hidden;
     }
 }
 
