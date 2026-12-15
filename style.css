@@ -2381,7 +2381,7 @@ html[data-intro="1"] .cursor-dot {
     z-index: 10030;
 }
 
-/* Woord, lijn en gloed verdwijnen samen: één geheel, geen losse stukken */
+/* Woord, lijn en zijdgloed verdwijnen samen: één geheel, geen losse stukken */
 .intro-inner {
     position: relative;
     z-index: 1;
@@ -2390,25 +2390,26 @@ html[data-intro="1"] .cursor-dot {
     will-change: opacity, transform;
 }
 
-/* De gloed achter de naam draait tijdens de intro naar binnen. Alleen
-   transform en opacity: dat kan de browser op de grafische kaart doen. */
+/* De gloed zit links en rechts in de achtergrond, niet achter het woord.
+   Hij draait langzaam naar binnen. Alleen transform en opacity: dat kan de
+   browser op de grafische kaart doen. */
 .intro-inner::before {
     content: '';
     position: absolute;
     top: 50%;
     left: 50%;
-    width: min(100vw, 900px);
-    height: min(100vw, 900px);
+    width: 120vw;
+    height: 100vh;
     z-index: -1;
-    border-radius: 50%;
-    background:
-        radial-gradient(circle at 32% 38%, rgba(95, 13, 242, 0.55) 0%, rgba(95, 13, 242, 0) 58%),
-        radial-gradient(circle at 68% 62%, rgba(45, 107, 255, 0.5) 0%, rgba(45, 107, 255, 0) 58%);
-    -webkit-mask-image: radial-gradient(circle, #000 0%, #000 42%, transparent 72%);
-    mask-image: radial-gradient(circle, #000 0%, #000 42%, transparent 72%);
+    background-image:
+        radial-gradient(circle, rgba(95, 13, 242, 0.62) 0%, rgba(95, 13, 242, 0) 70%),
+        radial-gradient(circle, rgba(45, 107, 255, 0.52) 0%, rgba(45, 107, 255, 0) 70%);
+    background-size: 40vw 40vw, 40vw 40vw;
+    background-position: -13vw 12%, calc(100% - 27vw) 82%;
+    background-repeat: no-repeat;
     opacity: 0;
-    transform: translate(-50%, -50%) rotate(-110deg) scale(0.5);
-    animation: introGloed 1300ms var(--ease-out) 100ms forwards;
+    transform: translate(-50%, -50%) rotate(-10deg) scale(0.9);
+    animation: introGloed 1500ms var(--ease-out) forwards;
     will-change: transform, opacity;
     pointer-events: none;
 }
@@ -2446,10 +2447,9 @@ html[data-intro="1"] .cursor-dot {
     font-size: clamp(2.8rem, 14vw, 9rem);
 }
 
-/* PORT houdt de tekstkleur, FOLIO krijgt de merkkleur en een zachte gloed. */
+/* PORT houdt de tekstkleur, FOLIO krijgt de merkkleur. */
 .intro-letter:nth-child(n+5) {
     color: var(--purple);
-    text-shadow: 0 0 24px rgba(95, 13, 242, 0.5), 0 0 60px rgba(45, 107, 255, 0.3);
 }
 
 /* Elke letter komt apart omhoog, net als de naam in de hero */
@@ -2538,16 +2538,16 @@ html[data-intro="1"] .intro.intro-snel::before {
 @keyframes introGloed {
     0% {
         opacity: 0;
-        transform: translate(-50%, -50%) rotate(-110deg) scale(0.5);
+        transform: translate(-50%, -50%) rotate(-10deg) scale(0.9);
     }
 
     45% {
-        opacity: 0.75;
+        opacity: 0.95;
     }
 
     100% {
-        opacity: 0.6;
-        transform: translate(-50%, -50%) rotate(0deg) scale(1);
+        opacity: 0.85;
+        transform: translate(-50%, -50%) rotate(5deg) scale(1.05);
     }
 }
 
@@ -2555,17 +2555,13 @@ html[data-intro="1"] .intro.intro-snel::before {
    gebruikt alleen scale, zodat de intro ook daar vloeiend blijft. */
 @media (max-width: 768px), (hover: none) {
     .intro-inner::before {
-        width: min(92vw, 460px);
-        height: min(92vw, 460px);
+        background-size: 34vw 34vw, 34vw 34vw;
+        background-position: -10vw 12%, calc(100% - 24vw) 82%;
     }
 
     .intro-letter {
         filter: none;
         animation-name: introLetterOpMob;
-    }
-
-    .intro-letter:nth-child(n+5) {
-        text-shadow: none;
     }
 
     .intro-lijn {
