@@ -2343,7 +2343,13 @@ html[data-theme="dark"] .form-status[data-staat="fout"] {
 html[data-intro="1"] .intro {
     display: flex;
     position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
     inset: 0;
+    width: 100%;
+    height: 100%;
     z-index: 10020;
     align-items: center;
     justify-content: center;
@@ -2367,6 +2373,29 @@ html[data-intro="1"] .cursor-dot {
     text-align: center;
     animation: introInnerWeg 380ms var(--ease-soft) 940ms forwards;
     will-change: opacity, transform;
+}
+
+/* De gloed achter de naam draait tijdens de intro naar binnen. Alleen
+   transform en opacity: dat kan de browser op de grafische kaart doen. */
+.intro-inner::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(86vw, 560px);
+    height: min(86vw, 560px);
+    z-index: -1;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 32% 38%, rgba(95, 13, 242, 0.55) 0%, rgba(95, 13, 242, 0) 58%),
+        radial-gradient(circle at 68% 62%, rgba(45, 107, 255, 0.5) 0%, rgba(45, 107, 255, 0) 58%);
+    -webkit-mask-image: radial-gradient(circle, #000 0%, #000 42%, transparent 72%);
+    mask-image: radial-gradient(circle, #000 0%, #000 42%, transparent 72%);
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(-110deg) scale(0.5);
+    animation: introGloed 1300ms var(--ease-out) 100ms forwards;
+    will-change: transform, opacity;
+    pointer-events: none;
 }
 
 /* De paarse flits in het midden, op het moment dat het vlak bijna dicht is */
@@ -2503,5 +2532,84 @@ html[data-intro="1"] .intro.intro-snel {
     100% {
         opacity: 0;
         transform: scale(3.4);
+    }
+}
+
+@keyframes introGloed {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) rotate(-110deg) scale(0.5);
+    }
+
+    45% {
+        opacity: 0.75;
+    }
+
+    100% {
+        opacity: 0.6;
+        transform: translate(-50%, -50%) rotate(0deg) scale(1);
+    }
+}
+
+/* Op telefoons en touchscreens: geen blur, geen clip-path en geen lopend
+   verloop. Alleen transform en opacity, zodat de intro vloeiend blijft. */
+@media (max-width: 768px), (hover: none) {
+    html[data-intro="1"] .intro {
+        animation: introWegMob 520ms var(--ease-soft) 1080ms forwards;
+        will-change: transform, opacity;
+    }
+
+    html[data-intro="1"] .intro.intro-snel {
+        animation: introWegMob 180ms var(--ease-soft) forwards;
+    }
+
+    .intro-inner::before {
+        width: min(92vw, 460px);
+        height: min(92vw, 460px);
+    }
+
+    .intro-letter {
+        filter: none;
+        animation-name: introLetterOpMob;
+    }
+
+    .intro-regel:nth-child(2) {
+        text-shadow: none;
+    }
+
+    .intro-lijn {
+        animation: introLijn 560ms var(--ease-out) 240ms forwards;
+    }
+
+    .intro-punt {
+        animation: introPunt 520ms var(--ease-out) 1500ms forwards;
+        box-shadow: 0 0 24px 6px rgba(95, 13, 242, 0.65);
+    }
+
+    .letter {
+        filter: none;
+        animation-name: letterUpMob;
+    }
+}
+
+@keyframes introWegMob {
+    to {
+        opacity: 0;
+        transform: scale(1.06);
+        visibility: hidden;
+    }
+}
+
+@keyframes introLetterOpMob {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes letterUpMob {
+    to {
+        opacity: 1;
+        transform: translateY(0);
     }
 }
