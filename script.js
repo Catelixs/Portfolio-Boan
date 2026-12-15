@@ -1129,35 +1129,25 @@ if (soundToggle) {
 // ═══════════════════════════════════════════
 // Volledig scherm
 // ═══════════════════════════════════════════
-// De knop staat naast het thema en het geluid. Hij werkt met de Fullscreen API
-// van de browser; waar die niet bestaat (bijvoorbeeld op een iPhone) blijft de
-// knop verborgen in plaats van niets te doen.
+// De knop staat naast het thema en het geluid. Bestaat de Fullscreen API niet
+// (bijvoorbeeld op een iPhone), dan blijft de knop verborgen.
 const fullscreenToggle = document.getElementById('fullscreen-toggle');
+const isFullscreen = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
 
-function volledigSchermElement() {
-    return document.fullscreenElement || document.webkitFullscreenElement || null;
-}
-
-function volledigSchermBeschikbaar() {
-    return Boolean(document.fullscreenEnabled || document.webkitFullscreenEnabled);
-}
-
-function zetVolledigSchermStand() {
-    if (!fullscreenToggle) return;
-    const aan = Boolean(volledigSchermElement());
-    fullscreenToggle.setAttribute('aria-pressed', String(aan));
-    fullscreenToggle.setAttribute('aria-label', aan
-        ? 'Volledig scherm uitzetten'
-        : 'Volledig scherm aanzetten');
-}
-
-if (fullscreenToggle && volledigSchermBeschikbaar()) {
+if (fullscreenToggle && (document.fullscreenEnabled || document.webkitFullscreenEnabled)) {
     fullscreenToggle.hidden = false;
-    zetVolledigSchermStand();
+
+    const syncFullscreenButton = () => {
+        const aan = isFullscreen();
+        fullscreenToggle.setAttribute('aria-pressed', String(aan));
+        fullscreenToggle.setAttribute('aria-label', aan
+            ? 'Volledig scherm uitzetten'
+            : 'Volledig scherm aanzetten');
+    };
 
     fullscreenToggle.addEventListener('click', async () => {
         try {
-            if (volledigSchermElement()) {
+            if (isFullscreen()) {
                 const uit = document.exitFullscreen || document.webkitExitFullscreen;
                 if (uit) await uit.call(document);
             } else {
@@ -1165,14 +1155,12 @@ if (fullscreenToggle && volledigSchermBeschikbaar()) {
                 const aan = root.requestFullscreen || root.webkitRequestFullscreen;
                 if (aan) await aan.call(root);
             }
-        } catch (fout) {
-            // De browser kan het weigeren (bijvoorbeeld buiten een klik om).
-            // Dan blijft de knop gewoon staan en verandert er niets.
-        }
+        } catch (fout) { /* browser weigert: niets aan de hand */ }
     });
 
-    document.addEventListener('fullscreenchange', zetVolledigSchermStand);
-    document.addEventListener('webkitfullscreenchange', zetVolledigSchermStand);
+    document.addEventListener('fullscreenchange', syncFullscreenButton);
+    document.addEventListener('webkitfullscreenchange', syncFullscreenButton);
+    syncFullscreenButton();
 }
 
 // ═══════════════════════════════════════════

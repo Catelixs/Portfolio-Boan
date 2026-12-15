@@ -153,7 +153,7 @@ html[data-theme="dark"] {
 /* ═══════════════════════════════════════════
    De knoppen in de bovenbalk: muziek, thema, geluid
 ══════════════════════════════════════════ */
-/* Alle vier zijn ze een gevulde bel met de kleurvlokken van de merklaag; de
+/* Deze knoppen zijn een gevulde bel met de kleurvlokken van de merklaag; de
    muziekknop zelf staat verderop (met het volumepaneel erbij). */
 .theme-toggle,
 .sound-toggle,
@@ -188,8 +188,8 @@ html[data-theme="dark"] {
     box-shadow: 0 8px 22px rgba(95, 13, 242, 0.45);
 }
 
-/* De vlokkenlaag onder de bel. Elk van de vier begint op een ander moment in
-   de beweging, zodat ze niet als één blok heen en weer schuiven. */
+/* De vlokkenlaag onder de bel. Elke knop begint op een ander moment in de
+   beweging, zodat ze niet als één blok heen en weer schuiven. */
 .audio-visualizer::before,
 .theme-toggle::before,
 .sound-toggle::before,
@@ -277,6 +277,13 @@ html[data-theme="dark"] {
 /* Zonder ondersteuning blijft de knop weg; het script haalt hidden weg. */
 .fullscreen-toggle[hidden] {
     display: none;
+}
+
+/* Op telefoons en touchscreens heeft volledig scherm geen zin: de knop weg. */
+@media (max-width: 768px), (hover: none) {
+    .fullscreen-toggle {
+        display: none;
+    }
 }
 
 /* In het lichte thema zie je de maan ("zet donker aan"), anders de zon */
@@ -2314,24 +2321,21 @@ footer {
 
     .theme-toggle,
     .sound-toggle,
-    .fullscreen-toggle,
     .audio-visualizer {
         width: 38px;
         height: 38px;
     }
 
     .theme-toggle svg,
-    .sound-toggle svg,
-    .fullscreen-toggle svg {
+    .sound-toggle svg {
         width: 18px;
         height: 18px;
     }
 }
 
-/* Op de smalste telefoons (320 px) is er naast de naam, de muziek, het thema,
-   het geluid en het volledige scherm geen ruimte meer voor het menu. Alles
-   gaat daar een maatje kleiner en dichter op elkaar, zodat er niets van het
-   scherm valt. */
+/* Op de smalste telefoons (320 px) is er naast de naam, de muziek, het thema
+   en het geluid geen ruimte meer voor het menu. Alles gaat daar een maatje
+   kleiner en dichter op elkaar, zodat er niets van het scherm valt. */
 @media (max-width: 374px) {
     .navbar {
         padding: 1rem 1.25rem;
