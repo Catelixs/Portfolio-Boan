@@ -821,6 +821,7 @@ let isMuted = true;
 let savedVolume = 0.3;
 let audioPlaying = false;
 let audioStarted = false;
+let fadeBeurt = 0;
 
 // Audio starten bij page load (gemuted = volume 0)
 bgAudio.volume = 0;
@@ -853,15 +854,20 @@ bgAudio.addEventListener('playing', () => {
 
 bgAudio.addEventListener('pause', () => {
     audioPlaying = false;
+    fadeBeurt += 1;
     updateVisualizer();
 });
 
-// Smooth fade functie
+// Smooth fade functie. Een nieuwe fade stopt de vorige, anders kunnen twee
+// fades tegelijk aan het volume trekken.
 function fadeVolume(targetVol, duration = 1000) {
+    const beurt = ++fadeBeurt;
     const startVol = bgAudio.volume;
     const startTime = performance.now();
 
     function animateFade(currentTime) {
+        if (beurt !== fadeBeurt) return;
+
         const elapsed = currentTime - startTime;
         const progress = Math.min(elapsed / duration, 1);
 
@@ -878,33 +884,67 @@ function fadeVolume(targetVol, duration = 1000) {
     }
 
     requestAnimationFrame(animateFade);
+
+    // Vangnet: als de browser de animatie even pauzeert (bijvoorbeeld op een
+    // telefoon die net op de achtergrond stond), zet het volume alsnog goed.
+    window.setTimeout(() => {
+        if (beurt === fadeBeurt) bgAudio.volume = targetVol;
+    }, duration + 80);
 }
 
-// Klik op visualizer = play/pause
+// Start of herstart de muziek. We beginnen op 0 en faden naar het laatst
+// hoorbare volume, zodat er geen harde sprong in het geluid komt.
+function startAudio() {
+    bgAudio.volume = 0;
+    const playPromise = bgAudio.play();
+
+    const naStart = () => {
+        audioStarted = true;
+        audioPlaying = true;
+        isMuted = false;
+        fadeVolume(savedVolume, 600);
+        volumeSlider.value = savedVolume * 100;
+        updateVisualizer();
+    };
+
+    if (playPromise !== undefined) {
+        playPromise.then(naStart).catch(() => {
+            audioPlaying = false;
+            updateVisualizer();
+        });
+    } else {
+        naStart();
+    }
+}
+
+// Klik op visualizer = echt pauzeren of weer starten.
 if (audioVisualizer) {
     audioVisualizer.addEventListener('click', () => {
+        // Nog nooit gestart (autoplay geblokkeerd): nu starten.
         if (!audioStarted) {
-            bgAudio.play().then(() => {
-                audioStarted = true;
-                audioPlaying = true;
-                fadeVolume(savedVolume, 1000);
-                isMuted = false;
-                volumeSlider.value = savedVolume * 100;
-                updateVisualizer();
-            });
+            startAudio();
             return;
         }
 
+        // Gepauzeerd: verdergaan waar je was.
+        if (bgAudio.paused) {
+            startAudio();
+            return;
+        }
+
+        // De muziek speelt, maar staat op 0 (bijvoorbeeld via de schuif):
+        // dan is dit een unmute, geen pauze.
         if (isMuted) {
-            fadeVolume(savedVolume, 1000);
+            fadeVolume(savedVolume, 600);
             isMuted = false;
             volumeSlider.value = savedVolume * 100;
-        } else {
-            savedVolume = bgAudio.volume;
-            fadeVolume(0, 1000);
-            isMuted = true;
-            volumeSlider.value = 0;
+            updateVisualizer();
+            return;
         }
+
+        // Hoorbaar aan het spelen: nu echt pauzeren.
+        bgAudio.pause();
+        audioPlaying = false;
         updateVisualizer();
     });
 }
@@ -913,13 +953,14 @@ if (audioVisualizer) {
 volumeSlider.addEventListener('input', (e) => {
     e.stopPropagation();
     const newVolume = parseFloat(e.target.value) / 100;
-    savedVolume = newVolume;
+    fadeBeurt += 1; // een lopende fade mag niet tegen de schuif vechten
     bgAudio.volume = newVolume;
 
-    if (newVolume === 0) {
-        isMuted = true;
-    } else {
+    if (newVolume > 0) {
+        savedVolume = newVolume;
         isMuted = false;
+    } else {
+        isMuted = true;
     }
     updateVisualizer();
 });
@@ -964,11 +1005,13 @@ function updateVisualizer() {
         audioVisualizer.classList.add('playing');
         audioVisualizer.classList.remove('paused');
         audioVisualizer.setAttribute('aria-pressed', 'true');
+        audioVisualizer.setAttribute('aria-label', 'Muziek pauzeren');
     } else {
         // Muziek gepauzeerd/gemuted - toon play icon
         audioVisualizer.classList.add('paused');
         audioVisualizer.classList.remove('playing');
         audioVisualizer.setAttribute('aria-pressed', 'false');
+        audioVisualizer.setAttribute('aria-label', 'Muziek afspelen');
     }
 }
 
@@ -1023,7 +1066,7 @@ function speelKlik() {
 
 // De sweep hoort bij de themawissel. Ook die verschuift elke keer een beetje
 // van toonhoogte en sterkte, maar blijft verder rustig.
-const sweepSpeler = new Audio('assets/audio/sweep.wav');
+const sweepSpeler = new Audio('assets/audio/sweep.wav?v=20261215-17');
 sweepSpeler.preload = 'auto';
 sweepSpeler.preservesPitch = false;
 sweepSpeler.mozPreservesPitch = false;
@@ -1033,7 +1076,7 @@ function speelSweep() {
     if (!geluidAan) return;
 
     sweepSpeler.playbackRate = 0.92 + Math.random() * 0.16;
-    sweepSpeler.volume = 0.28 + Math.random() * 0.10;
+    sweepSpeler.volume = 0.50 + Math.random() * 0.12;
 
     try {
         sweepSpeler.currentTime = 0;
@@ -1081,6 +1124,55 @@ zetGeluid(geluidAan, false);
 
 if (soundToggle) {
     soundToggle.addEventListener('click', () => zetGeluid(!geluidAan, true));
+}
+
+// ═══════════════════════════════════════════
+// Volledig scherm
+// ═══════════════════════════════════════════
+// De knop staat naast het thema en het geluid. Hij werkt met de Fullscreen API
+// van de browser; waar die niet bestaat (bijvoorbeeld op een iPhone) blijft de
+// knop verborgen in plaats van niets te doen.
+const fullscreenToggle = document.getElementById('fullscreen-toggle');
+
+function volledigSchermElement() {
+    return document.fullscreenElement || document.webkitFullscreenElement || null;
+}
+
+function volledigSchermBeschikbaar() {
+    return Boolean(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+}
+
+function zetVolledigSchermStand() {
+    if (!fullscreenToggle) return;
+    const aan = Boolean(volledigSchermElement());
+    fullscreenToggle.setAttribute('aria-pressed', String(aan));
+    fullscreenToggle.setAttribute('aria-label', aan
+        ? 'Volledig scherm uitzetten'
+        : 'Volledig scherm aanzetten');
+}
+
+if (fullscreenToggle && volledigSchermBeschikbaar()) {
+    fullscreenToggle.hidden = false;
+    zetVolledigSchermStand();
+
+    fullscreenToggle.addEventListener('click', async () => {
+        try {
+            if (volledigSchermElement()) {
+                const uit = document.exitFullscreen || document.webkitExitFullscreen;
+                if (uit) await uit.call(document);
+            } else {
+                const root = document.documentElement;
+                const aan = root.requestFullscreen || root.webkitRequestFullscreen;
+                if (aan) await aan.call(root);
+            }
+        } catch (fout) {
+            // De browser kan het weigeren (bijvoorbeeld buiten een klik om).
+            // Dan blijft de knop gewoon staan en verandert er niets.
+        }
+    });
+
+    document.addEventListener('fullscreenchange', zetVolledigSchermStand);
+    document.addEventListener('webkitfullscreenchange', zetVolledigSchermStand);
 }
 
 // ═══════════════════════════════════════════

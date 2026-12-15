@@ -8,7 +8,7 @@
     <!-- De ?v= is een versienummer. Zet je een bestand om, hoog dan dit getal
          op: zo pakt de browser meteen de nieuwe versie in plaats van de oude
          uit zijn opslag. -->
-    <link rel="stylesheet" href="style.css?v=20261215-12">
+    <link rel="stylesheet" href="style.css?v=20261215-17">
     <link rel="stylesheet" href="naam-sleep.css?v=20261213-26">
     <script>
         // Zet het thema vóór de eerste tekening, zodat er geen flits komt.
@@ -114,6 +114,17 @@
                     <line x1="17" y1="9" x2="23" y2="15"></line>
                 </svg>
             </button>
+            <button class="fullscreen-toggle" id="fullscreen-toggle" type="button" aria-pressed="false"
+                    aria-label="Volledig scherm aanzetten" title="Volledig scherm" hidden>
+                <svg class="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"></path>
+                </svg>
+                <svg class="icon-collapse" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M8 3v3a2 2 0 0 1-2 2H3M16 3v3a2 2 0 0 0 2 2h3M8 21v-3a2 2 0 0 0-2-2H3M16 21v-3a2 2 0 0 1 2-2h3"></path>
+                </svg>
+            </button>
         </div>
         <ul class="nav-links" id="nav-links">
             <li><a href="#home">Home</a></li>
@@ -130,7 +141,7 @@
         </button>
     </nav>
     <audio id="bg-audio" loop preload="metadata">
-        <source src="assets/audio/lofi-loop.mp3" type="audio/mpeg">
+        <source src="assets/audio/lofi-loop.mp3?v=20261215-17" type="audio/mpeg">
     </audio>
 
     <main id="main">
@@ -367,7 +378,7 @@
         </div>
     </div>
 
-    <script src="script.js?v=20261211-21"></script>
+    <script src="script.js?v=20261215-17"></script>
     <script src="naam-sleep.js?v=20261213-25"></script>
     <script src="intro.js?v=20261215-4"></script>
 </body>

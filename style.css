@@ -153,10 +153,11 @@ html[data-theme="dark"] {
 /* ═══════════════════════════════════════════
    De knoppen in de bovenbalk: muziek, thema, geluid
 ══════════════════════════════════════════ */
-/* Alle drie zijn ze een gevulde bel met de kleurvlokken van de merklaag; de
+/* Alle vier zijn ze een gevulde bel met de kleurvlokken van de merklaag; de
    muziekknop zelf staat verderop (met het volumepaneel erbij). */
 .theme-toggle,
-.sound-toggle {
+.sound-toggle,
+.fullscreen-toggle {
     position: relative;
     isolation: isolate;
     overflow: hidden;
@@ -176,21 +177,23 @@ html[data-theme="dark"] {
     transition: filter 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
 }
 
-/* Alle drie de knoppen in de balk reageren hetzelfde: twee pixels omhoog, een
-   diepere schaduw en iets helderder — hetzelfde teken als de CV-knop. */
+/* Alle knoppen in de balk reageren hetzelfde: twee pixels omhoog, een diepere
+   schaduw en iets helderder — hetzelfde teken als de CV-knop. */
 .audio-visualizer:hover,
 .theme-toggle:hover,
-.sound-toggle:hover {
+.sound-toggle:hover,
+.fullscreen-toggle:hover {
     filter: brightness(1.12);
     transform: translateY(-2px);
     box-shadow: 0 8px 22px rgba(95, 13, 242, 0.45);
 }
 
-/* De vlokkenlaag onder de bel. Elk van de drie begint op een ander moment in
+/* De vlokkenlaag onder de bel. Elk van de vier begint op een ander moment in
    de beweging, zodat ze niet als één blok heen en weer schuiven. */
 .audio-visualizer::before,
 .theme-toggle::before,
-.sound-toggle::before {
+.sound-toggle::before,
+.fullscreen-toggle::before {
     content: "";
     position: absolute;
     inset: -50%;
@@ -215,6 +218,13 @@ html[data-theme="dark"] {
     background-position: 26% 62%, 70% 34%, 30% 24%, 64% 66%;
     animation-delay: -10s;
     animation-duration: 18s;
+}
+
+.fullscreen-toggle::before {
+    background-size: 36% 36%, 50% 50%, 68% 68%, 90% 90%;
+    background-position: 70% 28%, 24% 66%, 62% 74%, 38% 42%;
+    animation-delay: -14s;
+    animation-duration: 17s;
 }
 
 /* Uit is uit: muziek en geluid zijn alleen gevuld als ze aan staan, anders
@@ -244,10 +254,29 @@ html[data-theme="dark"] {
 }
 
 .theme-toggle svg,
-.sound-toggle svg {
+.sound-toggle svg,
+.fullscreen-toggle svg {
     width: 20px;
     height: 20px;
     display: block;
+}
+
+/* De knop toont wat je nu kunt doen: naar volledig scherm of terug. */
+.fullscreen-toggle .icon-collapse {
+    display: none;
+}
+
+.fullscreen-toggle[aria-pressed="true"] .icon-expand {
+    display: none;
+}
+
+.fullscreen-toggle[aria-pressed="true"] .icon-collapse {
+    display: block;
+}
+
+/* Zonder ondersteuning blijft de knop weg; het script haalt hidden weg. */
+.fullscreen-toggle[hidden] {
+    display: none;
 }
 
 /* In het lichte thema zie je de maan ("zet donker aan"), anders de zon */
@@ -2285,21 +2314,24 @@ footer {
 
     .theme-toggle,
     .sound-toggle,
+    .fullscreen-toggle,
     .audio-visualizer {
         width: 38px;
         height: 38px;
     }
 
     .theme-toggle svg,
-    .sound-toggle svg {
+    .sound-toggle svg,
+    .fullscreen-toggle svg {
         width: 18px;
         height: 18px;
     }
 }
 
-/* Op de smalste telefoons (320 px) is er naast de naam, de muziek, het thema
-   en het geluid geen ruimte meer voor het menu. Alles gaat daar een maatje
-   kleiner en dichter op elkaar, zodat er niets van het scherm valt. */
+/* Op de smalste telefoons (320 px) is er naast de naam, de muziek, het thema,
+   het geluid en het volledige scherm geen ruimte meer voor het menu. Alles
+   gaat daar een maatje kleiner en dichter op elkaar, zodat er niets van het
+   scherm valt. */
 @media (max-width: 374px) {
     .navbar {
         padding: 1rem 1.25rem;
@@ -2354,6 +2386,9 @@ html[data-intro="1"] .intro {
     align-items: center;
     justify-content: center;
     overflow: hidden;
+    /* De laatste punt en zijn gloed faden mee uit, in plaats van in één
+       frame te verdwijnen. Het vlak zelf is dan al tot niets gekrompen. */
+    animation: introLaagWeg 260ms ease-out 2360ms forwards;
 }
 
 /* Het ronde vlak is groter dan het scherm en krimpt tot een stip in het
@@ -2371,8 +2406,9 @@ html[data-intro="1"] .intro::before {
     background-color: var(--bg);
     background-image: var(--gloed);
     transform: translate(-50%, -50%) scale(1);
-    animation: introWeg 1120ms cubic-bezier(0.72, 0, 0.28, 1) 1080ms forwards;
-    will-change: transform;
+    animation: introWeg 1120ms cubic-bezier(0.72, 0, 0.28, 1) 1080ms forwards,
+               introVlakWeg 420ms ease-out 1780ms forwards;
+    will-change: transform, opacity;
 }
 
 /* De eigen cursor hoort ook boven het intro-vlak te blijven */
@@ -2538,7 +2574,20 @@ html[data-intro="1"] .intro.intro-snel::before {
 
     to {
         transform: translate(-50%, -50%) scale(0);
-        visibility: hidden;
+    }
+}
+
+@keyframes introLaagWeg {
+    to {
+        opacity: 0;
+    }
+}
+
+/* De laatste 420 ms van de krimp fadet het paarse vlak ook uit. Zo komt de
+   pagina er zacht achter vandaan in plaats van met een harde knip. */
+@keyframes introVlakWeg {
+    to {
+        opacity: 0;
     }
 }
 
