@@ -12,7 +12,7 @@
 
     // Klikken op het logo speelt de intro opnieuw af (handig om te testen).
     // Staat hij op false, dan is het logo gewoon de link naar de bovenkant.
-    const INTRO_KNOP = false;
+    const INTRO_KNOP = true;
 
     let intro = document.getElementById('intro');
     if (!intro) return;
