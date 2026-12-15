@@ -2390,30 +2390,29 @@ html[data-intro="1"] .cursor-dot {
     will-change: opacity, transform;
 }
 
-/* De gloed vult alle vier de randen van het scherm: links, rechts, boven en
-   onder. Hij is zacht en loopt naar het midden toe helemaal weg. De kleuren
-   zitten in ::before en draaien als een langzame wervel rond de rand, alsof
-   ze straks in de cirkel verdwijnen. Alleen transform en opacity: dat blijft
-   rustig en vloeiend, en het midden achter het woord blijft vrij. */
+/* De gloed vult het hele scherm en draait als een rustige wervel om het
+   midden. Hij is rond, zodat hij aan het einde draaiend als een cirkel naar
+   het midden kan trekken, mee met de cirkel die dichtgaat. Alleen transform
+   en opacity: dat blijft vloeiend op elk scherm, en het woord blijft goed
+   leesbaar. */
 .intro-gloed {
     position: absolute;
-    inset: 0;
+    top: 50%;
+    left: 50%;
+    width: 180vmax;
+    height: 180vmax;
+    margin: -90vmax 0 0 -90vmax;
     z-index: 0;
+    border-radius: 50%;
     overflow: hidden;
     pointer-events: none;
-    background: linear-gradient(135deg, rgba(95, 13, 242, 0.14), rgba(45, 107, 255, 0.14));
-    -webkit-mask-image:
-        linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0) 16%, rgba(0, 0, 0, 0) 84%, #000 100%),
-        linear-gradient(0deg, #000 0%, rgba(0, 0, 0, 0) 16%, rgba(0, 0, 0, 0) 84%, #000 100%);
-    mask-image:
-        linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0) 16%, rgba(0, 0, 0, 0) 84%, #000 100%),
-        linear-gradient(0deg, #000 0%, rgba(0, 0, 0, 0) 16%, rgba(0, 0, 0, 0) 84%, #000 100%);
-    -webkit-mask-composite: source-over;
-    mask-composite: add;
+    background: linear-gradient(135deg, rgba(95, 13, 242, 0.12), rgba(45, 107, 255, 0.12));
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 0 55%, rgba(0, 0, 0, 0) 78%);
+    mask-image: radial-gradient(circle at 50% 50%, #000 0 55%, rgba(0, 0, 0, 0) 78%);
     opacity: 0;
     transform: scale(0.98);
     animation: introGloedOp 1400ms var(--ease-out) forwards,
-               introGloedWeg 560ms var(--ease-soft) 1020ms forwards;
+               introGloedWeg 620ms linear 1080ms forwards;
     will-change: transform, opacity;
 }
 
@@ -2425,13 +2424,13 @@ html[data-intro="1"] .cursor-dot {
     width: 180vmax;
     height: 180vmax;
     background: conic-gradient(from 210deg,
-        rgba(95, 13, 242, 0.30) 0deg,
-        rgba(123, 47, 247, 0.12) 55deg,
-        rgba(45, 107, 255, 0.30) 120deg,
-        rgba(139, 92, 246, 0.12) 180deg,
-        rgba(95, 13, 242, 0.30) 240deg,
-        rgba(45, 107, 255, 0.12) 300deg,
-        rgba(95, 13, 242, 0.30) 360deg);
+        rgba(95, 13, 242, 0.28) 0deg,
+        rgba(123, 47, 247, 0.16) 55deg,
+        rgba(45, 107, 255, 0.28) 120deg,
+        rgba(139, 92, 246, 0.16) 180deg,
+        rgba(95, 13, 242, 0.28) 240deg,
+        rgba(45, 107, 255, 0.16) 300deg,
+        rgba(95, 13, 242, 0.28) 360deg);
     transform: translate(-50%, -50%) rotate(-45deg);
     animation: introGloedDraai 1800ms linear forwards;
     will-change: transform;
@@ -2583,24 +2582,25 @@ html[data-intro="1"] .intro.intro-snel::before {
 }
 
 @keyframes introGloedWeg {
-    to {
+    0% {
+        opacity: 0.64;
+        transform: scale(1) rotate(0deg);
+    }
+
+    70% {
+        opacity: 0.48;
+        transform: scale(0.24) rotate(112deg);
+    }
+
+    100% {
         opacity: 0;
-        transform: scale(0.9);
+        transform: scale(0.02) rotate(160deg);
     }
 }
 
 /* Op telefoons en touchscreens: geen blur en geen lopend verloop. De cirkel
    gebruikt alleen scale, zodat de intro ook daar vloeiend blijft. */
 @media (max-width: 768px), (hover: none) {
-    .intro-gloed {
-        -webkit-mask-image:
-            linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0) 10%, rgba(0, 0, 0, 0) 90%, #000 100%),
-            linear-gradient(0deg, #000 0%, rgba(0, 0, 0, 0) 8%, rgba(0, 0, 0, 0) 92%, #000 100%);
-        mask-image:
-            linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0) 10%, rgba(0, 0, 0, 0) 90%, #000 100%),
-            linear-gradient(0deg, #000 0%, rgba(0, 0, 0, 0) 8%, rgba(0, 0, 0, 0) 92%, #000 100%);
-    }
-
     .intro-letter {
         filter: none;
         animation-name: introLetterOpMob;
