@@ -23,7 +23,7 @@
         timers = [];
     }
 
-    // De intro loopt: na 1,08 s begint de naam in de hero, na 1,7 s is het vlak weg.
+    // De intro loopt: na 1,15 s begint de naam in de hero, na 2,66 s is het vlak weg.
     function start() {
         stop();
         bezig = true;
@@ -32,7 +32,7 @@
         timers.push(window.setTimeout(() => {
             bezig = false;
             html.removeAttribute('data-intro');
-        }, 2160));
+        }, 2660));
     }
 
     // Overslaan: eerst kort het vlak, pas daarna de pagina.

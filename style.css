@@ -2371,7 +2371,7 @@ html[data-intro="1"] .intro::before {
     background-color: var(--bg);
     background-image: var(--gloed);
     transform: translate(-50%, -50%) scale(1);
-    animation: introWeg 620ms cubic-bezier(0.72, 0, 0.28, 1) 1080ms forwards;
+    animation: introWeg 1120ms cubic-bezier(0.72, 0, 0.28, 1) 1080ms forwards;
     will-change: transform;
 }
 
@@ -2390,11 +2390,10 @@ html[data-intro="1"] .cursor-dot {
     will-change: opacity, transform;
 }
 
-/* De gloed vult het hele scherm en draait als een rustige wervel om het
-   midden. Hij is rond, zodat hij aan het einde draaiend als een cirkel naar
-   het midden kan trekken, mee met de cirkel die dichtgaat. Alleen transform
-   en opacity: dat blijft vloeiend op elk scherm, en het woord blijft goed
-   leesbaar. */
+/* De gloed vult het hele scherm en staat stil tijdens het woord. Pas als de
+   cirkel dichtgaat, draait hij mee en trekt hij als een cirkel naar het
+   midden. Alleen transform en opacity: dat blijft vloeiend op elk scherm,
+   en het woord blijft goed leesbaar. */
 .intro-gloed {
     position: absolute;
     top: 50%;
@@ -2411,8 +2410,8 @@ html[data-intro="1"] .cursor-dot {
     mask-image: radial-gradient(circle at 50% 50%, #000 0 55%, rgba(0, 0, 0, 0) 78%);
     opacity: 0;
     transform: scale(0.98);
-    animation: introGloedOp 1400ms var(--ease-out) forwards,
-               introGloedWeg 620ms linear 1080ms forwards;
+    animation: introGloedOp 1080ms var(--ease-out) forwards,
+               introGloedWeg 1120ms linear 1080ms forwards;
     will-change: transform, opacity;
 }
 
@@ -2432,8 +2431,6 @@ html[data-intro="1"] .cursor-dot {
         rgba(45, 107, 255, 0.16) 300deg,
         rgba(95, 13, 242, 0.28) 360deg);
     transform: translate(-50%, -50%) rotate(-45deg);
-    animation: introGloedDraai 1800ms linear forwards;
-    will-change: transform;
 }
 
 /* De paarse flits in het midden, op het moment dat het vlak bijna dicht is */
@@ -2451,7 +2448,7 @@ html[data-intro="1"] .cursor-dot {
     box-shadow: 0 0 30px 8px rgba(95, 13, 242, 0.75), 0 0 70px 20px rgba(45, 107, 255, 0.35);
     opacity: 0;
     transform: scale(0);
-    animation: introPunt 620ms var(--ease-out) 1500ms forwards,
+    animation: introPunt 620ms var(--ease-out) 2000ms forwards,
                gradientLoop 2.4s linear infinite;
 }
 
@@ -2557,8 +2554,9 @@ html[data-intro="1"] .intro.intro-snel::before {
     }
 }
 
-/* De randgloed komt zacht op, draait rustig een stukje mee en fadet weg
-   voordat de cirkel dicht is. Alleen transform en opacity. */
+/* De gloed komt zacht op en blijft stil staan. Als de cirkel dichtgaat,
+   draait de gloed mee en krimpt hij als een ronde wervel naar het midden.
+   Alleen transform en opacity. */
 @keyframes introGloedOp {
     from {
         opacity: 0;
@@ -2571,16 +2569,6 @@ html[data-intro="1"] .intro.intro-snel::before {
     }
 }
 
-@keyframes introGloedDraai {
-    from {
-        transform: translate(-50%, -50%) rotate(-45deg);
-    }
-
-    to {
-        transform: translate(-50%, -50%) rotate(135deg);
-    }
-}
-
 @keyframes introGloedWeg {
     0% {
         opacity: 0.64;
@@ -2589,12 +2577,12 @@ html[data-intro="1"] .intro.intro-snel::before {
 
     70% {
         opacity: 0.48;
-        transform: scale(0.24) rotate(112deg);
+        transform: scale(0.24) rotate(126deg);
     }
 
     100% {
         opacity: 0;
-        transform: scale(0.02) rotate(160deg);
+        transform: scale(0.02) rotate(180deg);
     }
 }
 
@@ -2611,7 +2599,7 @@ html[data-intro="1"] .intro.intro-snel::before {
     }
 
     .intro-punt {
-        animation: introPunt 520ms var(--ease-out) 1500ms forwards;
+        animation: introPunt 520ms var(--ease-out) 2000ms forwards;
         box-shadow: 0 0 24px 6px rgba(95, 13, 242, 0.65);
     }
 
