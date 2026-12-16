@@ -1,9 +1,9 @@
 // intro.js — de intro bij elk bezoek.
 // De bezoeker ziet "Portfolio" met de knop "Doorgaan". De gloedbollen op de
 // achtergrond bewegen naar willekeurige plekken en de knoptekst verandert na
-// een tijdje. Bij een klik gaat de intro open: de ronde opening groeit vanuit
-// het midden, het woord, de lijn en de knop verdwijnen en de naam in de hero
-// komt letter voor letter tevoorschijn.
+// een tijdje. Alleen een klik op de knop "Doorgaan" opent de intro: de ronde
+// opening groeit vanuit het midden, het woord, de lijn en de knop verdwijnen
+// en de naam in de hero komt letter voor letter tevoorschijn.
 // De vormgeving en de animaties staan in style.css.
 
 (() => {
@@ -180,12 +180,12 @@
         startZinnen(!replayen);
         if (replayen) {
             // Via het logo: na de laadanimatie gaat de intro vanzelf open.
-            // Een klik op de intro eerder mag ook.
             timers.push(window.setTimeout(open, 2800));
         }
     }
 
-    // De klik: de ronde opening groeit en de naam in de hero begint te bewegen.
+    // De klik op de knop: de ronde opening groeit en de naam in de hero begint
+    // te bewegen.
     function open() {
         if (bezig || intro.classList.contains('is-open')) return;
         bezig = true;
@@ -211,8 +211,8 @@
         start(true);
     }
 
+    // Alleen de knop "Doorgaan" opent de intro; de rest van het vlak doet niets.
     if (knop) knop.addEventListener('click', open);
-    intro.addEventListener('click', open);
 
     if (INTRO_KNOP) {
         const logo = document.querySelector('.navbar .logo');

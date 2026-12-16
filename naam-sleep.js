@@ -306,9 +306,12 @@
         el.classList.add('is-terug');
         if (zacht.matches) { rust(el, s); return; }
 
-        const afstand = Math.min(Math.hypot(s.x, s.y), 460);
-        const k = 250 + afstand * 1.7;   // verder weg = harder terugschieten
-        const c = 16 + afstand * 0.02;
+        // Dicht bij zijn plek veert de letter zacht en rustig terug; hoe
+        // verder hij ervandaan is, hoe groter de kracht en hoe sneller hij
+        // terugsnapt. Afstand is de afstand tot de plek waar hij moet staan.
+        const afstand = Math.min(Math.hypot(s.x, s.y), 520);
+        const k = 180 + afstand * 2.6;
+        const c = 13 + afstand * 0.035;
         let vorige = performance.now();
 
         setTimeout(() => {
@@ -334,10 +337,463 @@
         s.veerLoop = requestAnimationFrame(tik);
     }
 
+    // ── husselen: een letter op een andere loslaten wisselt van plek ──
+    // Je sleept een letter naar een andere letter en laat los. De twee
+    // wisselen dan van plek en schuiven met een veer naar hun nieuwe plek.
+    // Zo kun je de naam door elkaar husselen. Tik twee keer snel op dezelfde
+    // letter om de naam terug te zetten in de oorspronkelijke volgorde.
+
+    const TERUG_NA = 30000;   // ms na de laatste verplaatsing: naam weer terug
+
+    const beginRegels = Array.from(naam.querySelectorAll('.name-line')).map((regel) => ({
+        regel,
+        letters: Array.from(regel.querySelectorAll('.letter')),
+    }));
+
+    let laatsteTik = { el: null, tijd: 0 };
+
+    // De klok voor het terugzetten telt alleen terwijl de naam in beeld is en
+    // het tabblad open staat. Scrol je weg, dan staat de klok stil; kom je
+    // terug, dan loopt hij verder waar hij was gebleven.
+    let naamInBeeld = true;
+    let paginaZichtbaar = !document.hidden;
+    let verplaatst = false;
+    let terugTimer = 0;
+    let terugResterend = 0;
+    let terugStart = 0;
+    let feest = false;   // het obsidiaan-feestbeeld staat open
+
+    function klokPauze() {
+        if (!terugTimer) return;
+        clearTimeout(terugTimer);
+        terugTimer = 0;
+        terugResterend = Math.max(0, terugResterend - (performance.now() - terugStart));
+    }
+
+    function klokStart() {
+        if (terugTimer || !verplaatst || terugResterend <= 0) return;
+        if (feest) return;
+        if (!naamInBeeld || !paginaZichtbaar) return;
+        terugStart = performance.now();
+        terugTimer = window.setTimeout(terugKlaar, terugResterend);
+    }
+
+    function planTerug() {
+        klokPauze();
+        terugResterend = TERUG_NA;
+        klokStart();
+    }
+
+    function terugKlaar() {
+        terugTimer = 0;
+        terugResterend = 0;
+        if (verplaatst) herstelNaam();
+    }
+
+    if ('IntersectionObserver' in window) {
+        const kijker = new IntersectionObserver((items) => {
+            naamInBeeld = items.some((item) => item.isIntersecting);
+            if (naamInBeeld) klokStart();
+            else klokPauze();
+        }, { threshold: 0.2 });
+        kijker.observe(naam);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        paginaZichtbaar = !document.hidden;
+        if (paginaZichtbaar) klokStart();
+        else klokPauze();
+    });
+
+    function midden(el) {
+        const r = el.getBoundingClientRect();
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height };
+    }
+
+    // Welke letter ligt er onder de gesleepte letter? Alleen als het midden
+    // van de gesleepte letter dicht genoeg bij het midden van de andere staat.
+    // Voor een vinger is er minstens 12 en 16 px ruimte rond dat midden.
+    function kiesDoel(el) {
+        const a = midden(el);
+        let doel = null;
+        let beste = 1;
+        letters().forEach((ander) => {
+            if (ander === el) return;
+            const b = midden(ander);
+            const rx = Math.max((a.w + b.w) * 0.24, 12);
+            const ry = Math.max((a.h + b.h) * 0.2, 16);
+            const dx = (b.x - a.x) / rx;
+            const dy = (b.y - a.y) / ry;
+            const score = dx * dx + dy * dy;
+            if (score < beste) {
+                beste = score;
+                doel = ander;
+            }
+        });
+        return doel;
+    }
+
+    // Verzet de letters met `verander` (ruilen of terugzetten). Alle letters
+    // die daardoor opschuiven, schuiven met een veer naar hun nieuwe plek.
+    // De gesleepte letter begint waar hij was losgelaten.
+    function herorden(verander) {
+        const alle = letters();
+        const voor = new Map();
+        const rot = new Map();
+        alle.forEach((el) => {
+            voor.set(el, midden(el));
+            const s = maakStaat(el);
+            rot.set(el, s.rot);
+            if (s.loop) { cancelAnimationFrame(s.loop); s.loop = 0; }
+            if (s.veerLoop) { cancelAnimationFrame(s.veerLoop); s.veerLoop = 0; }
+            stopTimers(s);
+            s.sleep = null;
+        });
+        // Even geen overgang en geen oude verplaatsing, zodat we de nieuwe
+        // plekken kunnen opmeten.
+        alle.forEach((el) => {
+            const s = maakStaat(el);
+            el.classList.add('is-terug');
+            el.classList.remove('is-sleep');
+            s.x = 0; s.y = 0; s.vx = 0; s.vy = 0; s.rot = 0;
+            el.style.translate = '';
+            el.style.rotate = '';
+        });
+        // De begin-animatie van de letters is klaar; die mag niet opnieuw
+        // starten als een letter in de HTML van plek wisselt.
+        naam.classList.add('is-gehusseld');
+        verander();
+        alle.forEach((el) => {
+            const s = maakStaat(el);
+            const nu = midden(el);
+            const oud = voor.get(el);
+            const dx = oud.x - nu.x;
+            const dy = oud.y - nu.y;
+            if (Math.abs(dx) > 0.4 || Math.abs(dy) > 0.4) {
+                s.x = dx;
+                s.y = dy;
+                s.rot = rot.get(el) || 0;
+                veerTerug(el);
+            } else {
+                rust(el, s);
+            }
+        });
+    }
+
+    function herstelNaam() {
+        if (!verplaatst) return;
+        verplaatst = false;
+        klokPauze();
+        terugResterend = 0;
+        stopGeluid();
+        herorden(() => {
+            beginRegels.forEach(({ regel, letters: begin }) => {
+                begin.forEach((el) => regel.appendChild(el));
+            });
+        });
+    }
+
+    // Zelfde terugzetten, maar zonder veer: de letters gaan meteen naar hun
+    // eigen plek en wachten onzichtbaar (naam-wacht). Daarna komen ze één
+    // voor één van onder naar boven, net als bij de hero na de intro.
+    function herstelNaamVoorEntree() {
+        if (!verplaatst) return;
+        verplaatst = false;
+        klokPauze();
+        terugResterend = 0;
+        stopGeluid();
+        letters().forEach((el) => {
+            const s = maakStaat(el);
+            if (s.loop) { cancelAnimationFrame(s.loop); s.loop = 0; }
+            if (s.veerLoop) { cancelAnimationFrame(s.veerLoop); s.veerLoop = 0; }
+            stopTimers(s);
+            s.sleep = null;
+            s.x = 0; s.y = 0; s.vx = 0; s.vy = 0; s.rot = 0;
+            el.classList.remove('is-sleep', 'is-terug');
+            el.style.translate = '';
+            el.style.rotate = '';
+        });
+        beginRegels.forEach(({ regel, letters: begin }) => {
+            begin.forEach((el) => regel.appendChild(el));
+        });
+        naam.classList.remove('is-gehusseld');
+        document.documentElement.classList.add('naam-wacht');
+    }
+
+    // Laat de letter los. Staat hij op een andere letter, dan ruilen ze;
+    // anders veert hij terug naar zijn eigen plek. Twee snelle tikken op
+    // dezelfde letter zetten de naam terug in de oorspronkelijke volgorde.
+    function laatLos(el) {
+        const s = maakStaat(el);
+        const sleep = s.sleep;
+        el.classList.remove('is-sleep');
+        sleept = false;
+        stopTimers(s);
+        if (sleep && el.hasPointerCapture(sleep.id)) {
+            try { el.releasePointerCapture(sleep.id); } catch (fout) { /* al los */ }
+        }
+
+        const nu = performance.now();
+        const tik = sleep && nu - sleep.begon < 300 && Math.hypot(s.x, s.y) < 4;
+        if (tik) {
+            if (laatsteTik.el === el && nu - laatsteTik.tijd < 360) {
+                laatsteTik = { el: null, tijd: 0 };
+                if (verplaatst) {
+                    herstelNaam();
+                    return;
+                }
+            } else {
+                laatsteTik = { el, tijd: nu };
+            }
+        }
+
+        const doel = kiesDoel(el);
+        if (doel) {
+            stopGeluid();
+            herorden(() => {
+                const merk = document.createComment('');
+                el.parentNode.insertBefore(merk, el);
+                doel.parentNode.insertBefore(el, doel);
+                merk.parentNode.insertBefore(doel, merk);
+                merk.remove();
+            });
+            verplaatst = true;
+            if (isObsidiaan()) {
+                toonFeest();
+                return;
+            }
+            planTerug();
+            return;
+        }
+        veerTerug(el);
+        klokStart();
+    }
+
+    // ── easter egg: de tweede regel spelt "obsidiaan" ───────────────
+    // Dan komt er een feestbeeld in de stijl van de intro: groot "Obsidiaan"
+    // in een paars verloop, daaronder een lijn en de tekst waarom obsidiaan
+    // gekozen is. Er klinkt een kort, zelfgemaakt geluidje. Het beeld blijft
+    // staan tot je klikt of een toets indrukt (Escape, Enter of Spatie). Dan
+    // is er eerst een korte uitbarsting en daarna veert de naam terug.
+    // Wie het woord raadt, krijgt daarna ook sterretjes over de hele site.
+
+    const SLUIT_BURST = 620;   // ms: dan veert de naam al terug achter het beeld
+    const SLUIT_WEG = 1120;    // ms: dan is het feestbeeld helemaal weg
+    const SLUIT_RUSTIG = 240;  // ms bij minder beweging: geen uitbarsting
+    const feestScene = document.getElementById('obsidiaan');
+    const feestPagina = [
+        document.querySelector('.skip-link'),
+        document.querySelector('.navbar'),
+        document.querySelector('main'),
+        document.querySelector('footer'),
+    ].filter(Boolean);
+    let feestAudio = null;
+    let feestSluit = 0;
+
+    // Klopt de tweede regel precies met "obsidiaan"? De b is in de naam een
+    // hoofdletter (B), daarom vergelijken we in kleine letters.
+    function isObsidiaan() {
+        const regels = naam.querySelectorAll('.name-line');
+        const tweede = regels[1] ? regels[1].textContent : '';
+        return tweede.toLowerCase() === 'obsidiaan';
+    }
+
+    // Audio alvast klaarzetten tijdens het vasthouden: de browser staat geluid
+    // pas toe na een aanraking of klik.
+    function bereidFeestGeluidVoor() {
+        if (feestAudio || !magGeluid()) return;
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        try {
+            feestAudio = new Ctx();
+            if (feestAudio.state === 'suspended') feestAudio.resume();
+        } catch (fout) {
+            feestAudio = null;
+        }
+    }
+
+    // Een kort, vrolijk arpeggio met een hoge glitter erover. We maken het
+    // zelf met de oscillatoren van de browser, dus er is geen geluidsbestand
+    // voor nodig.
+    function speelFeestGeluid() {
+        if (!magGeluid()) return;
+        bereidFeestGeluidVoor();
+        if (!feestAudio) return;
+        try {
+            if (feestAudio.state === 'suspended') feestAudio.resume();
+            const start = feestAudio.currentTime + 0.03;
+            const master = feestAudio.createGain();
+            const demper = feestAudio.createDynamicsCompressor();
+            master.gain.setValueAtTime(Math.max(0.35, Math.min(1, VOLUME * 2.2)), start);
+            master.connect(demper);
+            demper.connect(feestAudio.destination);
+
+            // oplopende noten: C5 E5 G5 C6 E6 G6
+            const noten = [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98];
+            noten.forEach((freq, i) => {
+                const t = start + i * 0.085;
+                const osc = feestAudio.createOscillator();
+                const boven = feestAudio.createOscillator();
+                const g = feestAudio.createGain();
+                const g2 = feestAudio.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, t);
+                boven.type = 'sine';
+                boven.frequency.setValueAtTime(freq * 2, t);
+                g.gain.setValueAtTime(0, t);
+                g.gain.linearRampToValueAtTime(0.22, t + 0.012);
+                g.gain.exponentialRampToValueAtTime(0.0008, t + 0.9);
+                g2.gain.setValueAtTime(0, t);
+                g2.gain.linearRampToValueAtTime(0.05, t + 0.015);
+                g2.gain.exponentialRampToValueAtTime(0.0005, t + 0.55);
+                osc.connect(g).connect(master);
+                boven.connect(g2).connect(master);
+                osc.start(t);
+                boven.start(t);
+                osc.stop(t + 0.95);
+                boven.stop(t + 0.6);
+            });
+
+            // hoge glittertjes na de laatste noot
+            [2093, 2637.02, 3135.96].forEach((freq, i) => {
+                const t = start + 0.5 + i * 0.055;
+                const osc = feestAudio.createOscillator();
+                const g = feestAudio.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, t);
+                g.gain.setValueAtTime(0, t);
+                g.gain.linearRampToValueAtTime(0.045, t + 0.01);
+                g.gain.exponentialRampToValueAtTime(0.0004, t + 1.05);
+                osc.connect(g).connect(master);
+                osc.start(t);
+                osc.stop(t + 1.15);
+            });
+            window.setTimeout(() => {
+                try { master.disconnect(); } catch (fout) { /* al weg */ }
+            }, 2100);
+        } catch (fout) { /* geluid niet beschikbaar */ }
+    }
+
+    // Sterretjes: op willekeurige plekken, met een eigen maat, tempo en delay.
+    // In het feestbeeld vliegen ze bij sluiten naar buiten (metBurst); op de
+    // hero fonkelen ze alleen zacht.
+    function vulSterren(vak, aantal, metBurst) {
+        if (!vak || vak.childElementCount) return;
+        const fragment = document.createDocumentFragment();
+        for (let i = 0; i < aantal; i += 1) {
+            const ster = document.createElement('i');
+            ster.style.setProperty('--x', (4 + Math.random() * 92).toFixed(1) + '%');
+            ster.style.setProperty('--y', (4 + Math.random() * 92).toFixed(1) + '%');
+            ster.style.setProperty('--s', (3 + Math.random() * 6).toFixed(1) + 'px');
+            ster.style.setProperty('--d', (-Math.random() * 4).toFixed(2) + 's');
+            ster.style.setProperty('--t', (2.2 + Math.random() * 2.6).toFixed(2) + 's');
+            if (metBurst) {
+                const hoek = (Math.PI * 2 * i) / aantal + (Math.random() - 0.5) * 0.6;
+                const ver = 70 + Math.random() * 120;
+                ster.style.setProperty('--ux', (Math.cos(hoek) * ver).toFixed(0) + 'px');
+                ster.style.setProperty('--uy', (Math.sin(hoek) * ver).toFixed(0) + 'px');
+                ster.style.setProperty('--r', (Math.random() * 90 - 45).toFixed(0) + 'deg');
+            } else {
+                ster.style.setProperty('--o', (0.45 + Math.random() * 0.4).toFixed(2));
+            }
+            fragment.appendChild(ster);
+        }
+        vak.appendChild(fragment);
+    }
+
+    function vulSchitter() {
+        vulSterren(feestScene ? feestScene.querySelector('.obsidiaan-schitter') : null, 18, true);
+    }
+
+    // Sterretjes over de hele site als beloning: zodra de bezoeker "obsidiaan"
+    // heeft geraden, fonkelen ze over elk deel van de site. De browser
+    // onthoudt dat voortaan.
+    const STERREN_SLEUTEL = 'obsidiaan-gevonden';
+    const siteSterren = document.getElementById('site-sterren');
+
+    function toonSiteSterren() {
+        if (!siteSterren) return;
+        vulSterren(siteSterren, 26, false);
+        siteSterren.hidden = false;
+    }
+
+    function sterrenAlOntgrendeld() {
+        try {
+            return window.localStorage.getItem(STERREN_SLEUTEL) === '1';
+        } catch (fout) {
+            return false;
+        }
+    }
+
+    if (siteSterren && sterrenAlOntgrendeld()) toonSiteSterren();
+
+    function toonFeest() {
+        if (!feestScene) {
+            planTerug();
+            return;
+        }
+        feest = true;
+        klokPauze();
+        terugResterend = 0;
+        window.clearTimeout(feestSluit);
+        feestSluit = 0;
+        vulSchitter();
+        if (siteSterren) {
+            try { window.localStorage.setItem(STERREN_SLEUTEL, '1'); } catch (fout) { /* geen opslag */ }
+            toonSiteSterren();
+        }
+        feestScene.hidden = false;
+        feestScene.classList.remove('is-aan', 'is-slot');
+        void feestScene.offsetWidth;   // de beginsituatie meteen doorvoeren
+        feestScene.classList.add('is-aan');
+        document.documentElement.classList.add('obsidiaan-open');
+        document.documentElement.style.overflow = 'hidden';
+        feestPagina.forEach((el) => { el.inert = true; });
+        try { feestScene.focus({ preventScroll: true }); } catch (fout) { /* oude browser */ }
+        speelFeestGeluid();
+    }
+
+    function sluitFeest() {
+        if (!feest || !feestScene || feestSluit) return;
+        feest = false;
+        const rustig = window.matchMedia
+            && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        feestScene.classList.add('is-slot');   // korte uitbarsting voordat het beeld weggaat
+        if (rustig) {
+            herstelNaam();
+        } else {
+            // Na de uitbarsting staat de naam al klaar, nog onzichtbaar;
+            // bij het weggaan van het beeld komen de letters omhoog.
+            window.setTimeout(herstelNaamVoorEntree, SLUIT_BURST);
+        }
+        feestSluit = window.setTimeout(() => {
+            feestSluit = 0;
+            feestScene.hidden = true;
+            feestScene.classList.remove('is-aan', 'is-slot');
+            document.documentElement.classList.remove('obsidiaan-open');
+            document.documentElement.style.overflow = '';
+            feestPagina.forEach((el) => { el.inert = false; });
+            if (!rustig) document.documentElement.classList.remove('naam-wacht');
+        }, rustig ? SLUIT_RUSTIG : SLUIT_WEG);
+    }
+
+    if (feestScene) {
+        feestScene.addEventListener('click', sluitFeest);
+        document.addEventListener('keydown', (e) => {
+            if (feest && (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ')) {
+                e.preventDefault();
+                sluitFeest();
+            }
+        });
+    }
+
     naam.addEventListener('pointerdown', (e) => {
         const el = e.target.closest ? e.target.closest('.letter') : null;
         if (!el || e.button !== 0) return;
 
+        // vasthouden telt als bezig: de klok voor terugzetten staat even stil
+        klokPauze();
+        bereidFeestGeluidVoor();
         const s = maakStaat(el);
         // pak je hem opnieuw vast terwijl hij nog terugveert? Dan stopt dat eerst
         if (s.veerLoop) { cancelAnimationFrame(s.veerLoop); s.veerLoop = 0; }
@@ -345,6 +801,7 @@
         sleept = true;
         s.sleep = {
             id: e.pointerId,
+            begon: performance.now(),
             startX: e.clientX - s.x,
             startY: e.clientY - s.y,
             ruw: { x: 0, y: 0 },
@@ -400,14 +857,7 @@
     // laat de letter los terwijl je hem nog vasthoudt
     function forceerTerug(el) {
         if (!el.classList.contains('is-sleep')) return;
-        const s = maakStaat(el);
-        el.classList.remove('is-sleep');
-        sleept = false;
-        stopTimers(s);
-        if (s.sleep && el.hasPointerCapture(s.sleep.id)) {
-            try { el.releasePointerCapture(s.sleep.id); } catch (fout) { /* al los */ }
-        }
-        veerTerug(el);
+        laatLos(el);
     }
 
     function stopSleep() {
@@ -417,14 +867,7 @@
             stopGeluid();
             return;
         }
-        const s = maakStaat(el);
-        stopTimers(s);
-        el.classList.remove('is-sleep');
-        sleept = false;
-        if (s.sleep && el.hasPointerCapture(s.sleep.id)) {
-            try { el.releasePointerCapture(s.sleep.id); } catch (fout) { /* al los */ }
-        }
-        veerTerug(el);
+        laatLos(el);
     }
 
     naam.addEventListener('pointerup', stopSleep);

@@ -27,6 +27,15 @@ html.naam-sleep .animated-name .letter.is-terug {
     transition: none;
 }
 
+/* Na het eerste husselen staat de naam vast: de begin-animatie (letterUp)
+   hoeft niet opnieuw te lopen als een letter in de HTML van plek wisselt. */
+html.naam-sleep .animated-name.is-gehusseld .letter {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    filter: none;
+}
+
 /* Elke letter ademt: hij zweeft heel langzaam op en neer. De letter zelf
    blijft vrij om te slepen; alleen de binnenkant beweegt. */
 html.naam-sleep .drijf {
@@ -55,5 +64,449 @@ html.naam-sleep .letter.is-sleep .drijf {
     html.naam-sleep .animated-name .letter,
     html.naam-sleep .animated-name .letter.is-sleep {
         cursor: default;
+    }
+}
+
+/* ═══════════════════════════════════════════
+   Easter egg: als de tweede regel "obsidiaan" spelt
+═══════════════════════════════════════════ */
+/* Het feestbeeld staat over de pagina heen, in dezelfde donkere stijl als de
+   intro: paarse en blauwe gloedbollen, fonkelende sterretjes, groot "Obsidiaan"
+   in een paars verloop (scherp, zonder glow over de letters) en daaronder de
+   lijn met de tekst waarom obsidiaan gekozen is. */
+.obsidiaan {
+    position: fixed;
+    inset: 0;
+    z-index: 9990;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1.25rem 3.5rem;
+    overflow: hidden;
+    isolation: isolate;
+    background:
+        radial-gradient(70% 55% at 50% 42%, rgba(95, 13, 242, 0.3), transparent 68%),
+        radial-gradient(55% 45% at 88% 10%, rgba(45, 107, 255, 0.22), transparent 70%),
+        radial-gradient(60% 50% at 8% 92%, rgba(168, 85, 247, 0.24), transparent 70%),
+        #07060d;
+    color: #fff;
+    font-family: Inter, system-ui, sans-serif;
+    text-align: center;
+    user-select: none;
+    -webkit-user-select: none;
+    opacity: 0;
+    transition: opacity 360ms ease;
+}
+
+.obsidiaan::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 48%, rgba(2, 1, 6, 0.6) 100%);
+}
+
+.obsidiaan[hidden] {
+    display: none;
+}
+
+.obsidiaan.is-aan {
+    opacity: 1;
+}
+
+/* Bij sluiten: eerst een korte uitbarsting, daarna fadet het beeld weg. */
+.obsidiaan.is-slot {
+    pointer-events: none;
+    animation: obsidiaanWeg 520ms 560ms ease forwards;
+}
+
+@keyframes obsidiaanWeg {
+    from { opacity: 1; }
+    to   { opacity: 0; }
+}
+
+.obsidiaan-gloed {
+    position: absolute;
+    width: 95vmax;
+    height: 95vmax;
+    border-radius: 50%;
+    pointer-events: none;
+    filter: blur(8px);
+}
+
+.obsidiaan-gloed--paars {
+    left: -42vmax;
+    bottom: -44vmax;
+    background: radial-gradient(closest-side, rgba(95, 13, 242, 0.72), transparent);
+    animation: obsidiaanDrift 9s ease-in-out infinite alternate;
+}
+
+.obsidiaan-gloed--blauw {
+    right: -42vmax;
+    top: -44vmax;
+    background: radial-gradient(closest-side, rgba(45, 107, 255, 0.6), transparent);
+    animation: obsidiaanDrift 11s ease-in-out -3s infinite alternate-reverse;
+}
+
+.obsidiaan-gloed--midden {
+    left: 50%;
+    top: 50%;
+    width: 78vmax;
+    height: 78vmax;
+    margin: -39vmax 0 0 -39vmax;
+    background: radial-gradient(closest-side,
+        rgba(139, 92, 246, 0.3),
+        rgba(45, 107, 255, 0.12) 48%,
+        transparent 74%);
+    animation: obsidiaanMidden 7s ease-in-out infinite alternate;
+}
+
+@keyframes obsidiaanDrift {
+    from { transform: translate3d(-4%, -3%, 0) scale(1); }
+    to   { transform: translate3d(5%, 4%, 0) scale(1.12); }
+}
+
+@keyframes obsidiaanMidden {
+    from { transform: scale(0.9); opacity: 0.72; }
+    to   { transform: scale(1.12); opacity: 1; }
+}
+
+/* Kleine sterretjes die zacht fonkelen en een beetje zweven. */
+.obsidiaan-schitter {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.obsidiaan-schitter i {
+    position: absolute;
+    left: var(--x, 50%);
+    top: var(--y, 50%);
+    width: var(--s, 5px);
+    height: var(--s, 5px);
+    background: linear-gradient(180deg, #ffffff, #c4b5fd 55%, #a855f7);
+    clip-path: polygon(50% 0%, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0% 50%, 40% 40%);
+    filter: drop-shadow(0 0 7px rgba(196, 181, 253, 0.95));
+    opacity: 0;
+    animation: obsidiaanTwinkel var(--t, 3s) var(--d, 0s) ease-in-out infinite;
+    will-change: transform, opacity;
+}
+
+@keyframes obsidiaanTwinkel {
+    0%, 100% { opacity: 0; transform: translateY(0) scale(0.45) rotate(0deg); }
+    50%      { opacity: 0.95; transform: translateY(-9px) scale(1) rotate(40deg); }
+}
+
+/* Een zachte lichtflits over de achtergrond bij het sluiten. */
+.obsidiaan-flits {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(circle at 50% 54%,
+        rgba(245, 240, 255, 0.95),
+        rgba(167, 139, 250, 0.4) 30%,
+        transparent 64%);
+}
+
+.obsidiaan-inhoud {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(0.9rem, 3vh, 2.2rem);
+    max-width: 100%;
+}
+
+/* De dunne lijn ertussen groeit vanuit het midden. */
+.obsidiaan-lijn {
+    display: block;
+    width: min(72vw, 560px);
+    height: 5px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, transparent, #5f0df2 18%, #c4b5fd 42%, #ffffff 50%, #a78bfa 58%, #2d6bff 82%, transparent);
+    box-shadow: 0 0 28px 5px rgba(139, 92, 246, 0.75), 0 0 60px 10px rgba(45, 107, 255, 0.35);
+    transform-origin: center;
+    animation: obsidiaanLijn 0.8s 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes obsidiaanLijn {
+    from { transform: scaleX(0); opacity: 0; }
+    to   { transform: scaleX(1); opacity: 1; }
+}
+
+/* "Obsidiaan" staat groot en scherp: een paars verloop met een glans die
+   rustig heen en weer schuift, zonder glow over de letters. */
+.obsidiaan-woordvak {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+}
+
+/* Een dunne lichtring die bij het sluiten vanuit het woord naar buiten groeit. */
+.obsidiaan-ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 128%;
+    height: 215%;
+    border-radius: 50%;
+    border: 2px solid rgba(233, 220, 255, 0.9);
+    box-shadow: 0 0 34px rgba(167, 139, 250, 0.85), inset 0 0 28px rgba(95, 13, 242, 0.55);
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.35);
+}
+
+.obsidiaan-woord {
+    position: relative;
+    margin: 0;
+    font-size: clamp(3.2rem, min(17vw, 24vh), 15rem);
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    line-height: 0.95;
+    white-space: nowrap;
+    background-image: linear-gradient(100deg,
+        #d8c9ff 0%,
+        #ffffff 16%,
+        #a78bfa 34%,
+        #f5efff 50%,
+        #8b5cf6 66%,
+        #c4b5fd 84%,
+        #a855f7 100%);
+    background-size: 260% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    opacity: 0;
+    filter: blur(10px);
+    animation: obsidiaanWoordOp 1s 0.15s cubic-bezier(0.34, 1.56, 0.64, 1) both,
+               obsidiaanGlans 4.4s 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes obsidiaanWoordOp {
+    from {
+        opacity: 0;
+        transform: translateY(0.28em) rotateX(-40deg) scale(0.9);
+        filter: blur(10px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+        filter: blur(0);
+    }
+}
+
+@keyframes obsidiaanGlans {
+    from { background-position: 0% 50%; }
+    to   { background-position: 100% 50%; }
+}
+
+/* Waarom obsidiaan: gewone, goed leesbare tekst onder de lijn. */
+.obsidiaan-tekst {
+    margin: 0;
+    max-width: 36rem;
+    padding: 0 0.25rem;
+    font-size: clamp(0.98rem, 0.55vw + 0.78rem, 1.18rem);
+    font-weight: 400;
+    line-height: 1.65;
+    letter-spacing: 0.005em;
+    color: rgba(244, 241, 255, 0.9);
+    text-wrap: pretty;
+    opacity: 0;
+    animation: obsidiaanTekstOp 0.85s 1.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes obsidiaanTekstOp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: none; }
+}
+
+.obsidiaan-hint {
+    position: absolute;
+    z-index: 1;
+    left: 0;
+    right: 0;
+    bottom: max(1.4rem, env(safe-area-inset-bottom));
+    margin: 0;
+    padding: 0 1rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: rgba(255, 255, 255, 0.55);
+    opacity: 0;
+    animation: obsidiaanHintOp 0.8s 2.4s ease both;
+}
+
+@keyframes obsidiaanHintOp {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+/* ── Uitbarsting bij sluiten ────────────────────────────
+   Eerst flitst en groeit "Obsidiaan", de lijn en de tekst verdwijnen en de
+   sterretjes vliegen naar buiten. Daarna pas fadet het hele beeld weg. */
+.obsidiaan.is-slot .obsidiaan-lijn {
+    animation: obsidiaanLijnUit 460ms ease-in forwards;
+}
+
+@keyframes obsidiaanLijnUit {
+    0%   { transform: scaleX(1); opacity: 1; }
+    100% { transform: scaleX(1.18); opacity: 0; }
+}
+
+.obsidiaan.is-slot .obsidiaan-tekst {
+    animation: obsidiaanTekstUit 220ms ease forwards;
+}
+
+@keyframes obsidiaanTekstUit {
+    to { opacity: 0; }
+}
+
+.obsidiaan.is-slot .obsidiaan-woord {
+    animation: obsidiaanWoordBurst 640ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+@keyframes obsidiaanWoordBurst {
+    0%   { opacity: 1; transform: none; filter: blur(0) brightness(1); }
+    24%  { opacity: 1; transform: scale(1.06) translateY(-0.02em); filter: blur(0) brightness(1.5); }
+    100% { opacity: 0; transform: scale(1.2) translateY(-0.05em); filter: blur(8px) brightness(1.6); }
+}
+
+.obsidiaan.is-slot .obsidiaan-ring {
+    animation: obsidiaanRing 700ms 30ms cubic-bezier(0.16, 0.8, 0.3, 1) forwards;
+}
+
+@keyframes obsidiaanRing {
+    0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
+    16%  { opacity: 0.95; }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(1.8); }
+}
+
+.obsidiaan.is-slot .obsidiaan-hint {
+    animation: obsidiaanHintUit 220ms ease forwards;
+}
+
+@keyframes obsidiaanHintUit {
+    to { opacity: 0; }
+}
+
+.obsidiaan.is-slot .obsidiaan-flits {
+    animation: obsidiaanFlits 560ms ease-out forwards;
+}
+
+@keyframes obsidiaanFlits {
+    0%   { opacity: 0; }
+    16%  { opacity: 0.65; }
+    100% { opacity: 0; }
+}
+
+.obsidiaan.is-slot .obsidiaan-schitter i {
+    animation: obsidiaanSterUit 660ms cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+    opacity: 1;
+}
+
+@keyframes obsidiaanSterUit {
+    0%   { opacity: 0.9; transform: translate(0, 0) scale(1) rotate(0deg); }
+    35%  { opacity: 1; }
+    100% { opacity: 0; transform: translate(var(--ux, 80px), var(--uy, -80px)) scale(1.7) rotate(var(--r, 45deg)); }
+}
+
+/* Minder beweging: alles staat meteen stil en zichtbaar. */
+@media (prefers-reduced-motion: reduce) {
+    .obsidiaan,
+    .obsidiaan-gloed,
+    .obsidiaan-lijn,
+    .obsidiaan-woord,
+    .obsidiaan-tekst,
+    .obsidiaan-hint,
+    .obsidiaan-ring,
+    .obsidiaan-flits,
+    .obsidiaan-schitter i {
+        animation: none;
+        transition: none;
+    }
+
+    .obsidiaan-schitter,
+    .obsidiaan-ring,
+    .obsidiaan-flits {
+        display: none;
+    }
+
+    .obsidiaan-woord {
+        opacity: 1;
+        filter: none;
+    }
+
+    .obsidiaan-tekst,
+    .obsidiaan-hint {
+        opacity: 1;
+    }
+
+    /* Sluiten zonder uitbarsting: in een keer weg. */
+    .obsidiaan.is-slot,
+    .obsidiaan.is-slot .obsidiaan-lijn,
+    .obsidiaan.is-slot .obsidiaan-woord,
+    .obsidiaan.is-slot .obsidiaan-tekst,
+    .obsidiaan.is-slot .obsidiaan-hint {
+        animation: none;
+    }
+
+    .obsidiaan.is-slot {
+        opacity: 0;
+    }
+}
+
+/* ═══════════════════════════════════════════
+   Sterretjes over de hele site na het raden van "obsidiaan"
+═══════════════════════════════════════════ */
+.site-sterren {
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.site-sterren[hidden] {
+    display: none;
+}
+
+.site-sterren i {
+    position: absolute;
+    left: var(--x, 50%);
+    top: var(--y, 50%);
+    width: var(--s, 5px);
+    height: var(--s, 5px);
+    background: linear-gradient(180deg, #ffffff, #d8c9ff 50%, #a78bfa);
+    clip-path: polygon(50% 0%, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0% 50%, 40% 40%);
+    filter: drop-shadow(0 0 6px rgba(196, 181, 253, 0.95));
+    opacity: 0;
+    animation: heroSterTwinkel var(--t, 3.4s) var(--d, 0s) ease-in-out infinite;
+    will-change: transform, opacity;
+}
+
+@keyframes heroSterTwinkel {
+    0%, 100% { opacity: 0; transform: translateY(0) scale(0.5) rotate(0deg); }
+    50%      { opacity: var(--o, 0.9); transform: translateY(-7px) scale(1) rotate(35deg); }
+}
+
+html[data-theme="light"] .site-sterren i {
+    background: linear-gradient(180deg, #a78bfa, #7c3aed 55%, #5f0df2);
+    filter: drop-shadow(0 0 5px rgba(124, 58, 237, 0.45));
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .site-sterren {
+        display: none;
     }
 }
