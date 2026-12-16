@@ -1,7 +1,8 @@
 // intro.js — de intro bij elk bezoek.
-// De bezoeker ziet PORTFOLIO met de lopende lijn en klikt op
-// "Klik om binnen te komen". Dan gaat de intro open: de ronde opening groeit
-// vanuit het midden, het woord en de lijn verdwijnen en de naam in de hero
+// De bezoeker ziet "Portfolio" met de knop "Doorgaan". De gloedbollen op de
+// achtergrond bewegen naar willekeurige plekken en de knoptekst verandert na
+// een tijdje. Bij een klik gaat de intro open: de ronde opening groeit vanuit
+// het midden, het woord, de lijn en de knop verdwijnen en de naam in de hero
 // komt letter voor letter tevoorschijn.
 // De vormgeving en de animaties staan in style.css.
 
@@ -22,6 +23,8 @@
     if (minder) return;
 
     const knop = document.getElementById('intro-knop');
+    const knopTekst = knop ? knop.querySelector('.intro-knop-tekst') : null;
+    const gloed = Array.from(intro.querySelectorAll('.intro-gloed'));
     const pagina = [
         document.querySelector('.skip-link'),
         document.querySelector('.navbar'),
@@ -29,12 +32,43 @@
         document.querySelector('footer'),
     ].filter(Boolean);
 
+    // De zinnen die de knoptekst na 15 seconden kan worden.
+    const zinnen = [
+        'Wanneer ga je klikken? 👀',
+        'Ik wacht nog steeds...',
+        'Hallooo?',
+        'Vandaag nog?',
+        'Spannend hoor...',
+        'Klikken mag hè :)',
+        'Ben je er nog?',
+        'Niet verlegen zijn.',
+        'Deze knop bijt niet.',
+        'Kom op, doe het.',
+        'Ik word niet jonger.',
+        'Nog even twijfelen?',
+        'Je bent dichtbij...',
+        'Waarom zo moeilijk?',
+        'Ik geloof in je.',
+        'Gewoon klikken.',
+        'Nog 3... 2... 1...',
+        'Dit duurt lang zeg.',
+        'Ik heb de hele dag.',
+        'Oke, ik wacht wel.',
+    ];
+    const LAATSTE_ZIN = 'Nog 3... 2... 1...';
+
     let bezig = false;
     let timers = [];
+    let breedteAnim = null;
 
     function stop() {
         timers.forEach(window.clearTimeout);
         timers = [];
+    }
+
+    // Willekeurig getal tussen min en max.
+    function kies(min, max) {
+        return min + Math.random() * (max - min);
     }
 
     // De pagina achter de intro is niet bedienbaar zolang de intro openstaat.
@@ -44,23 +78,111 @@
         });
     }
 
-    // De intro staat klaar: het woord, de lijn en de hint komen binnen.
-    function start() {
+    // De gloedbollen schuiven steeds naar een nieuwe, willekeurige plek.
+    // Elke bol heeft zijn eigen tempo, zodat er geen patroon in zit.
+    function startGloed() {
+        gloed.forEach((g, n) => {
+            const paars = n === 0;
+            function beweeg() {
+                const x = paars ? kies(-6, 28) : kies(-28, 6);
+                const y = paars ? kies(-30, 8) : kies(-8, 30);
+                const s = kies(0.85, 1.3);
+                g.style.setProperty('--gx', x.toFixed(1) + 'vw');
+                g.style.setProperty('--gy', y.toFixed(1) + 'vh');
+                g.style.setProperty('--gs', s.toFixed(3));
+                g.style.setProperty('--gduur', Math.round(kies(5000, 9000)) + 'ms');
+                timers.push(window.setTimeout(beweeg, Math.round(kies(4500, 8500))));
+            }
+            beweeg();
+        });
+    }
+
+    // De knoptekst: eerst 15 seconden "Doorgaan", daarna elke 10 seconden een
+    // zin. Elke zin komt één keer langs; "Nog 3... 2... 1..." is altijd de
+    // laatste. Drie seconden daarna drukt de knop zichzelf in.
+    // Staat de knop uit (bij het logo), dan zetten we de tekst alleen terug.
+    function startZinnen(metWissel) {
+        if (!knopTekst) return;
+        if (breedteAnim) {
+            breedteAnim.cancel();
+            breedteAnim = null;
+        }
+        knop.style.width = '';
+        knopTekst.classList.remove('is-wissel');
+        knopTekst.textContent = 'Doorgaan';
+        if (!metWissel) return;
+
+        // Alle zinnen behalve de laatste in willekeurige volgorde.
+        const rest = zinnen.filter((zin) => zin !== LAATSTE_ZIN);
+        for (let i = rest.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [rest[i], rest[j]] = [rest[j], rest[i]];
+        }
+        const volgorde = rest.concat(LAATSTE_ZIN);
+        let stap = 0;
+
+        function wissel() {
+            const zin = volgorde[stap];
+            const isLaatste = zin === LAATSTE_ZIN;
+            stap += 1;
+            knopTekst.classList.add('is-wissel');
+            timers.push(window.setTimeout(() => {
+                const oud = knop.getBoundingClientRect().width;
+                knopTekst.textContent = zin;
+                knopTekst.classList.remove('is-wissel');
+                const nieuw = knop.getBoundingClientRect().width;
+                // De knop groeit of krimpt zacht mee met de nieuwe tekst.
+                if (Math.abs(nieuw - oud) > 0.5 && knop.animate) {
+                    if (breedteAnim) breedteAnim.cancel();
+                    breedteAnim = knop.animate(
+                        [{ width: oud + 'px' }, { width: nieuw + 'px' }],
+                        { duration: 320, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
+                    );
+                    breedteAnim.onfinish = () => {
+                        breedteAnim = null;
+                    };
+                }
+                if (isLaatste) {
+                    // "Nog 3... 2... 1...": na 3 seconden drukt de knop zichzelf in.
+                    timers.push(window.setTimeout(open, 3000));
+                }
+            }, 180));
+            if (!isLaatste) {
+                timers.push(window.setTimeout(wissel, 10000));
+            }
+        }
+
+        timers.push(window.setTimeout(wissel, 15000));
+    }
+
+    // De intro staat klaar: het woord, de lijn en de knop komen binnen.
+    // replayen = true: spel via het logo. De knop blijft dan weg en de intro
+    // speelt vanzelf af en gaat daarna open.
+    function start(replayen) {
         stop();
         bezig = false;
         html.dataset.intro = '1';
         html.classList.add('naam-wacht');
+        html.style.overflow = 'hidden'; // niet scrollen tijdens de intro
         intro.classList.remove('is-open');
+        intro.classList.toggle('zonder-knop', !!replayen);
         intro.classList.add('is-dicht');
         void intro.offsetWidth; // de reset meteen doorvoeren
         intro.classList.remove('is-dicht');
 
-        // De laad-animaties van de letters, lijn en hint opnieuw starten.
+        // De laad-animaties van de letters, lijn en knop opnieuw starten.
         intro.classList.add('geen-anim');
         void intro.offsetWidth;
         intro.classList.remove('geen-anim');
 
         zetPaginaInert(true);
+        startGloed();
+        startZinnen(!replayen);
+        if (replayen) {
+            // Via het logo: na de laadanimatie gaat de intro vanzelf open.
+            // Een klik op de intro eerder mag ook.
+            timers.push(window.setTimeout(open, 2800));
+        }
     }
 
     // De klik: de ronde opening groeit en de naam in de hero begint te bewegen.
@@ -78,15 +200,15 @@
         timers.push(window.setTimeout(() => {
             html.removeAttribute('data-intro');
             intro.classList.remove('is-open');
+            html.style.overflow = '';
             zetPaginaInert(false);
             bezig = false;
         }, 1200));
     }
 
-    // Opnieuw: de intro komt terug (bijvoorbeeld via een klik op het logo).
+    // Opnieuw: de intro komt terug via een klik op het logo, zonder knop.
     function replay() {
-        start();
-        if (knop) knop.focus({ preventScroll: true });
+        start(true);
     }
 
     if (knop) knop.addEventListener('click', open);
