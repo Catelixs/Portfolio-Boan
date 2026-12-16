@@ -2369,7 +2369,7 @@ html[data-theme="dark"] .form-status[data-staat="fout"] {
 }
 
 /* ═══════════════════════════════════════════
-   Intro — bij elk bezoek: klik om binnen te komen
+   Intro — bij elk bezoek
 ══════════════════════════════════════════ */
 /* Zonder data-intro bestaat de intro niet: dan staat hij nergens in de weg. */
 .intro {
@@ -2377,11 +2377,42 @@ html[data-theme="dark"] .form-status[data-staat="fout"] {
 }
 
 html[data-intro="1"] .intro {
-    display: block;
+    display: flex;
     position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
     inset: 0;
+    width: 100%;
+    height: 100%;
     z-index: 10020;
+    align-items: center;
+    justify-content: center;
     overflow: hidden;
+    /* De laatste punt en zijn gloed faden mee uit, in plaats van in één
+       frame te verdwijnen. Het vlak zelf is dan al tot niets gekrompen. */
+    animation: introLaagWeg 260ms ease-out 2360ms forwards;
+}
+
+/* Het ronde vlak is groter dan het scherm en krimpt tot een stip in het
+   midden. Alleen scale: dat doet de browser op de grafische kaart, dus ook
+   op een telefoon blijft de cirkel vloeiend. */
+html[data-intro="1"] .intro::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 130vmax;
+    height: 130vmax;
+    z-index: 0;
+    border-radius: 50%;
+    background-color: var(--bg);
+    background-image: var(--gloed);
+    transform: translate(-50%, -50%) scale(1);
+    animation: introWeg 1120ms cubic-bezier(0.72, 0, 0.28, 1) 1080ms forwards,
+               introVlakWeg 420ms ease-out 1780ms forwards;
+    will-change: transform, opacity;
 }
 
 /* De eigen cursor hoort ook boven het intro-vlak te blijven */
@@ -2390,190 +2421,131 @@ html[data-intro="1"] .cursor-dot {
     z-index: 10030;
 }
 
-@keyframes introLaagWeg {
-    to {
-        opacity: 0;
-    }
-}
-
-/* De rol in het masker maakt bij de klik een ronde opening vanuit het midden.
-   Daardoorheen verschijnt de site. Alleen de waarde van --intro-gat loopt;
-   de rest van de animatie is transform en opacity. */
-@property --intro-gat {
-    syntax: '<percentage>';
-    inherits: false;
-    initial-value: 0%;
-}
-
-.intro-veld {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    overflow: hidden;
-    --intro-gat: 0%;
-    background: radial-gradient(ellipse at 50% 45%,
-        #13131f 0%, #0a0a12 48%, #050509 100%);
-    -webkit-mask-image: radial-gradient(circle at 50% 50%,
-        transparent 0%,
-        transparent max(0%, calc(var(--intro-gat) - 1.5%)),
-        #000 max(0%, var(--intro-gat)));
-    mask-image: radial-gradient(circle at 50% 50%,
-        transparent 0%,
-        transparent max(0%, calc(var(--intro-gat) - 1.5%)),
-        #000 max(0%, var(--intro-gat)));
-    transition: --intro-gat 1000ms cubic-bezier(0.65, 0, 0.35, 1);
-}
-
-.intro.is-open .intro-veld {
-    --intro-gat: 150%;
-}
-
-.intro.is-dicht .intro-veld,
-.intro.is-dicht .intro-bubbel {
-    transition: none;
-}
-
-.intro.is-open {
-    pointer-events: none;
-    animation: introLaagWeg 400ms ease 820ms forwards;
-}
-
-.intro.geen-anim *,
-.intro.geen-anim *::before,
-.intro.geen-anim *::after {
-    animation: none !important;
-}
-
-/* De bubbels aan de zijkanten: zacht gloeiende bollen die langzaam drijven. */
-.intro-bubbel {
-    position: absolute;
-    left: var(--x);
-    top: var(--y);
-    width: min(var(--s), 26vw);
-    height: min(var(--s), 26vw);
-    z-index: 0;
-    opacity: 0.9;
-    animation: introBubbelIn 1200ms ease backwards;
-    transition: transform 750ms cubic-bezier(0.55, 0, 0.85, 0.35),
-                opacity 650ms ease-in;
-    will-change: transform, opacity;
-    pointer-events: none;
-}
-
-.intro-bubbel:nth-of-type(2n) {
-    animation-delay: 160ms;
-}
-
-.intro-bubbel:nth-of-type(3n) {
-    animation-delay: 280ms;
-}
-
-@keyframes introBubbelIn {
-    from {
-        opacity: 0;
-    }
-}
-
-.intro-bubbel-drijf {
-    position: absolute;
-    inset: 0;
-    animation: introBubbelZweef var(--duur, 10s) ease-in-out var(--delay, 0s) infinite alternate;
-    will-change: transform;
-}
-
-@keyframes introBubbelZweef {
-    from {
-        transform: translate3d(0, 0, 0) scale(1);
-    }
-
-    to {
-        transform: translate3d(var(--dx, 12px), var(--dy, -18px), 0) scale(1.07);
-    }
-}
-
-.intro-bubbel-gloed {
-    position: absolute;
-    inset: -36%;
-    border-radius: 50%;
-    background: radial-gradient(circle, var(--c1) 0%, transparent 68%);
-    filter: blur(26px);
-    opacity: 0.55;
-    mix-blend-mode: screen;
-}
-
-.intro-bubbel-vorm {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: radial-gradient(circle at 34% 30%,
-        rgba(255, 255, 255, 0.92) 0%,
-        rgba(255, 255, 255, 0.32) 7%,
-        var(--c1) 25%,
-        var(--c2) 58%,
-        rgba(0, 0, 0, 0) 74%);
-    filter: blur(0.5px);
-}
-
-/* Bij de klik worden alle bubbels naar het midden getrokken. */
-.intro.is-open .intro-bubbel {
-    animation: none;
-    opacity: 0;
-    transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(0.12);
-}
-
-/* De knop in het midden: het woord, de lopende lijn en de klik-hint. */
-.intro-knop {
+/* Woord, lijn en zijdgloed verdwijnen samen: één geheel, geen losse stukken */
+.intro-inner {
     position: relative;
+    z-index: 1;
+    text-align: center;
+    animation: introInnerWeg 380ms var(--ease-soft) 940ms forwards;
+    will-change: opacity, transform;
+}
+
+/* De gloed vult het hele scherm en staat stil tijdens het woord. Pas als de
+   cirkel dichtgaat, draait hij mee en trekt hij als een cirkel naar het
+   midden. Alleen transform en opacity: dat blijft vloeiend op elk scherm,
+   en het woord blijft goed leesbaar. */
+.intro-gloed {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 180vmax;
+    height: 180vmax;
+    margin: -90vmax 0 0 -90vmax;
+    z-index: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    pointer-events: none;
+    background: linear-gradient(135deg, rgba(95, 13, 242, 0.12), rgba(45, 107, 255, 0.12));
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 0 55%, rgba(0, 0, 0, 0) 78%);
+    mask-image: radial-gradient(circle at 50% 50%, #000 0 55%, rgba(0, 0, 0, 0) 78%);
+    opacity: 0;
+    transform: scale(0.98);
+    animation: introGloedOp 1080ms var(--ease-out) forwards,
+               introGloedWeg 1120ms linear 1080ms forwards;
+    will-change: transform, opacity;
+}
+
+.intro-gloed::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 180vmax;
+    height: 180vmax;
+    background: conic-gradient(from 210deg,
+        rgba(95, 13, 242, 0.28) 0deg,
+        rgba(123, 47, 247, 0.16) 55deg,
+        rgba(45, 107, 255, 0.28) 120deg,
+        rgba(139, 92, 246, 0.16) 180deg,
+        rgba(95, 13, 242, 0.28) 240deg,
+        rgba(45, 107, 255, 0.16) 300deg,
+        rgba(95, 13, 242, 0.28) 360deg);
+    transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+/* De paarse flits in het midden, op het moment dat het vlak bijna dicht is */
+.intro-punt {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 16px;
+    height: 16px;
+    margin: -8px 0 0 -8px;
     z-index: 2;
+    border-radius: 50%;
+    background: var(--gradient-flow);
+    background-size: 300% 100%;
+    box-shadow: 0 0 30px 8px rgba(95, 13, 242, 0.75), 0 0 70px 20px rgba(45, 107, 255, 0.35);
+    opacity: 0;
+    transform: scale(0);
+    animation: introPunt 620ms var(--ease-out) 2000ms forwards,
+               gradientLoop 2.4s linear infinite;
+}
+
+.intro-naam {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-    text-align: center;
-    border-radius: 16px;
-    transition: transform 280ms var(--ease-out);
-}
-
-.intro-knop:hover {
-    transform: scale(1.012);
-}
-
-.intro-knop:focus-visible {
-    outline: 2px solid var(--purple-light);
-    outline-offset: 18px;
-}
-
-.intro-woord {
-    display: flex;
-    align-items: baseline;
     font-weight: 800;
     line-height: 1;
-    letter-spacing: -0.05em;
-    font-size: clamp(3rem, 12.5vw, 10rem);
-    color: #f4f4f7;
-    user-select: none;
-    transition: transform 550ms var(--ease-out),
-                opacity 420ms ease,
-                filter 420ms ease;
+    letter-spacing: -0.045em;
 }
 
+.intro-regel {
+    display: block;
+    font-size: clamp(2.8rem, 14vw, 9rem);
+}
+
+/* PORT houdt de tekstkleur, FOLIO krijgt de merkkleur. */
+.intro-letter:nth-child(n+5) {
+    color: var(--purple);
+}
+
+/* Elke letter komt apart omhoog, net als de naam in de hero */
 .intro-letter {
     display: inline-block;
     opacity: 0;
-    transform: translateY(0.65em);
-    filter: blur(4px);
-    animation: introLetterOp 700ms var(--ease-out) forwards;
-    animation-delay: calc(var(--i, 0) * 35ms + 120ms);
-    will-change: transform, opacity;
+    transform: translateY(0.7em);
+    filter: blur(6px);
+    animation: introLetterOp 560ms var(--ease-out) forwards;
+    animation-delay: calc(var(--i, 0) * 30ms + 70ms);
 }
 
-.intro-letter:nth-child(n+5) {
-    color: var(--purple-light);
+.intro-lijn {
+    display: block;
+    width: min(46vw, 320px);
+    height: 3px;
+    margin: 1.2rem auto 0;
+    background: var(--gradient-flow);
+    background-size: 300% 100%;
+    box-shadow: 0 0 18px rgba(95, 13, 242, 0.75), 0 0 42px rgba(45, 107, 255, 0.45);
+    transform: scaleX(0);
+    transform-origin: center;
+    animation: introLijn 560ms var(--ease-out) 240ms forwards,
+               gradientLoop 3.2s linear infinite;
+}
+
+/* De naam in de hero wacht tot het vlak wegschuift; daarna begint hij meteen. */
+html.naam-wacht .letter {
+    animation: none;
+    opacity: 0;
+    transform: translateY(0.55em);
+    filter: blur(5px);
+}
+
+/* Wegdrukken: eerst kort de intro zelf, pas daarna de pagina */
+html[data-intro="1"] .intro.intro-snel::before {
+    animation: introWeg 200ms var(--ease-soft) forwards;
 }
 
 @keyframes introLetterOp {
@@ -2584,153 +2556,91 @@ html[data-intro="1"] .cursor-dot {
     }
 }
 
-/* Dezelfde lopende lijn als op de site. */
-.intro-lijn-wrap {
-    display: block;
-    width: min(46vw, 320px);
-    height: 3px;
-    margin: 1.5rem auto 1.7rem;
-    transform: scaleX(0);
-    transform-origin: center;
-    animation: introLijn 560ms var(--ease-out) 240ms forwards;
-    will-change: transform;
-}
-
-.intro-lijn {
-    display: block;
-    width: 100%;
-    height: 100%;
-    border-radius: 999px;
-    background: var(--gradient-flow);
-    background-size: 300% 100%;
-    box-shadow: 0 0 18px rgba(95, 13, 242, 0.75),
-                0 0 42px rgba(45, 107, 255, 0.45);
-    animation: gradientLoop 3.2s linear infinite;
-    transform-origin: center;
-    transition: transform 550ms var(--ease-out), opacity 420ms ease;
-    will-change: transform, opacity;
-}
-
 @keyframes introLijn {
     to {
         transform: scaleX(1);
     }
 }
 
-.intro-hint {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.65rem;
-    padding: 0.65rem 1.15rem;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    background: rgba(255, 255, 255, 0.045);
-    color: #c7c7d4;
-    font-size: clamp(0.82rem, 1.05vw, 0.95rem);
-    font-weight: 500;
-    letter-spacing: 0.01em;
-    line-height: 1.2;
-    opacity: 1;
-    transform: translateY(0);
-    backdrop-filter: blur(8px);
-    animation: introHintOp 500ms var(--ease-out) 720ms backwards;
-    transition: opacity 320ms ease, transform 320ms ease,
-                border-color 200ms ease, background 200ms ease, color 200ms ease;
-}
-
-@keyframes introHintOp {
-    from {
+@keyframes introInnerWeg {
+    to {
         opacity: 0;
-        transform: translateY(8px);
+        transform: translateY(-0.75rem);
     }
 }
 
-.intro-knop:hover .intro-hint,
-.intro-knop:focus-visible .intro-hint {
-    border-color: rgba(139, 92, 246, 0.6);
-    background: rgba(139, 92, 246, 0.12);
-    color: #ffffff;
+/* Het ronde vlak krimpt tot een stip in het midden en is dan echt weg, ook
+   als het script niet meedoet. */
+@keyframes introWeg {
+    from {
+        transform: translate(-50%, -50%) scale(1);
+    }
+
+    to {
+        transform: translate(-50%, -50%) scale(0);
+    }
 }
 
-.intro-dot {
-    position: relative;
-    flex: none;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--purple-light);
-    box-shadow: 0 0 12px rgba(139, 92, 246, 0.9);
+@keyframes introLaagWeg {
+    to {
+        opacity: 0;
+    }
 }
 
-.intro-dot::after {
-    content: '';
-    position: absolute;
-    inset: -4px;
-    border-radius: 50%;
-    border: 1px solid rgba(139, 92, 246, 0.65);
-    animation: introDotPuls 2.2s ease-out infinite;
+/* De laatste 420 ms van de krimp fadet het paarse vlak ook uit. Zo komt de
+   pagina er zacht achter vandaan in plaats van met een harde knip. */
+@keyframes introVlakWeg {
+    to {
+        opacity: 0;
+    }
 }
 
-@keyframes introDotPuls {
-    0% {
-        transform: scale(0.6);
-        opacity: 0.9;
+@keyframes introPunt {
+    30% {
+        opacity: 1;
+        transform: scale(1);
     }
 
     100% {
-        transform: scale(2.2);
         opacity: 0;
+        transform: scale(3.4);
     }
 }
 
-/* Als de bezoeker klikt, verdwijnt het midden snel: de bubbels en de
-   ronde opening nemen het over. */
-.intro.is-open .intro-woord {
-    transform: scale(1.08);
-    opacity: 0;
-    filter: blur(6px);
-}
-
-.intro.is-open .intro-lijn {
-    transform: scaleX(1.7);
-    opacity: 0;
-}
-
-.intro.is-open .intro-hint {
-    animation: none;
-    opacity: 0;
-    transform: translateY(6px);
-}
-
-/* De naam in de hero wacht tot de opening; daarna begint hij meteen. */
-html.naam-wacht .letter {
-    animation: none;
-    opacity: 0;
-    transform: translateY(0.55em);
-    filter: blur(5px);
-}
-
-@media (max-width: 720px) {
-    .intro-bubbel {
-        width: min(var(--s), 22vw);
-        height: min(var(--s), 22vw);
-        opacity: 0.55;
+/* De gloed komt zacht op en blijft stil staan. Als de cirkel dichtgaat,
+   draait de gloed mee en krimpt hij als een ronde wervel naar het midden.
+   Alleen transform en opacity. */
+@keyframes introGloedOp {
+    from {
+        opacity: 0;
+        transform: scale(0.94);
     }
 
-    .intro-bubbel--klein {
-        display: none;
-    }
-
-    .intro-knop:focus-visible {
-        outline-offset: 12px;
-    }
-
-    .intro-lijn-wrap {
-        width: min(62vw, 320px);
+    to {
+        opacity: 0.64;
+        transform: scale(1);
     }
 }
 
-/* Op telefoons en touchscreens: geen blur en geen lopend verloop. */
+@keyframes introGloedWeg {
+    0% {
+        opacity: 0.64;
+        transform: scale(1) rotate(0deg);
+    }
+
+    70% {
+        opacity: 0.48;
+        transform: scale(0.24) rotate(126deg);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(0.02) rotate(180deg);
+    }
+}
+
+/* Op telefoons en touchscreens: geen blur en geen lopend verloop. De cirkel
+   gebruikt alleen scale, zodat de intro ook daar vloeiend blijft. */
 @media (max-width: 768px), (hover: none) {
     .intro-letter {
         filter: none;
@@ -2738,8 +2648,12 @@ html.naam-wacht .letter {
     }
 
     .intro-lijn {
-        animation: none;
-        background-position: 0% 50%;
+        animation: introLijn 560ms var(--ease-out) 240ms forwards;
+    }
+
+    .intro-punt {
+        animation: introPunt 520ms var(--ease-out) 2000ms forwards;
+        box-shadow: 0 0 24px 6px rgba(95, 13, 242, 0.65);
     }
 
     .letter {
@@ -2759,11 +2673,5 @@ html.naam-wacht .letter {
     to {
         opacity: 1;
         transform: translateY(0);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    html[data-intro="1"] .intro {
-        display: none;
     }
 }

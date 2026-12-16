@@ -8,7 +8,7 @@
     <!-- De ?v= is een versienummer. Zet je een bestand om, hoog dan dit getal
          op: zo pakt de browser meteen de nieuwe versie in plaats van de oude
          uit zijn opslag. -->
-    <link rel="stylesheet" href="style.css?v=20261216-6">
+    <link rel="stylesheet" href="style.css?v=20261215-18">
     <link rel="stylesheet" href="naam-sleep.css?v=20261213-26">
     <script>
         // Zet het thema vóór de eerste tekening, zodat er geen flits komt.
@@ -38,45 +38,28 @@
             var html = document.documentElement;
             html.dataset.intro = '1';
             html.classList.add('naam-wacht');
-            // Vangnet: laadt intro.js niet, dan komt de pagina hier alsnog tevoorschijn.
-            // (Als intro.js wel draait, wacht de intro op een klik en grijpt dit niet in.)
+            // Vangnet: laadt intro.js niet, dan komt de naam hier alsnog tevoorschijn.
             window.setTimeout(function () {
-                if (html.dataset.introActief === '1') return;
                 html.removeAttribute('data-intro');
                 html.classList.remove('naam-wacht');
-            }, 4000);
+            }, 4500);
         })();
     </script>
 </head>
 <body>
-    <!-- Intro: bij elk bezoek. De bezoeker klikt in het midden op "Klik om binnen
-         te komen". De bubbels, de knop en de ronde opening staan in style.css;
-         intro.js regelt de klik, de bubbels en het weghalen van het vlak. -->
-    <div class="intro" id="intro">
-        <div class="intro-veld" id="intro-veld">
-            <span class="intro-bubbel" style="--x:-4vw; --y:10vh; --s:150px; --c1:#8b5cf6; --c2:#5f0df2; --duur:12s; --delay:-2s; --dx:14px; --dy:-22px;" aria-hidden="true"><span class="intro-bubbel-drijf"><span class="intro-bubbel-gloed"></span><span class="intro-bubbel-vorm"></span></span></span>
-            <span class="intro-bubbel" style="--x:5vw; --y:32vh; --s:70px; --c1:#2d6bff; --c2:#1e40af; --duur:9s; --delay:-5s; --dx:-10px; --dy:16px;" aria-hidden="true"><span class="intro-bubbel-drijf"><span class="intro-bubbel-gloed"></span><span class="intro-bubbel-vorm"></span></span></span>
-            <span class="intro-bubbel" style="--x:-2vw; --y:56vh; --s:220px; --c1:#a78bfa; --c2:#6d28d9; --duur:15s; --delay:-7s; --dx:18px; --dy:20px;" aria-hidden="true"><span class="intro-bubbel-drijf"><span class="intro-bubbel-gloed"></span><span class="intro-bubbel-vorm"></span></span></span>
-            <span class="intro-bubbel" style="--x:8vw; --y:78vh; --s:90px; --c1:#e879f9; --c2:#a21caf; --duur:10s; --delay:-1s; --dx:-12px; --dy:-14px;" aria-hidden="true"><span class="intro-bubbel-drijf"><span class="intro-bubbel-gloed"></span><span class="intro-bubbel-vorm"></span></span></span>
-            <span class="intro-bubbel" style="--x:0vw; --y:90vh; --s:130px; --c1:#5f0df2; --c2:#2d6bff; --duur:13s; --delay:-4s; --dx:10px; --dy:-18px;" aria-hidden="true"><span class="intro-bubbel-drijf"><span class="intro-bubbel-gloed"></span><span class="intro-bubbel-vorm"></span></span></span>
-            <span class="intro-bubbel intro-bubbel--klein" style="--x:11vw; --y:6vh; --s:46px; --c1:#c4b5fd; --c2:#8b5cf6; --duur:8s; --delay:-3s; --dx:-8px; --dy:12px;" aria-hidden="true"><span class="intro-bubbel-drijf"><span class="intro-bubbel-gloed"></span><span class="intro-bubbel-vorm"></span></span></span>
-
-            <span class="intro-bubbel" style="--x:88vw; --y:8vh; --s:110px; --c1:#2d6bff; --c2:#5f0df2; --duur:11s; --delay:-6s; --dx:-14px; --dy:18px;" aria-hidden="true"><span class="intro-bubbel-drijf"><span class="intro-bubbel-gloed"></span><span class="intro-bubbel-vorm"></span></span></span>
-            <span class="intro-bubbel" style="--x:93vw; --y:28vh; --s:190px; --c1:#8b5cf6; --c2:#4c1d95; --duur:14s; --delay:-2s; --dx:16px; --dy:-20px;" aria-hidden="true"><span class="intro-bubbel-drijf"><span class="intro-bubbel-gloed"></span><span class="intro-bubbel-vorm"></span></span></span>
-            <span class="intro-bubbel" style="--x:85vw; --y:54vh; --s:64px; --c1:#e879f9; --c2:#a21caf; --duur:9s; --delay:-4s; --dx:10px; --dy:14px;" aria-hidden="true"><span class="intro-bubbel-drijf"><span class="intro-bubbel-gloed"></span><span class="intro-bubbel-vorm"></span></span></span>
-            <span class="intro-bubbel" style="--x:92vw; --y:74vh; --s:160px; --c1:#a78bfa; --c2:#5f0df2; --duur:12s; --delay:-8s; --dx:-16px; --dy:-16px;" aria-hidden="true"><span class="intro-bubbel-drijf"><span class="intro-bubbel-gloed"></span><span class="intro-bubbel-vorm"></span></span></span>
-            <span class="intro-bubbel" style="--x:84vw; --y:88vh; --s:80px; --c1:#2d6bff; --c2:#1e40af; --duur:10s; --delay:-1s; --dx:12px; --dy:-12px;" aria-hidden="true"><span class="intro-bubbel-drijf"><span class="intro-bubbel-gloed"></span><span class="intro-bubbel-vorm"></span></span></span>
-            <span class="intro-bubbel intro-bubbel--klein" style="--x:96vw; --y:60vh; --s:44px; --c1:#c4b5fd; --c2:#8b5cf6; --duur:8s; --delay:-5s; --dx:-8px; --dy:10px;" aria-hidden="true"><span class="intro-bubbel-drijf"><span class="intro-bubbel-gloed"></span><span class="intro-bubbel-vorm"></span></span></span>
-
-            <button class="intro-knop" id="intro-knop" type="button"
-                    aria-label="Klik om het portfolio van Boan Lardinois te openen">
-                <span class="intro-woord" aria-hidden="true">
+    <!-- Intro: bij elk bezoek. De tijdlijn staat in style.css (de letters, de
+         lijn en de cirkel), intro.js haalt hem daarna weg. -->
+    <div class="intro" id="intro" aria-hidden="true">
+        <div class="intro-gloed" aria-hidden="true"></div>
+        <div class="intro-inner">
+            <p class="intro-naam">
+                <span class="intro-regel intro-woord">
                     <span class="intro-letter" style="--i: 0">P</span><span class="intro-letter" style="--i: 1">O</span><span class="intro-letter" style="--i: 2">R</span><span class="intro-letter" style="--i: 3">T</span><span class="intro-letter" style="--i: 4">F</span><span class="intro-letter" style="--i: 5">O</span><span class="intro-letter" style="--i: 6">L</span><span class="intro-letter" style="--i: 7">I</span><span class="intro-letter" style="--i: 8">O</span>
                 </span>
-                <span class="intro-lijn-wrap" aria-hidden="true"><span class="intro-lijn"></span></span>
-                <span class="intro-hint" aria-hidden="true"><span class="intro-dot"></span>Klik om binnen te komen</span>
-            </button>
+            </p>
+            <span class="intro-lijn"></span>
         </div>
+        <span class="intro-punt"></span>
     </div>
 
     <a class="skip-link" href="#main">Naar de inhoud</a>
@@ -397,6 +380,6 @@
 
     <script src="script.js?v=20261215-18"></script>
     <script src="naam-sleep.js?v=20261213-25"></script>
-    <script src="intro.js?v=20261216-6"></script>
+    <script src="intro.js?v=20261215-4"></script>
 </body>
 </html>
