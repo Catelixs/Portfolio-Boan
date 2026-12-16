@@ -1,9 +1,9 @@
-// intro.js — het vlak dat bij elk bezoek over de pagina schuift.
-// De tijdlijn zelf staat in style.css. Dit script doet drie dingen:
-//   1. het laat de naam in de hero beginnen op het moment dat het vlak weggaat,
-//   2. een klik of een toets slaat de intro over,
-//   3. zolang INTRO_KNOP aan staat, speelt een klik linksboven op je naam
-//      (B.Lardinois) de intro opnieuw af, zodat je hem kunt bekijken en testen.
+// intro.js — de intro bij elk bezoek.
+// De bezoeker ziet PORTFOLIO met de lopende lijn en klikt op
+// "Klik om binnen te komen". Dan gaat de intro open: de ronde opening groeit
+// vanuit het midden, het woord en de lijn verdwijnen en de naam in de hero
+// komt letter voor letter tevoorschijn.
+// De vormgeving en de animaties staan in style.css.
 
 (() => {
     const html = document.documentElement;
@@ -12,8 +12,22 @@
     // Staat hij op false, dan is het logo gewoon de link naar de bovenkant.
     const INTRO_KNOP = true;
 
-    let intro = document.getElementById('intro');
+    const intro = document.getElementById('intro');
     if (!intro) return;
+
+    // Wie minder beweging wil, slaat de intro over. De head-script regelt dat al;
+    // hier staan we stil, zodat er niets in de weg blijft staan.
+    const minder = window.matchMedia &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (minder) return;
+
+    const knop = document.getElementById('intro-knop');
+    const pagina = [
+        document.querySelector('.skip-link'),
+        document.querySelector('.navbar'),
+        document.querySelector('main'),
+        document.querySelector('footer'),
+    ].filter(Boolean);
 
     let bezig = false;
     let timers = [];
@@ -23,45 +37,60 @@
         timers = [];
     }
 
-    // De intro loopt: na 1,15 s begint de naam in de hero, na 2,66 s is het vlak weg.
+    // De pagina achter de intro is niet bedienbaar zolang de intro openstaat.
+    function zetPaginaInert(aan) {
+        pagina.forEach((el) => {
+            el.inert = aan;
+        });
+    }
+
+    // De intro staat klaar: het woord, de lijn en de hint komen binnen.
     function start() {
         stop();
-        bezig = true;
-        // Het gat opent in het midden, precies waar de naam in de hero staat.
-        timers.push(window.setTimeout(() => html.classList.remove('naam-wacht'), 1150));
-        timers.push(window.setTimeout(() => {
-            bezig = false;
-            html.removeAttribute('data-intro');
-        }, 2660));
-    }
-
-    // Overslaan: eerst kort het vlak, pas daarna de pagina.
-    function eindig() {
-        if (!bezig) return;
         bezig = false;
-        stop();
-        html.classList.remove('naam-wacht');
-        intro.classList.add('intro-snel');
-        timers.push(window.setTimeout(() => html.removeAttribute('data-intro'), 220));
-    }
-
-    // Opnieuw: een kopie van het vlak, zodat alle letters weer bij nul beginnen.
-    function replay() {
-        intro.classList.remove('intro-snel');
         html.dataset.intro = '1';
         html.classList.add('naam-wacht');
-        const nieuw = intro.cloneNode(true);
-        intro.replaceWith(nieuw);
-        intro = nieuw;
-        start();
+        intro.classList.remove('is-open');
+        intro.classList.add('is-dicht');
+        void intro.offsetWidth; // de reset meteen doorvoeren
+        intro.classList.remove('is-dicht');
+
+        // De laad-animaties van de letters, lijn en hint opnieuw starten.
+        intro.classList.add('geen-anim');
+        void intro.offsetWidth;
+        intro.classList.remove('geen-anim');
+
+        zetPaginaInert(true);
     }
 
-    document.addEventListener('click', (e) => {
-        if (bezig && e.target.closest('#intro')) eindig();
-    });
-    document.addEventListener('keydown', () => {
-        if (bezig) eindig();
-    });
+    // De klik: de ronde opening groeit en de naam in de hero begint te bewegen.
+    function open() {
+        if (bezig || intro.classList.contains('is-open')) return;
+        bezig = true;
+        stop();
+        intro.classList.add('is-open');
+
+        // De naam in de hero begint als de ronde opening bijna open is.
+        timers.push(window.setTimeout(() => {
+            html.classList.remove('naam-wacht');
+        }, 520));
+
+        timers.push(window.setTimeout(() => {
+            html.removeAttribute('data-intro');
+            intro.classList.remove('is-open');
+            zetPaginaInert(false);
+            bezig = false;
+        }, 1200));
+    }
+
+    // Opnieuw: de intro komt terug (bijvoorbeeld via een klik op het logo).
+    function replay() {
+        start();
+        if (knop) knop.focus({ preventScroll: true });
+    }
+
+    if (knop) knop.addEventListener('click', open);
+    intro.addEventListener('click', open);
 
     if (INTRO_KNOP) {
         const logo = document.querySelector('.navbar .logo');
@@ -72,6 +101,9 @@
             });
         }
     }
+
+    // Laat het vangnet in de head-script weten dat dit script draait.
+    html.dataset.introActief = '1';
 
     if (html.dataset.intro === '1') start();
 })();
