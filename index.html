@@ -38,13 +38,25 @@
             var html = document.documentElement;
             html.dataset.intro = '1';
             html.classList.add('naam-wacht');
-            // Vangnet: laadt intro.js niet, dan komt de pagina hier alsnog tevoorschijn.
-            // (Als intro.js wel draait, wacht de intro op een klik en grijpt dit niet in.)
-            window.setTimeout(function () {
+            // Vangnet: laadt intro.js niet, dan komt de pagina hier alsnog
+            // tevoorschijn. We wachten tot de pagina klaar is met laden, zodat
+            // een trage verbinding de intro niet wegneemt. Duurt laden te lang,
+            // dan gaat de pagina na 8 seconden alsnog open.
+            // (Als intro.js wel draait, wacht de intro op een klik en grijpt
+            // dit niet in.)
+            function vrij() {
                 if (html.dataset.introActief === '1') return;
                 html.removeAttribute('data-intro');
                 html.classList.remove('naam-wacht');
-            }, 4000);
+            }
+            if (document.readyState === 'complete') {
+                window.setTimeout(vrij, 800);
+            } else {
+                window.addEventListener('load', function () {
+                    window.setTimeout(vrij, 800);
+                });
+                window.setTimeout(vrij, 8000);
+            }
         })();
     </script>
 </head>
