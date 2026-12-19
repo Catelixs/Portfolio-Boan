@@ -348,6 +348,88 @@ if (form) {
 }
 
 // ═══════════════════════════════════════════
+// Sterretjes in het contactformulier
+// ═══════════════════════════════════════════
+// Zolang je typt in een vak dat al tekst heeft, vallen er kleine sterretjes
+// in dat vak. Ga je naar een ander vak of ben je klaar, dan stopt het weer.
+document.querySelectorAll('.contact-veld').forEach((veld) => {
+    const invoer = veld.querySelector('input, textarea');
+    if (!invoer) return;
+
+    const laag = document.createElement('div');
+    laag.className = 'veld-sterren';
+    laag.setAttribute('aria-hidden', 'true');
+
+    for (let i = 0; i < 8; i++) {
+        const ster = document.createElement('i');
+        ster.style.left = (6 + Math.random() * 88).toFixed(1) + '%';
+        ster.style.setProperty('--maat', (5 + Math.random() * 4).toFixed(1) + 'px');
+        ster.style.setProperty('--duur', (2.6 + Math.random() * 1.8).toFixed(2) + 's');
+        ster.style.setProperty('--vertraging', (-Math.random() * 4).toFixed(2) + 's');
+        ster.style.setProperty('--helder', (0.5 + Math.random() * 0.4).toFixed(2));
+        ster.style.setProperty('--sterkleur', Math.random() < 0.35 ? '#ffffff' : '#a77bff');
+        laag.appendChild(ster);
+    }
+    veld.appendChild(laag);
+
+    const bijwerken = () => {
+        const vol = invoer.value.trim().length > 0;
+        const actief = vol && document.activeElement === invoer;
+        if (!actief) {
+            veld.classList.remove('is-gevuld');
+            return;
+        }
+        // De sterren vallen over de hele hoogte van het vak, ook als het vak
+        // groeit omdat je een lang bericht typt.
+        laag.querySelectorAll('i').forEach((ster) => {
+            ster.style.setProperty('--val', (veld.offsetHeight + 16) + 'px');
+        });
+        veld.classList.add('is-gevuld');
+    };
+
+    invoer.addEventListener('input', bijwerken);
+    invoer.addEventListener('focus', bijwerken);
+    invoer.addEventListener('blur', bijwerken);
+});
+
+// Bij "Verstuur bericht" spatten er sterretjes uit de knop.
+if (form) {
+    const verstuurKnop = form.querySelector('.btn');
+
+    if (verstuurKnop) {
+        verstuurKnop.addEventListener('click', () => {
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+            const box = verstuurKnop.getBoundingClientRect();
+            const middenX = box.left + box.width / 2;
+            const middenY = box.top + box.height / 2;
+
+            for (let i = 0; i < 14; i++) {
+                const ster = document.createElement('span');
+                ster.className = 'verstuur-ster';
+                const maat = 7 + Math.random() * 6;
+                const hoek = Math.random() * Math.PI * 2;
+                const afstand = 46 + Math.random() * 74;
+
+                ster.style.width = maat.toFixed(1) + 'px';
+                ster.style.height = maat.toFixed(1) + 'px';
+                ster.style.left = (middenX + (Math.random() - 0.5) * box.width * 0.7).toFixed(1) + 'px';
+                ster.style.top = (middenY + (Math.random() - 0.5) * box.height * 0.5).toFixed(1) + 'px';
+                ster.style.setProperty('--dx', (Math.cos(hoek) * afstand).toFixed(1) + 'px');
+                ster.style.setProperty('--dy', (Math.sin(hoek) * afstand * 0.8 - 28).toFixed(1) + 'px');
+                ster.style.setProperty('--dr', (Math.random() * 240 - 120).toFixed(0) + 'deg');
+                ster.style.setProperty('--eind', (0.5 + Math.random() * 0.8).toFixed(2));
+                ster.style.setProperty('--sterkleur', Math.random() < 0.3 ? '#ffffff' : '#a77bff');
+                ster.style.animationDelay = (Math.random() * 0.08).toFixed(2) + 's';
+
+                document.body.appendChild(ster);
+                setTimeout(() => ster.remove(), 1100);
+            }
+        });
+    }
+}
+
+// ═══════════════════════════════════════════
 // Click Ripple Effect
 // ═══════════════════════════════════════════
 document.addEventListener('click', (e) => {

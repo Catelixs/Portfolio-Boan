@@ -36,7 +36,7 @@
     <!-- De ?v= is een versienummer. Zet je een bestand om, hoog dan dit getal
          op: zo pakt de browser meteen de nieuwe versie in plaats van de oude
          uit zijn opslag. -->
-    <link rel="stylesheet" href="style.css?v=20261219-40">
+    <link rel="stylesheet" href="style.css?v=20261219-41">
     <link rel="stylesheet" href="naam-sleep.css?v=20261219-22">
     <script>
         // Zet het thema vóór de eerste tekening, zodat er geen flits komt.
@@ -412,15 +412,21 @@
         <div class="deco-shape deco-cube deco-contact-4"></div>
         <h2 class="fade-in">Neem contact op</h2>
         <form class="contact-form fade-in" action="https://formspree.io/f/xnjoyvkj" method="POST">
-            <label class="sr-only" for="naam">Jouw naam</label>
-            <input type="text" id="naam" name="name" placeholder="Jouw naam…" autocomplete="name" required>
+            <div class="contact-veld">
+                <label class="sr-only" for="naam">Jouw naam</label>
+                <input type="text" id="naam" name="name" placeholder="Jouw naam…" autocomplete="name" required>
+            </div>
 
-            <label class="sr-only" for="email">Jouw e-mailadres</label>
-            <input type="email" id="email" name="email" placeholder="Jouw e-mailadres…" autocomplete="email"
-                   spellcheck="false" required>
+            <div class="contact-veld">
+                <label class="sr-only" for="email">Jouw e-mailadres</label>
+                <input type="email" id="email" name="email" placeholder="Jouw e-mailadres…" autocomplete="email"
+                       spellcheck="false" required>
+            </div>
 
-            <label class="sr-only" for="bericht">Jouw bericht</label>
-            <textarea id="bericht" name="message" placeholder="Jouw bericht…" rows="5" required></textarea>
+            <div class="contact-veld">
+                <label class="sr-only" for="bericht">Jouw bericht</label>
+                <textarea id="bericht" name="message" placeholder="Jouw bericht…" rows="5" required></textarea>
+            </div>
 
             <button type="submit" class="btn">Verstuur bericht</button>
             <p class="form-status" role="status" aria-live="polite"></p>
@@ -470,7 +476,7 @@
         <p class="obsidiaan-hint" aria-hidden="true">Tik of klik om verder te gaan</p>
     </div>
 
-    <script src="script.js?v=20261219-24"></script>
+    <script src="script.js?v=20261219-26"></script>
     <script src="naam-sleep.js?v=20261219-24"></script>
     <script src="intro.js?v=20261216-19"></script>
 </body>

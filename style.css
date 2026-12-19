@@ -1956,6 +1956,67 @@ html[data-theme="dark"] .contact::before {
     box-shadow: 0 0 0 4px rgba(95, 13, 242, 0.1);
 }
 
+/* Elk invulvak met een laag erbovenop waar kleine sterretjes in vallen.
+   De laag vult precies het vak en knipt de sterren af op de rand. */
+.contact-veld {
+    position: relative;
+}
+
+.contact-veld input,
+.contact-veld textarea {
+    display: block;
+    width: 100%;
+}
+
+.veld-sterren {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: 12px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+}
+
+.contact-veld.is-gevuld .veld-sterren {
+    opacity: 1;
+}
+
+.veld-sterren i {
+    position: absolute;
+    top: 0;
+    width: var(--maat, 7px);
+    height: var(--maat, 7px);
+    background: var(--sterkleur, #a77bff);
+    clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    opacity: 0;
+    animation: veldSterVal var(--duur, 3.6s) linear var(--vertraging, 0s) infinite;
+    will-change: transform, opacity;
+}
+
+@keyframes veldSterVal {
+    0%   { transform: translateY(-12px) rotate(0deg); opacity: 0; }
+    12%  { opacity: var(--helder, 0.85); }
+    80%  { opacity: var(--helder, 0.85); }
+    100% { transform: translateY(var(--val, 220px)) rotate(140deg); opacity: 0; }
+}
+
+/* Sterretjes die bij het versturen uit de knop spatten */
+.verstuur-ster {
+    position: fixed;
+    z-index: 9999;
+    pointer-events: none;
+    background: var(--sterkleur, #a77bff);
+    clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    animation: verstuurSter 0.85s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+@keyframes verstuurSter {
+    0%   { transform: translate(-50%, -50%) scale(0.3) rotate(0deg); opacity: 0; }
+    15%  { opacity: 1; }
+    100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(var(--eind, 1)) rotate(var(--dr)); opacity: 0; }
+}
+
 .contact-form input::placeholder,
 .contact-form textarea::placeholder {
     color: var(--placeholder);
@@ -2520,6 +2581,10 @@ footer {
 
 /* Wie weinig beweging wil, krijgt geen lopende banners of zwevende vormen */
 @media (prefers-reduced-motion: reduce) {
+    .veld-sterren {
+        display: none;
+    }
+
     html {
         scroll-behavior: auto;
     }
