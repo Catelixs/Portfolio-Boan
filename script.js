@@ -348,74 +348,13 @@ if (form) {
 }
 
 // ═══════════════════════════════════════════
-// Sterretjes in het contactformulier
+// Sterren bij het versturen
 // ═══════════════════════════════════════════
-// Zodra je op een vak klikt, schieten er vallende sterren door dat vak.
-// Ga je naar een ander vak of ben je klaar, dan stopt het weer.
 const STERREN_KLEUREN = ['#a77bff', '#c9b0ff', '#8b5cf6', '#ffffff', '#9ad8ff'];
 
 function pakSterkleur() {
     return STERREN_KLEUREN[Math.floor(Math.random() * STERREN_KLEUREN.length)];
 }
-
-document.querySelectorAll('.contact-veld').forEach((veld) => {
-    const invoer = veld.querySelector('input, textarea');
-    if (!invoer) return;
-
-    const laag = document.createElement('div');
-    laag.className = 'veld-sterren';
-    laag.setAttribute('aria-hidden', 'true');
-
-    // Weinig sterren, maar groot en met een staart. Zo lijkt het op een
-    // sterrenhemel en niet op sneeuw.
-    for (let i = 0; i < 5; i++) {
-        const ster = document.createElement('i');
-        ster.style.setProperty('--x', (8 + Math.random() * 70).toFixed(1) + '%');
-        ster.style.setProperty('--maat', (1.6 + Math.random() * 1.2).toFixed(2) + 'px');
-        ster.style.setProperty('--duur', (1.9 + Math.random() * 1.3).toFixed(2) + 's');
-        // Elke ster krijgt een eigen moment, zodat ze niet allemaal tegelijk vallen.
-        ster.style.setProperty('--vertraging', (-Math.random() * 3.2).toFixed(2) + 's');
-        ster.style.setProperty('--drift', (26 + Math.random() * 40).toFixed(0) + 'px');
-        ster.style.setProperty('--helder', (0.75 + Math.random() * 0.25).toFixed(2));
-        ster.style.setProperty('--sterkleur', pakSterkleur());
-        laag.appendChild(ster);
-    }
-
-    // Stilstaande sterretjes die zacht twinkelen. Een paar zijn ronde stipjes,
-    // een paar zijn echte vonkjes met puntjes, als sterren aan de hemel.
-    for (let i = 0; i < 16; i++) {
-        const ster = document.createElement('b');
-        const vonk = i < 5;
-        if (vonk) ster.className = 'is-vonk';
-        ster.style.setProperty('--x', (4 + Math.random() * 92).toFixed(1) + '%');
-        ster.style.setProperty('--y', (10 + Math.random() * 80).toFixed(1) + '%');
-        ster.style.setProperty('--maat', (vonk ? 7 + Math.random() * 5 : 1.8 + Math.random() * 2).toFixed(1) + 'px');
-        ster.style.setProperty('--min', (vonk ? 0.15 + Math.random() * 0.2 : 0.2 + Math.random() * 0.3).toFixed(2));
-        ster.style.setProperty('--duur', (2 + Math.random() * 2.6).toFixed(2) + 's');
-        ster.style.setProperty('--vertraging', (-Math.random() * 4).toFixed(2) + 's');
-        ster.style.setProperty('--sterkleur', pakSterkleur());
-        laag.appendChild(ster);
-    }
-
-    veld.appendChild(laag);
-
-    const bijwerken = () => {
-        const actief = document.activeElement === invoer;
-        if (!actief) {
-            veld.classList.remove('is-gevuld');
-            return;
-        }
-        // De sterren vallen over de hele hoogte van het vak, ook als het vak
-        // groeit omdat je een lang bericht typt.
-        laag.querySelectorAll('i').forEach((ster) => {
-            ster.style.setProperty('--val', (veld.offsetHeight + 80) + 'px');
-        });
-        veld.classList.add('is-gevuld');
-    };
-
-    invoer.addEventListener('focus', bijwerken);
-    invoer.addEventListener('blur', bijwerken);
-});
 
 // Bij "Verstuur bericht" spat er een groot feest van sterren uit de knop,
 // met een paarse ring en een korte stoot van de knop zelf.
