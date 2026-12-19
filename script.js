@@ -380,6 +380,23 @@ document.querySelectorAll('.contact-veld').forEach((veld) => {
         ster.style.setProperty('--sterkleur', pakSterkleur());
         laag.appendChild(ster);
     }
+
+    // Stilstaande sterretjes die zacht twinkelen. Een paar zijn ronde stipjes,
+    // een paar zijn echte vonkjes met puntjes, als sterren aan de hemel.
+    for (let i = 0; i < 16; i++) {
+        const ster = document.createElement('b');
+        const vonk = i < 5;
+        if (vonk) ster.className = 'is-vonk';
+        ster.style.setProperty('--x', (4 + Math.random() * 92).toFixed(1) + '%');
+        ster.style.setProperty('--y', (10 + Math.random() * 80).toFixed(1) + '%');
+        ster.style.setProperty('--maat', (vonk ? 7 + Math.random() * 5 : 1.8 + Math.random() * 2).toFixed(1) + 'px');
+        ster.style.setProperty('--min', (vonk ? 0.15 + Math.random() * 0.2 : 0.2 + Math.random() * 0.3).toFixed(2));
+        ster.style.setProperty('--duur', (2 + Math.random() * 2.6).toFixed(2) + 's');
+        ster.style.setProperty('--vertraging', (-Math.random() * 4).toFixed(2) + 's');
+        ster.style.setProperty('--sterkleur', pakSterkleur());
+        laag.appendChild(ster);
+    }
+
     veld.appendChild(laag);
 
     const bijwerken = () => {
