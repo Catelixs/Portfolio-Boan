@@ -1074,20 +1074,86 @@ function speelKlik() {
     } catch (fout) { /* browser zonder geluid: gewoon doorgaan */ }
 }
 
-// De kaartenstapel bij "Over mij" krijgt een zachte, iets lagere tik. Vooruit
-// klinkt iets hoger dan terug, zodat je de richting hoort zonder hard geluid.
+// De kaartenstapel bij "Over mij" krijgt een korte, zachte whoosh in plaats
+// van een tik. Die maken we met de browser: ruis door een bandfilter waarvan
+// de toonhoogte snel op of neer beweegt. Vooruit waait hij omhoog, terug omlaag.
+// Elke keer verschillen toon, duur en sterkte een beetje, zodat het geen
+// vast geluidje wordt. De geluidsknop bepaalt of je hem hoort.
+let kaartAudio = null;
+let kaartRuis = null;
+
+function zorgKaartAudio() {
+    if (!geluidAan) return null;
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    try {
+        if (!kaartAudio) kaartAudio = new Ctx();
+        if (kaartAudio.state === 'suspended') kaartAudio.resume();
+        if (!kaartRuis) {
+            const lengte = Math.floor(kaartAudio.sampleRate * 0.35);
+            kaartRuis = kaartAudio.createBuffer(1, lengte, kaartAudio.sampleRate);
+            const data = kaartRuis.getChannelData(0);
+            for (let i = 0; i < lengte; i++) data[i] = Math.random() * 2 - 1;
+        }
+        return kaartAudio;
+    } catch (fout) {
+        kaartAudio = null;
+        return null;
+    }
+}
+
 function speelKaart(richting) {
     if (!geluidAan) return;
-
-    const speler = klikSpelers[klikBeurt];
-    klikBeurt = (klikBeurt + 1) % klikSpelers.length;
-    speler.playbackRate = (richting < 0 ? 0.68 : 0.78) + Math.random() * 0.05;
-    speler.volume = 0.08 + Math.random() * 0.035;
+    const ctx = zorgKaartAudio();
+    if (!ctx) return;
 
     try {
-        speler.currentTime = 0;
-        const bezig = speler.play();
-        if (bezig && bezig.catch) bezig.catch(() => { /* stil */ });
+        if (ctx.state === 'suspended') ctx.resume();
+        const terug = richting < 0;
+        const start = ctx.currentTime + 0.006;
+        // Korte duur (0,14-0,18 s), met kleine willekeurige verschillen.
+        const duur = (terug ? 0.14 : 0.155) + Math.random() * 0.03;
+        const schaal = 0.92 + Math.random() * 0.16;
+        const van = (terug ? 1900 : 780) * schaal;
+        const naar = (terug ? 620 : 2100) * schaal;
+        const piek = (terug ? 0.065 : 0.078) * (0.85 + Math.random() * 0.3);
+
+        const bron = ctx.createBufferSource();
+        bron.buffer = kaartRuis;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.Q.value = 0.9 + Math.random() * 0.5;
+        filter.frequency.setValueAtTime(van, start);
+        filter.frequency.exponentialRampToValueAtTime(naar, start + duur);
+        const versterking = ctx.createGain();
+        versterking.gain.setValueAtTime(0.0001, start);
+        versterking.gain.exponentialRampToValueAtTime(piek, start + duur * 0.36);
+        versterking.gain.exponentialRampToValueAtTime(0.0001, start + duur);
+
+        bron.connect(filter);
+        let laatste = filter;
+        if (ctx.createStereoPanner) {
+            const pan = ctx.createStereoPanner();
+            // De whoosh komt licht van de kant waar de kaart vandaan komt.
+            pan.pan.setValueAtTime(terug ? 0.16 : -0.16, start);
+            pan.pan.linearRampToValueAtTime(0, start + duur);
+            filter.connect(pan);
+            laatste = pan;
+        }
+        laatste.connect(versterking);
+        versterking.connect(ctx.destination);
+
+        const offset = Math.random() * Math.max(0, kaartRuis.duration - duur - 0.05);
+        bron.start(start, offset);
+        bron.stop(start + duur + 0.04);
+        bron.onended = () => {
+            try {
+                bron.disconnect();
+                filter.disconnect();
+                if (laatste !== filter) laatste.disconnect();
+                versterking.disconnect();
+            } catch (fout) { /* al opgeruimd */ }
+        };
     } catch (fout) { /* browser zonder geluid: gewoon doorgaan */ }
 }
 
