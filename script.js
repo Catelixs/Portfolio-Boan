@@ -96,6 +96,50 @@ const cursorDot = document.querySelector('.cursor-dot');
 
 let mouseX = 0, mouseY = 0;
 let cursorX = 0, cursorY = 0;
+let cursorLoop = 0;
+let cursorGeplaatst = false;
+let cursorActief = true;
+
+// De cursor volgt de muis alleen zolang hij nog moet bijwerken. Vroeger liep
+// er altijd een lus op 60 beelden per seconde, ook als de muis stilstond of
+// het venster niet actief was. Dat kostte onnodig veel rekenkracht.
+function animateCursor() {
+    cursorLoop = 0;
+    if (!cursorActief || document.hidden) return;
+
+    const dx = mouseX - cursorX;
+    const dy = mouseY - cursorY;
+
+    if (Math.abs(dx) < 0.15 && Math.abs(dy) < 0.15) {
+        cursorX = mouseX;
+        cursorY = mouseY;
+        cursor.style.left = cursorX + 'px';
+        cursor.style.top = cursorY + 'px';
+        return;
+    }
+
+    cursorX += dx * 0.15;
+    cursorY += dy * 0.15;
+    cursor.style.left = cursorX + 'px';
+    cursor.style.top = cursorY + 'px';
+    cursorLoop = requestAnimationFrame(animateCursor);
+}
+
+function startCursorLoop() {
+    if (document.documentElement.classList.contains('is-stil')) return;
+    cursorActief = true;
+    if (!cursorLoop && cursorGeplaatst && !document.hidden) {
+        cursorLoop = requestAnimationFrame(animateCursor);
+    }
+}
+
+function stopCursorLoop() {
+    cursorActief = false;
+    if (cursorLoop) {
+        cancelAnimationFrame(cursorLoop);
+        cursorLoop = 0;
+    }
+}
 
 document.addEventListener('mousemove', (e) => {
     mouseX = e.clientX;
@@ -104,22 +148,36 @@ document.addEventListener('mousemove', (e) => {
     // Small dot follows instantly
     cursorDot.style.left = mouseX + 'px';
     cursorDot.style.top = mouseY + 'px';
+
+    if (!cursorGeplaatst) {
+        cursorGeplaatst = true;
+        cursorX = mouseX;
+        cursorY = mouseY;
+        cursor.style.left = cursorX + 'px';
+        cursor.style.top = cursorY + 'px';
+    }
+    startCursorLoop();
 });
 
-// Smooth cursor following
-function animateCursor() {
-    const dx = mouseX - cursorX;
-    const dy = mouseY - cursorY;
-
-    cursorX += dx * 0.15;
-    cursorY += dy * 0.15;
-
-    cursor.style.left = cursorX + 'px';
-    cursor.style.top = cursorY + 'px';
-
-    requestAnimationFrame(animateCursor);
+// Pauzeer alle doorlopende CSS-animaties en de cursorlus zodra het tabblad of
+// venster niet actief is. Kom je terug, dan gaan ze gewoon weer verder.
+function zetPaginaStil(stil) {
+    document.documentElement.classList.toggle('is-stil', stil);
+    if (stil) stopCursorLoop();
 }
-animateCursor();
+
+document.addEventListener('visibilitychange', () => {
+    zetPaginaStil(document.hidden);
+    if (!document.hidden) cursorActief = true;
+});
+window.addEventListener('blur', () => zetPaginaStil(true));
+window.addEventListener('focus', () => {
+    if (!document.hidden) {
+        zetPaginaStil(false);
+        cursorActief = true;
+    }
+});
+if (document.hidden) zetPaginaStil(true);
 
 // Hover effect on interactive elements
 const hoverElements = document.querySelectorAll('a, button, .gallery-item, .project-card, .lightbox-close, .lightbox-nav');

@@ -17,6 +17,14 @@
     }
 }
 
+/* Staat het venster of tabblad niet actief, dan pauzeren alle doorlopende
+   animaties. Zo gebruikt de pagina geen rekenkracht terwijl je niet kijkt. */
+html.is-stil *,
+html.is-stil *::before,
+html.is-stil *::after {
+    animation-play-state: paused !important;
+}
+
 /* Tekst die je selecteert wordt paars in plaats van het standaard blauw */
 ::selection {
     background: rgba(95, 13, 242, 0.24);
