@@ -40,16 +40,22 @@
     <link rel="stylesheet" href="naam-sleep.css?v=20261219-22">
     <script>
         // Zet het thema vóór de eerste tekening, zodat er geen flits komt.
-        // Standaard staat de site op donker; alleen wie zelf licht koos, krijgt licht.
+        // Standaard volgt de site de telefoon of computer: licht als die op licht
+        // staat, anders donker. Alleen wie zelf koos, houdt die keuze.
         (function () {
+            var donker = true;
             try {
-                if (localStorage.getItem('thema') !== 'licht') {
-                    document.documentElement.dataset.theme = 'dark';
-                } else {
-                    document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff');
+                var gekozen = localStorage.getItem('thema');
+                if (gekozen === 'licht') {
+                    donker = false;
+                } else if (gekozen !== 'donker') {
+                    donker = !window.matchMedia('(prefers-color-scheme: light)').matches;
                 }
-            } catch (e) {
-                document.documentElement.dataset.theme = 'dark';
+            } catch (e) { /* niets */ }
+            document.documentElement.dataset.theme = donker ? 'dark' : 'light';
+            if (!donker) {
+                var meta = document.querySelector('meta[name="theme-color"]');
+                if (meta) meta.setAttribute('content', '#ffffff');
             }
         })();
 
