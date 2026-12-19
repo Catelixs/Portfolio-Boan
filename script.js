@@ -209,11 +209,25 @@ window.addEventListener('focus', () => {
 });
 if (document.hidden) zetPaginaStil(true);
 
-// Hover effect on interactive elements
-const hoverElements = document.querySelectorAll('a, button, .gallery-item, .project-card, .lightbox-close, .lightbox-nav');
-hoverElements.forEach(el => {
-    el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
-    el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+// Hover effect on interactive elements. Eén luisteraar op de pagina in plaats
+// van een aparte luisteraar op elke knop en link. Dat is lichter, en werkt ook
+// voor knoppen die later ontstaan.
+const hoverKies = 'a, button, .gallery-item, .project-card, .lightbox-close, .lightbox-nav';
+
+function hoverElement(el) {
+    return el && el.closest ? el.closest(hoverKies) : null;
+}
+
+document.addEventListener('pointerover', (e) => {
+    if (e.pointerType && e.pointerType !== 'mouse') return;
+    const doel = hoverElement(e.target);
+    if (doel && hoverElement(e.relatedTarget) !== doel) cursor.classList.add('hover');
+});
+
+document.addEventListener('pointerout', (e) => {
+    if (e.pointerType && e.pointerType !== 'mouse') return;
+    const doel = hoverElement(e.target);
+    if (doel && hoverElement(e.relatedTarget) !== doel) cursor.classList.remove('hover');
 });
 
 // ═══════════════════════════════════════════
@@ -921,27 +935,10 @@ let audioPlaying = false;
 let audioStarted = false;
 let fadeBeurt = 0;
 
-// Audio starten bij page load (gemuted = volume 0)
+// De muziek start pas als de bezoeker op de muziekknop klikt. Vroeger probeerde
+// de pagina bij het laden al te spelen op volume 0. Dat kostte onnodig
+// dataverkeer en rekenkracht voor geluid dat je toch niet hoorde.
 bgAudio.volume = 0;
-
-// Start audio bij page load
-window.addEventListener('load', () => {
-    const playPromise = bgAudio.play();
-    if (playPromise !== undefined) {
-        playPromise
-            .then(() => {
-                audioPlaying = true;
-                audioStarted = true;
-                updateVisualizer();
-            })
-            .catch(error => {
-                console.log('Audio autoplay prevented:', error);
-                audioPlaying = false;
-                audioStarted = false;
-                updateVisualizer();
-            });
-    }
-});
 
 // Check of audio speelt
 bgAudio.addEventListener('playing', () => {
