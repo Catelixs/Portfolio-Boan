@@ -8,8 +8,8 @@
     <!-- De ?v= is een versienummer. Zet je een bestand om, hoog dan dit getal
          op: zo pakt de browser meteen de nieuwe versie in plaats van de oude
          uit zijn opslag. -->
-    <link rel="stylesheet" href="style.css?v=20261216-12">
-    <link rel="stylesheet" href="naam-sleep.css?v=20261216-18">
+    <link rel="stylesheet" href="style.css?v=20261219-37">
+    <link rel="stylesheet" href="naam-sleep.css?v=20261219-21">
     <script>
         // Zet het thema vóór de eerste tekening, zodat er geen flits komt.
         // Standaard staat de site op donker; alleen wie zelf licht koos, krijgt licht.
@@ -80,7 +80,7 @@
     <div class="scroll-progress"></div>
     <div class="cursor"></div>
     <div class="cursor-dot"></div>
-    <!-- Sterretjes over de hele site: verschijnen zodra het woord "obsidiaan" is geraden. -->
+    <!-- Sterretjes over de hele pagina: verschijnen zodra het woord "obsidiaan" is geraden. -->
     <div class="site-sterren" id="site-sterren" aria-hidden="true" hidden></div>
 
     <nav class="navbar" aria-label="Hoofdmenu">
@@ -148,7 +148,11 @@
             <li><a href="#gallery">Werk</a></li>
             <li><a href="#socials">Socials</a></li>
             <li><a href="#contact">Contact</a></li>
-            <li><a href="assets/CV/CV%20Boan%202026.pdf" target="_blank" rel="noopener" class="nav-cv-btn">CV</a></li>
+            <li class="nav-cv-item">
+                <a href="assets/CV/CV%20Boan%202026.pdf" target="_blank" rel="noopener" class="nav-cv-btn">CV</a>
+                <button type="button" class="nav-sterren-tab" id="sterren-toggle"
+                        aria-controls="site-sterren" aria-pressed="true" hidden>Sterren uit</button>
+            </li>
         </ul>
         <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">
             <span></span>
@@ -220,17 +224,39 @@
     </div>
 
     <section id="about" class="about">
-        <div class="deco-shape deco-circle deco-about-1"></div>
-        <div class="deco-shape deco-cube deco-about-2"></div>
-        <div class="deco-shape deco-cube deco-about-3"></div>
-        <div class="deco-shape deco-circle deco-about-4"></div>
         <h2 class="fade-in">Over mij</h2>
         <div class="about-content fade-in">
             <div class="about-text">
-                <p>Mijn naam is Boan Lardinois en ik ben mediavormgever. Ik werk graag met foto en video en vind het leuk om deze te bewerken tot iets creatiefs. Ik ben iemand die graag nieuwe dingen leert en beter wil worden in wat ik doe. Met mijn werk wil ik laten zien wat ik kan en mij verder ontwikkelen in de mediawereld.</p>
+                <p class="about-lead">Mijn naam is Boan Lardinois en ik ben mediavormgever.</p>
+                <p>Ik werk graag met foto en video en vind het leuk om deze te bewerken tot iets creatiefs. Ik ben iemand die graag nieuwe dingen leert en beter wil worden in wat ik doe. Met mijn werk wil ik laten zien wat ik kan en mij verder ontwikkelen in de mediawereld.</p>
             </div>
-            <div class="about-photo-wrap">
-                <img decoding="async" src="assets/about me foto/Boan_portofolio.jpeg" width="1184" height="1776" alt="Boan Lardinois, mediavormgever, met koptelefoon op" class="about-photo">
+            <div class="about-photo-wrap" id="aboutWrap" data-front="0">
+                <div class="about-stack" id="aboutStack" tabindex="0" role="group" aria-roledescription="kaartenstapel" aria-label="Mijn foto en hobby’s. Gebruik de pijltjestoetsen om te wisselen.">
+                    <div class="about-card about-cover" data-id="0" data-t="Foto">
+                        <img decoding="async" loading="lazy" src="assets/about me foto/Boan_portofolio.jpeg" width="1184" height="1776" alt="Boan Lardinois, mediavormgever, met koptelefoon op" draggable="false">
+                    </div>
+                    <div class="about-card about-hobby" data-id="1" data-t="Muziek luisteren" style="--i:1">
+                        <img class="about-foto" decoding="async" loading="lazy" src="assets/over-mij/muziek.jpg" width="640" height="600" alt="Zaal vol mensen bij een concert, met paars en roze licht en een podium" draggable="false">
+                        <h3>Muziek luisteren</h3>
+                        <p>Ik luister naar bijna alles en ben een echte muziekliefhebber. Of het nu rustig is of vol energie: muziek staat bij mij bijna altijd aan en zit in veel van wat ik doe.</p>
+                    </div>
+                    <div class="about-card about-hobby" data-id="2" data-t="Gamen" style="--i:2">
+                        <img class="about-foto" decoding="async" loading="lazy" src="assets/over-mij/gamen.jpg" width="640" height="600" alt="Mijn gamesetup met meerdere schermen en paars ledlicht" draggable="false">
+                        <h3>Gamen</h3>
+                        <p>Ik speel vooral 2D-games op de pc. Ik hou van de eigen stijl van die spellen en van even helemaal in een andere wereld verdwijnen.</p>
+                    </div>
+                    <div class="about-card about-hobby" data-id="3" data-t="Wandelen" style="--i:3">
+                        <img class="about-foto" decoding="async" loading="lazy" src="assets/over-mij/wandelen.jpg" width="640" height="600" alt="Wandelpad door een herfstachtig bos" draggable="false">
+                        <h3>Wandelen</h3>
+                        <p>Ik wandel graag en veel, vooral door het bos. Even weg van schermen en lekker in de rust van de natuur: dat geeft me energie.</p>
+                    </div>
+                    <div class="about-card about-hobby" data-id="4" data-t="Sporten" style="--i:4">
+                        <img class="about-foto" decoding="async" loading="lazy" src="assets/over-mij/sporten.jpg" width="640" height="600" alt="Selfie met fietshelm en bril, buiten in de zon" draggable="false">
+                        <h3>Sporten</h3>
+                        <p>Ik doe aan krachttraining in de gym. Stap voor stap sterker worden past bij mij, net zoals ik ook in mijn werk steeds beter wil worden.</p>
+                    </div>
+                </div>
+                <p class="about-sr" id="aboutStatus" aria-live="polite"></p>
             </div>
         </div>
     </section>
@@ -414,8 +440,8 @@
         <p class="obsidiaan-hint" aria-hidden="true">Tik of klik om verder te gaan</p>
     </div>
 
-    <script src="script.js?v=20261215-18"></script>
-    <script src="naam-sleep.js?v=20261216-18"></script>
+    <script src="script.js?v=20261219-19"></script>
+    <script src="naam-sleep.js?v=20261219-21"></script>
     <script src="intro.js?v=20261216-19"></script>
 </body>
 </html>

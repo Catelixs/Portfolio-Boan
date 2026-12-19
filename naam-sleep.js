@@ -706,16 +706,12 @@
     }
 
     // Sterretjes over de hele site als beloning: zodra de bezoeker "obsidiaan"
-    // heeft geraden, fonkelen ze over elk deel van de site. De browser
-    // onthoudt dat voortaan.
+    // heeft geraden, liggen ze op willekeurige plekken over de pagina zelf.
+    // Ze scrollen dus mee met de inhoud. De browser onthoudt dat voortaan.
     const STERREN_SLEUTEL = 'obsidiaan-gevonden';
+    const STERREN_UIT_SLEUTEL = 'obsidiaan-sterren-uit';
     const siteSterren = document.getElementById('site-sterren');
-
-    function toonSiteSterren() {
-        if (!siteSterren) return;
-        vulSterren(siteSterren, 26, false);
-        siteSterren.hidden = false;
-    }
+    const sterrenKnop = document.getElementById('sterren-toggle');
 
     function sterrenAlOntgrendeld() {
         try {
@@ -725,7 +721,79 @@
         }
     }
 
-    if (siteSterren && sterrenAlOntgrendeld()) toonSiteSterren();
+    function sterrenUitgezet() {
+        try {
+            return window.localStorage.getItem(STERREN_UIT_SLEUTEL) === '1';
+        } catch (fout) {
+            return false;
+        }
+    }
+
+    function paginaHoogte() {
+        const footer = document.querySelector('footer');
+        const onderkant = footer
+            ? footer.getBoundingClientRect().bottom + window.scrollY
+            : document.body.scrollHeight;
+        return Math.max(window.innerHeight, Math.ceil(onderkant));
+    }
+
+    function zetSterrenHoogte() {
+        if (!siteSterren) return;
+        siteSterren.style.height = paginaHoogte() + 'px';
+    }
+
+    function vulSiteSterren() {
+        if (!siteSterren || siteSterren.childElementCount) return;
+        const hoogte = paginaHoogte();
+        const breedte = document.documentElement.clientWidth || window.innerWidth;
+        const aantal = Math.max(28, Math.min(120, Math.round((breedte * hoogte) / 85000)));
+        vulSterren(siteSterren, aantal, false);
+    }
+
+    function werkSterrenUi() {
+        const ontgrendeld = sterrenAlOntgrendeld();
+        const uit = sterrenUitgezet();
+        if (sterrenKnop) {
+            sterrenKnop.hidden = !ontgrendeld;
+            sterrenKnop.textContent = uit ? 'Sterren aan' : 'Sterren uit';
+            sterrenKnop.setAttribute('aria-pressed', String(!uit));
+            sterrenKnop.setAttribute('aria-label', uit ? 'Sterren weer aanzetten' : 'Sterren uitzetten');
+        }
+        if (!siteSterren) return;
+        if (ontgrendeld && !uit) {
+            vulSiteSterren();
+            zetSterrenHoogte();
+            siteSterren.hidden = false;
+        } else {
+            siteSterren.hidden = true;
+        }
+    }
+
+    if (sterrenKnop) {
+        sterrenKnop.addEventListener('click', () => {
+            const nuUit = !sterrenUitgezet();
+            try {
+                window.localStorage.setItem(STERREN_UIT_SLEUTEL, nuUit ? '1' : '0');
+            } catch (fout) { /* geen opslag */ }
+            werkSterrenUi();
+        });
+    }
+
+    // Houd de sterrenlaag even hoog als de pagina, ook na filteren of draaien.
+    if (siteSterren) {
+        zetSterrenHoogte();
+        window.addEventListener('resize', () => {
+            if (!siteSterren.hidden) zetSterrenHoogte();
+        });
+        if ('ResizeObserver' in window) {
+            const kijker = new ResizeObserver(() => {
+                if (!siteSterren.hidden) zetSterrenHoogte();
+            });
+            kijker.observe(document.body);
+        }
+    }
+
+    werkSterrenUi();
 
     function toonFeest() {
         if (!feestScene) {
@@ -740,7 +808,7 @@
         vulSchitter();
         if (siteSterren) {
             try { window.localStorage.setItem(STERREN_SLEUTEL, '1'); } catch (fout) { /* geen opslag */ }
-            toonSiteSterren();
+            werkSterrenUi();
         }
         feestScene.hidden = false;
         feestScene.classList.remove('is-aan', 'is-slot');

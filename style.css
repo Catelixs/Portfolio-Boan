@@ -874,43 +874,6 @@ body {
     animation: shapeFloat 8s ease-in-out infinite 1.5s;
 }
 
-/* About section - corners */
-.deco-about-1 {
-    width: 55px;
-    height: 55px;
-    top: 100px;
-    right: 60px;
-    opacity: 0.25;
-    animation: shapeFloat 7s ease-in-out infinite;
-}
-
-.deco-about-2 {
-    width: 45px;
-    height: 45px;
-    bottom: 60px;
-    left: 70px;
-    opacity: 0.2;
-    animation: shapeFloat 6s ease-in-out infinite 0.5s;
-}
-
-.deco-about-3 {
-    width: 30px;
-    height: 30px;
-    top: 50%;
-    left: 40px;
-    opacity: 0.15;
-    animation: shapeFloat 8s ease-in-out infinite 0.3s;
-}
-
-.deco-about-4 {
-    width: 25px;
-    height: 25px;
-    top: 60%;
-    right: 80px;
-    opacity: 0.15;
-    animation: shapeFloat 7s ease-in-out infinite 0.6s;
-}
-
 /* Gallery section - corners only, far from photos */
 .deco-gallery-1 {
     width: 60px;
@@ -1050,54 +1013,88 @@ h2 {
 }
 
 /* ═══════════════════════════════════════════
-   About Section
+   About Section - foto met hobbykaarten
 ══════════════════════════════════════════ */
 .about {
-    /* Het grijze vlak blijft boven staan en loopt naar onderen toe zacht uit
-       in de paginakleur, zodat de rand met "Mijn werk" geen harde lijn is. */
-    background: linear-gradient(to bottom,
-            var(--section-alt) calc(100% - 8rem),
-            var(--bg) 100%);
+    overflow: hidden;
+    overflow-x: clip;
+    background:
+        radial-gradient(ellipse at 78% 30%, rgba(139, 92, 246, 0.09), transparent 48%),
+        linear-gradient(to bottom, var(--section-alt) calc(100% - 6rem), var(--bg) 100%);
+}
+
+.about h2 {
+    position: relative;
+    z-index: 1;
+    max-width: 920px;
+    margin: 0 auto 1.1rem;
+    letter-spacing: -0.02em;
 }
 
 .about-content {
-    /* zonder de pasfoto staat de tekst alleen: iets smaller, zodat de regel
-       prettig leest en het vlak toch gevuld is */
-    max-width: 780px;
-    margin: 0 auto;
+    position: relative;
+    z-index: 1;
     display: flex;
     align-items: center;
-    gap: 4rem;
-    font-size: 1.2rem;
+    gap: 5rem;
+    max-width: 920px;
+    margin: 0 auto;
     color: var(--text-soft);
+    font-size: 1.15rem;
     line-height: 1.8;
 }
 
 .about-text {
     flex: 1;
+    min-width: 0;
     text-align: left;
-    /* De gloed achter de foto steekt een stuk buiten het kader; de tekst moet
-       daar zichtbaar bovenop blijven liggen. */
-    position: relative;
-    z-index: 1;
 }
 
-/* De foto staat in een eigen kader, zodat er een gloed achter kan liggen.
-   Het beeld zelf ligt bovenop; de gloed drijft er rustig achterlangs. */
+.about-text p {
+    margin: 0 0 1.2rem;
+    text-wrap: pretty;
+}
+
+.about-text .about-lead {
+    color: var(--text);
+    font-size: 1.3rem;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: -0.005em;
+}
+
 .about-photo-wrap {
     position: relative;
-    width: 300px;
+    width: 340px;
     flex-shrink: 0;
 }
 
-.about-photo-wrap::before {
+.about-stack:hover .about-peek {
+    animation: aboutTril 0.7s ease-in-out;
+}
+
+/* De stapel: foto = bovenste kaart, hobby's liggen eronder */
+.about-stack {
+    --sx: 10px;
+    --sy: 10px;
+    --sr: 1.6deg;
+    position: relative;
+    aspect-ratio: 2 / 3;
+    outline: none;
+    cursor: pointer;
+    touch-action: pan-y;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+}
+
+/* Dezelfde fotogloed als voorheen, nu achter de kaartenstapel. */
+.about-stack::before {
     content: '';
     position: absolute;
     inset: -13%;
     z-index: 0;
-    background:
-        radial-gradient(circle at 32% 30%, rgba(95, 13, 242, 0.6) 0%, transparent 62%),
-        radial-gradient(circle at 70% 72%, rgba(45, 107, 255, 0.55) 0%, transparent 62%);
+    background: radial-gradient(circle at 32% 30%, rgba(95, 13, 242, 0.6) 0%, transparent 62%),
+                radial-gradient(circle at 70% 72%, rgba(45, 107, 255, 0.55) 0%, transparent 62%);
     filter: blur(34px);
     opacity: 0.3;
     pointer-events: none;
@@ -1105,7 +1102,7 @@ h2 {
     animation: fotoGloed 11s ease-in-out infinite alternate;
 }
 
-html[data-theme="dark"] .about-photo-wrap::before {
+html[data-theme="dark"] .about-stack::before {
     opacity: 0.5;
 }
 
@@ -1119,19 +1116,221 @@ html[data-theme="dark"] .about-photo-wrap::before {
     }
 }
 
-.about-photo {
-    position: relative;
-    z-index: 1;
+.about-stack:focus-visible .about-card[aria-hidden="false"] {
+    outline: 3px solid var(--purple-light);
+    outline-offset: 4px;
+}
+
+.about-card {
+    --k: min(var(--p, 0), 1);
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+    overflow: hidden;
+    transform-origin: 20% 100%;
+    transform: translate(calc(var(--k) * var(--sx)), calc(var(--k) * var(--sy))) rotate(calc(var(--k) * var(--sr)));
+    transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 8px 22px rgba(95, 13, 242, 0.16);
+}
+
+.about-card.about-fly {
+    transform: translate(118%, -6%) rotate(16deg);
+    transition: transform 0.3s ease-in;
+}
+
+/* Bij hover of focus waaieren de kaarten uit (op touch altijd) */
+.about-stack:is(:hover, :focus-within) {
+    --sx: 11px;
+    --sy: 7px;
+    --sr: 3deg;
+}
+
+.about-stack:is(:hover, :focus-within) .about-card {
+    --k: var(--p, 0);
+}
+
+@media (hover: none) {
+    .about-stack {
+        --sx: 11px;
+        --sy: 7px;
+        --sr: 3deg;
+    }
+
+    .about-card {
+        --k: var(--p, 0);
+    }
+}
+
+.about-cover img {
     display: block;
     width: 100%;
-    height: auto;
-    border-radius: 12px;
+    height: 100%;
     object-fit: cover;
-    box-shadow: 0 8px 30px rgba(95, 13, 242, 0.2);
+    object-position: center 32%;
     border: 4px solid var(--card);
-    transition: transform 0.4s ease, box-shadow 0.4s ease;
-    user-select: none;
+    border-radius: inherit;
     -webkit-user-drag: none;
+}
+
+.about-hobby {
+    isolation: isolate;
+    padding: 1.4rem;
+    display: flex;
+    flex-direction: column;
+    color: #fff;
+    text-align: left;
+    background: linear-gradient(160deg, #3a0aa8, #4c10cc 60%, #3b1fb5);
+}
+
+.about-hobby::before,
+.about-hobby::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    filter: blur(36px);
+    pointer-events: none;
+}
+
+.about-hobby::before {
+    width: 80%;
+    left: -18%;
+    bottom: -12%;
+    background: #8b5cf6;
+    opacity: 0.5;
+    animation: aboutBubbel 13s ease-in-out infinite alternate;
+    animation-delay: calc(var(--i) * -4s);
+}
+
+.about-hobby::after {
+    width: 70%;
+    right: -18%;
+    top: -12%;
+    background: #2d6bff;
+    opacity: 0.45;
+    animation: aboutBubbel2 17s ease-in-out infinite alternate;
+    animation-delay: calc(var(--i) * -5s);
+}
+
+.about-foto {
+    display: block;
+    flex: 0 0 52%;
+    min-height: 0;
+    width: 100%;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 2px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    -webkit-user-drag: none;
+}
+
+.about-hobby h3 {
+    margin: 1rem 0 0.5rem;
+    font-size: 1.45rem;
+    font-weight: 700;
+    line-height: 1.15;
+}
+
+.about-hobby p {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    opacity: 0.88;
+}
+
+.about-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+@keyframes aboutBubbel {
+    0% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(32%, -26%) scale(1.25); }
+    100% { transform: translate(12%, -55%) scale(0.9); }
+}
+
+@keyframes aboutBubbel2 {
+    0% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(-30%, 28%) scale(1.2); }
+    100% { transform: translate(-8%, 58%) scale(0.9); }
+}
+
+@keyframes aboutTril {
+    0%, 100% { rotate: 0deg; translate: 0 0; }
+    15% { rotate: -1.2deg; translate: -2px 0; }
+    35% { rotate: 1.2deg; translate: 2px 0; }
+    55% { rotate: -0.8deg; translate: -1px 0; }
+    75% { rotate: 0.5deg; translate: 1px 0; }
+}
+
+/* Op desktop een middenweg: genoeg lucht onderaan voor de zachte overgang
+   naar "Mijn werk". */
+@media (min-width: 769px) {
+    .about {
+        padding-top: 6rem;
+        padding-bottom: 6rem;
+    }
+}
+
+@media (max-width: 900px) {
+    .about-content {
+        flex-direction: column-reverse;
+        gap: 3.5rem;
+        text-align: center;
+    }
+
+    .about-text {
+        text-align: center;
+    }
+
+    .about-photo-wrap {
+        width: 100%;
+        max-width: 290px;
+    }
+
+    /* Op smalle schermen alleen de eerste twee kaarten laten uitwaaieren.
+       Zo blijven de achterste kaarten binnen het scherm en boven de tekst. */
+    .about-stack,
+    .about-stack:is(:hover, :focus-within) {
+        --sx: 4px;
+        --sy: 4px;
+        --sr: 0.8deg;
+    }
+
+    .about-card,
+    .about-stack:is(:hover, :focus-within) .about-card {
+        --k: min(var(--p, 0), 2);
+    }
+
+    .about-hobby {
+        padding: 1rem;
+        text-align: left;
+    }
+
+    .about-hobby h3 {
+        margin-top: 0.8rem;
+        font-size: 1.25rem;
+    }
+
+    .about-hobby p {
+        font-size: 0.86rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .about *,
+    .about-stack::before {
+        animation: none !important;
+    }
+
+    .about-card,
+    .about-card.about-fly {
+        transition: none;
+    }
 }
 
 
@@ -2055,6 +2254,36 @@ footer {
 
     .nav-links a {
         font-size: 0.9rem;
+        white-space: nowrap;
+    }
+}
+
+/* Op smallere tablets (769–880 px) past het menu nog steeds niet naast de
+   knoppen. Daar gaan de knoppen en letters een maatje kleiner en dichter op
+   elkaar, zodat niets afbreekt of buiten de balk valt. */
+@media (min-width: 769px) and (max-width: 880px) {
+    .navbar {
+        padding: 1.1rem 1.25rem;
+    }
+
+    .navbar-left {
+        gap: 0.6rem;
+    }
+
+    .logo {
+        font-size: 1.08rem;
+    }
+
+    .nav-links {
+        gap: 0.9rem;
+    }
+
+    .nav-links a {
+        font-size: 0.82rem;
+    }
+
+    .nav-cv-btn {
+        padding: 0.5rem 1rem;
     }
 }
 
@@ -2118,13 +2347,6 @@ footer {
         padding: 5rem 1.5rem;
     }
 
-    /* De uitloop onderaan "Over mij" volgt de kleinere onderruimte van mobiel. */
-    .about {
-        background: linear-gradient(to bottom,
-                var(--section-alt) calc(100% - 5rem),
-                var(--bg) 100%);
-    }
-
     /* En dezelfde kortere uitloop bovenaan "Socials". */
     .socials {
         background: linear-gradient(to bottom,
@@ -2132,19 +2354,11 @@ footer {
                 var(--section-alt) 5rem);
     }
 
-    .about-content {
-        flex-direction: column-reverse;
-        text-align: center;
-        gap: 2rem;
-    }
-
-    .about-text {
-        text-align: center;
-    }
-
-    .about-photo-wrap {
-        width: 100%;
-        max-width: 250px;
+    /* De zachte overgang blijft op mobiel even kort als bij de andere secties. */
+    .about {
+        background:
+            radial-gradient(ellipse at 74% 32%, rgba(95, 13, 242, 0.1), transparent 45%),
+            linear-gradient(to bottom, var(--section-alt) calc(100% - 5rem), var(--bg) 100%);
     }
 
     .gallery-grid {
@@ -2191,28 +2405,24 @@ footer {
     /* Op een smal scherm is er geen marge meer naast de tekst, dus staan de
        figuren alleen in de lege band boven en onder de inhoud. `inset` zet in
        één keer de vier kanten goed, zodat er niets achter de tekst hangt. */
-    .deco-about-1,
     .deco-gallery-2,
     .deco-socials-2,
     .deco-contact-1 {
         inset: 12px 16px auto auto;
     }
 
-    .deco-about-2,
     .deco-gallery-1,
     .deco-socials-1,
     .deco-contact-2 {
         inset: 12px auto auto 16px;
     }
 
-    .deco-about-3,
     .deco-gallery-3,
     .deco-socials-3,
     .deco-contact-3 {
         inset: auto auto 12px 16px;
     }
 
-    .deco-about-4,
     .deco-gallery-4,
     .deco-socials-4,
     .deco-contact-4 {
@@ -2307,9 +2517,12 @@ footer {
         opacity: 1;
         transform: none;
     }
+
 }
 
 @media (max-width: 480px) {
+
+
     .gallery-grid {
         column-count: 1;
     }

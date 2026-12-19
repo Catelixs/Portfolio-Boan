@@ -1351,3 +1351,81 @@ if (banner && bannerTrack && bannerTrack.getAnimations) {
         kopieBreedte = bannerTrack.scrollWidth / 4;
     });
 }
+
+// ═══════════════════════════════════════════
+// Over mij: kaartenstapel
+// ═══════════════════════════════════════════
+(() => {
+    const wrap = document.getElementById('aboutWrap');
+    const stack = document.getElementById('aboutStack');
+    const status = document.getElementById('aboutStatus');
+    if (!wrap || !stack || !status) return;
+
+    const order = [...stack.querySelectorAll('.about-card')];
+    const n = order.length;
+    if (!n) return;
+    let bezig = false;
+
+    function layout() {
+        order.forEach((c, i) => {
+            c.style.setProperty('--p', i);
+            c.style.zIndex = n - i;
+            c.setAttribute('aria-hidden', i !== 0);
+        });
+        order.forEach(c => c.classList.toggle('about-peek', c === order[1]));
+        const id = +order[0].dataset.id;
+        wrap.dataset.front = id;
+        status.textContent = `Kaart ${id + 1} van ${n}: ${order[0].dataset.t}`;
+    }
+
+    function volgende() {
+        // Minder beweging gewenst: direct de volgende kaart, zonder wegvliegen
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            order.push(order.shift());
+            layout();
+            return;
+        }
+        if (bezig) return;
+        bezig = true;
+        const f = order[0];
+        f.classList.add('about-fly');
+        setTimeout(() => {
+            order.push(order.shift());
+            f.classList.remove('about-fly');
+            layout();
+            bezig = false;
+        }, 300);
+    }
+
+    function vorige() {
+        if (bezig) return;
+        bezig = true;
+        order.unshift(order.pop());
+        layout();
+        setTimeout(() => { bezig = false; }, 400);
+    }
+
+    // Klik = volgende kaart, swipe links = volgende, swipe rechts = vorige
+    let x0 = null;
+    stack.addEventListener('pointerdown', e => { x0 = e.clientX; });
+    stack.addEventListener('pointerup', e => {
+        if (x0 === null) return;
+        const dx = e.clientX - x0;
+        x0 = null;
+        if (Math.abs(dx) < 8 || dx < -40) volgende();
+        else if (dx > 40) vorige();
+    });
+    stack.addEventListener('pointercancel', () => { x0 = null; });
+    stack.addEventListener('keydown', e => {
+        if (e.key === 'ArrowRight' || e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            volgende();
+        }
+        if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            vorige();
+        }
+    });
+
+    layout();
+})();
