@@ -166,6 +166,56 @@
         return GELUIDEN.some((a) => !a.paused);
     }
 
+    // Zachte pop als twee letters van plek wisselen. We maken hem zelf met de
+    // browser: een korte ronde toon die snel zakt. Toon, duur en sterkte
+    // verschillen telkens een beetje, zodat hij niet als een vast piepje klinkt.
+    let popAudio = null;
+
+    function zorgPopAudio() {
+        if (!magGeluid()) return null;
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        try {
+            if (!popAudio) popAudio = new Ctx();
+            if (popAudio.state === 'suspended') popAudio.resume();
+            return popAudio;
+        } catch (fout) {
+            popAudio = null;
+            return null;
+        }
+    }
+
+    function speelLetterPop() {
+        if (!magGeluid()) return;
+        const ctx = zorgPopAudio();
+        if (!ctx) return;
+        try {
+            if (ctx.state === 'suspended') ctx.resume();
+            const start = ctx.currentTime + 0.004;
+            const duur = 0.085 + Math.random() * 0.03;
+            const schaal = 0.9 + Math.random() * 0.2;
+            const van = 340 * schaal;
+            const naar = 135 * schaal;
+            const piek = (0.06 + Math.random() * 0.02) * (VOLUME / 0.3);
+
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(van, start);
+            osc.frequency.exponentialRampToValueAtTime(naar, start + duur);
+            g.gain.setValueAtTime(0.0001, start);
+            g.gain.exponentialRampToValueAtTime(piek, start + 0.008);
+            g.gain.exponentialRampToValueAtTime(0.0001, start + duur);
+
+            osc.connect(g).connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + duur + 0.025);
+            osc.onended = () => {
+                try { osc.disconnect(); g.disconnect(); } catch (fout) { /* al weg */ }
+            };
+        } catch (fout) { /* geluid niet beschikbaar */ }
+    }
+
     // Hoe lang mag de letter aan de muis blijven hangen?
     // duur is in seconden; 0 betekent: nog niet bekend.
     function losNa(duur) {
@@ -562,6 +612,7 @@
                 toonFeest();
                 return;
             }
+            speelLetterPop();
             planTerug();
             return;
         }
