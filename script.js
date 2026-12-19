@@ -364,6 +364,9 @@ if (form) {
     if (verstuurKnop) {
         verstuurKnop.addEventListener('click', () => {
             if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            // Staat er nog een vak leeg, dan verstuurt de browser niets. Dan
+            // laten we het feest ook achterwege.
+            if (!form.checkValidity()) return;
 
             const box = verstuurKnop.getBoundingClientRect();
             const middenX = box.left + box.width / 2;
