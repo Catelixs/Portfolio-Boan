@@ -199,16 +199,24 @@ const form = document.querySelector('.contact-form');
 const formStatus = document.querySelector('.form-status');
 
 if (form) {
+    const formKnop = form.querySelector('.btn');
+    // Onthoud de vaste knoptekst. Anders zou een fout na een eerdere
+    // geslaagde verzending "Verstuurd" blijven staan in plaats van "Verstuur bericht".
+    const origineleKnopTekst = formKnop.textContent;
+
     form.addEventListener('submit', async function(e) {
         e.preventDefault();
 
-        const btn = form.querySelector('.btn');
-        const origineleTekst = btn.textContent;
+        const btn = formKnop;
 
         btn.disabled = true;
         btn.textContent = 'Versturen…';
         formStatus.dataset.staat = '';
         formStatus.textContent = 'Versturen…';
+
+        // Alvast klaarzetten tijdens de klik; de browser staat geluid pas toe
+        // na een klik of aanraking.
+        zorgFormAudio();
 
         try {
             // De action van het formulier is het Formspree-endpoint: daar gaat het
@@ -225,10 +233,12 @@ if (form) {
             formStatus.dataset.staat = 'goed';
             formStatus.textContent = 'Bedankt, je bericht is verstuurd. Ik reageer meestal binnen twee dagen.';
             btn.textContent = 'Verstuurd';
+            speelFormGeluid(true);
         } catch (fout) {
             formStatus.dataset.staat = 'fout';
             formStatus.textContent = 'Versturen lukte niet. Probeer het nog eens of mail naar Boan.Lardinois@student.gildeopleidingen.nl.';
-            btn.textContent = origineleTekst;
+            btn.textContent = origineleKnopTekst;
+            speelFormGeluid(false);
         } finally {
             btn.disabled = false;
         }
@@ -1064,6 +1074,23 @@ function speelKlik() {
     } catch (fout) { /* browser zonder geluid: gewoon doorgaan */ }
 }
 
+// De kaartenstapel bij "Over mij" krijgt een zachte, iets lagere tik. Vooruit
+// klinkt iets hoger dan terug, zodat je de richting hoort zonder hard geluid.
+function speelKaart(richting) {
+    if (!geluidAan) return;
+
+    const speler = klikSpelers[klikBeurt];
+    klikBeurt = (klikBeurt + 1) % klikSpelers.length;
+    speler.playbackRate = (richting < 0 ? 0.68 : 0.78) + Math.random() * 0.05;
+    speler.volume = 0.08 + Math.random() * 0.035;
+
+    try {
+        speler.currentTime = 0;
+        const bezig = speler.play();
+        if (bezig && bezig.catch) bezig.catch(() => { /* stil */ });
+    } catch (fout) { /* browser zonder geluid: gewoon doorgaan */ }
+}
+
 // De sweep hoort bij de themawissel. Ook die verschuift elke keer een beetje
 // van toonhoogte en sterkte, maar blijft verder rustig.
 const sweepSpeler = new Audio('assets/audio/sweep.wav?v=20261215-17');
@@ -1083,6 +1110,68 @@ function speelSweep() {
         const bezig = sweepSpeler.play();
         if (bezig && bezig.catch) bezig.catch(() => { /* stil */ });
     } catch (fout) { /* browser zonder geluid: gewoon doorgaan */ }
+}
+
+// Zachte geluidjes bij het contactformulier: een korte oplopende bevestiging
+// bij succes en een lage tik bij een fout. We maken ze zelf met de browser,
+// dus er is geen extra bestand nodig. De geluidsknop bepaalt of ze klinken.
+let formAudio = null;
+
+function zorgFormAudio() {
+    if (!geluidAan) return null;
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    try {
+        if (!formAudio) formAudio = new Ctx();
+        if (formAudio.state === 'suspended') formAudio.resume();
+        return formAudio;
+    } catch (fout) {
+        formAudio = null;
+        return null;
+    }
+}
+
+function speelFormGeluid(goed) {
+    if (!geluidAan) return;
+    const ctx = zorgFormAudio();
+    if (!ctx) return;
+
+    try {
+        if (ctx.state === 'suspended') ctx.resume();
+        const start = ctx.currentTime + 0.02;
+        const master = ctx.createGain();
+        master.gain.value = window.matchMedia('(pointer: coarse)').matches ? 0.65 : 0.45;
+        master.connect(ctx.destination);
+
+        const speelNoot = (freq, t, duur, type, sterkte) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, t);
+            g.gain.setValueAtTime(0, t);
+            g.gain.linearRampToValueAtTime(sterkte, t + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.0008, t + duur);
+            osc.connect(g).connect(master);
+            osc.start(t);
+            osc.stop(t + duur + 0.03);
+        };
+
+        if (goed) {
+            // vriendelijke oplopende drieklank: C5 E5 G5
+            [523.25, 659.25, 783.99].forEach((freq, i) => {
+                speelNoot(freq, start + i * 0.085, 0.45, 'sine', 0.11 - i * 0.01);
+                speelNoot(freq * 2, start + i * 0.085, 0.35, 'triangle', 0.025);
+            });
+        } else {
+            // lage, korte tik: geen harde foutmelding
+            speelNoot(220, start, 0.16, 'triangle', 0.10);
+            speelNoot(174.61, start + 0.12, 0.22, 'triangle', 0.09);
+        }
+
+        window.setTimeout(() => {
+            try { master.disconnect(); } catch (fout) { /* al weg */ }
+        }, 1100);
+    } catch (fout) { /* geluid niet beschikbaar */ }
 }
 
 // Alleen op dingen die je echt kunt aanklikken, niet op elke klik in de pagina.
@@ -1381,12 +1470,14 @@ if (banner && bannerTrack && bannerTrack.getAnimations) {
     function volgende() {
         // Minder beweging gewenst: direct de volgende kaart, zonder wegvliegen
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            speelKaart(1);
             order.push(order.shift());
             layout();
             return;
         }
         if (bezig) return;
         bezig = true;
+        speelKaart(1);
         const f = order[0];
         f.classList.add('about-fly');
         setTimeout(() => {
@@ -1400,6 +1491,7 @@ if (banner && bannerTrack && bannerTrack.getAnimations) {
     function vorige() {
         if (bezig) return;
         bezig = true;
+        speelKaart(-1);
         order.unshift(order.pop());
         layout();
         setTimeout(() => { bezig = false; }, 400);

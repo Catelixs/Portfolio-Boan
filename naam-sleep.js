@@ -576,6 +576,7 @@
     // staan tot je klikt of een toets indrukt (Escape, Enter of Spatie). Dan
     // is er eerst een korte uitbarsting en daarna veert de naam terug.
     // Wie het woord raadt, krijgt daarna ook sterretjes over de hele site.
+    // Nog een keer het woord raden zet ze weer uit; zo wisselt het steeds.
 
     const SLUIT_BURST = 620;   // ms: dan veert de naam al terug achter het beeld
     const SLUIT_WEG = 1120;    // ms: dan is het feestbeeld helemaal weg
@@ -708,10 +709,10 @@
     // Sterretjes over de hele site als beloning: zodra de bezoeker "obsidiaan"
     // heeft geraden, liggen ze op willekeurige plekken over de pagina zelf.
     // Ze scrollen dus mee met de inhoud. De browser onthoudt dat voortaan.
+    // Het woord zelf is de schakelaar: nog een keer raden zet ze aan of uit.
     const STERREN_SLEUTEL = 'obsidiaan-gevonden';
     const STERREN_UIT_SLEUTEL = 'obsidiaan-sterren-uit';
     const siteSterren = document.getElementById('site-sterren');
-    const sterrenKnop = document.getElementById('sterren-toggle');
 
     function sterrenAlOntgrendeld() {
         try {
@@ -753,12 +754,6 @@
     function werkSterrenUi() {
         const ontgrendeld = sterrenAlOntgrendeld();
         const uit = sterrenUitgezet();
-        if (sterrenKnop) {
-            sterrenKnop.hidden = !ontgrendeld;
-            sterrenKnop.textContent = uit ? 'Sterren aan' : 'Sterren uit';
-            sterrenKnop.setAttribute('aria-pressed', String(!uit));
-            sterrenKnop.setAttribute('aria-label', uit ? 'Sterren weer aanzetten' : 'Sterren uitzetten');
-        }
         if (!siteSterren) return;
         if (ontgrendeld && !uit) {
             vulSiteSterren();
@@ -767,16 +762,6 @@
         } else {
             siteSterren.hidden = true;
         }
-    }
-
-    if (sterrenKnop) {
-        sterrenKnop.addEventListener('click', () => {
-            const nuUit = !sterrenUitgezet();
-            try {
-                window.localStorage.setItem(STERREN_UIT_SLEUTEL, nuUit ? '1' : '0');
-            } catch (fout) { /* geen opslag */ }
-            werkSterrenUi();
-        });
     }
 
     // Houd de sterrenlaag even hoog als de pagina, ook na filteren of draaien.
@@ -807,7 +792,14 @@
         feestSluit = 0;
         vulSchitter();
         if (siteSterren) {
-            try { window.localStorage.setItem(STERREN_SLEUTEL, '1'); } catch (fout) { /* geen opslag */ }
+            // Eerste keer: sterren aan. Daarna wisselt elke keer dat je het
+            // woord opnieuw spelt: aan, uit, aan, enzovoort.
+            const wasOntgrendeld = sterrenAlOntgrendeld();
+            const nuUit = wasOntgrendeld ? !sterrenUitgezet() : false;
+            try {
+                window.localStorage.setItem(STERREN_SLEUTEL, '1');
+                window.localStorage.setItem(STERREN_UIT_SLEUTEL, nuUit ? '1' : '0');
+            } catch (fout) { /* geen opslag */ }
             werkSterrenUi();
         }
         feestScene.hidden = false;
