@@ -1,25 +1,55 @@
 // ═══════════════════════════════════════════
 // Image Protection
 // ═══════════════════════════════════════════
+// Let op: dit maakt kopiëren en opslaan lastiger, maar het kan niet
+// volledig worden tegengehouden. Een schermafbeelding of de bestanden via
+// de browser bekijken blijft altijd mogelijk.
+const beschermdWerk = 'img, .gallery-item, .about-card, .lightbox';
 
-// Disable right-click on images
+// Geen rechtsklikmenu op afbeeldingen, werkkaarten en de fotoviewer.
 document.addEventListener('contextmenu', (e) => {
-    if (e.target.tagName === 'IMG') {
+    if (e.target && e.target.closest && e.target.closest(beschermdWerk)) {
         e.preventDefault();
     }
 });
 
-// Disable drag on images
+// Afbeeldingen niet kunnen slepen, ook niet via een link of kaart eromheen.
 document.querySelectorAll('img').forEach(img => {
     img.setAttribute('draggable', 'false');
 });
+document.addEventListener('dragstart', (e) => {
+    if (e.target && e.target.closest && e.target.closest(beschermdWerk)) {
+        e.preventDefault();
+    }
+});
 
-// Disable certain keyboard shortcuts when viewing images
+// Geen tekst of afbeeldingen uit het werk kopiëren of knippen. In het
+// contactformulier en de gewone tekst blijft kopiëren gewoon werken.
+function selectieBevatWerk(selectie) {
+    if (!selectie || selectie.isCollapsed || !selectie.rangeCount) return false;
+    const bereik = selectie.getRangeAt(0);
+    const inBeschermdDeel = (node) => {
+        const el = node && (node.nodeType === 1 ? node : node.parentElement);
+        return !!(el && el.closest && el.closest('.gallery, .lightbox, .about-card, .about-photo-wrap'));
+    };
+    if (inBeschermdDeel(bereik.startContainer) || inBeschermdDeel(bereik.endContainer)) return true;
+    const stuk = bereik.cloneContents();
+    return !!(stuk && stuk.querySelector && stuk.querySelector('img'));
+}
+
+['copy', 'cut'].forEach(type => {
+    document.addEventListener(type, (e) => {
+        const doel = e.target;
+        if (doel && doel.closest && doel.closest('input, textarea, [contenteditable="true"]')) return;
+        if (selectieBevatWerk(window.getSelection())) e.preventDefault();
+    });
+});
+
+// Opslaan en broncode bekijken via sneltoetsen blokkeren, ook op Mac.
 document.addEventListener('keydown', (e) => {
-    // Disable Ctrl+S, Ctrl+Shift+S, Ctrl+U
-    if ((e.ctrlKey && e.key === 's') ||
-        (e.ctrlKey && e.shiftKey && e.key === 'S') ||
-        (e.ctrlKey && e.key === 'u')) {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    const toets = (e.key || '').toLowerCase();
+    if (toets === 's' || toets === 'u') {
         e.preventDefault();
     }
 });

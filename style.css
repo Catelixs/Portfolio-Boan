@@ -55,6 +55,29 @@ h3 {
     text-wrap: balance;
 }
 
+/* Werkbescherming: afbeeldingen niet kunnen slepen, selecteren of lang indrukken
+   om op te slaan. Rechtsklikken en kopiëren worden ook door script.js geblokkeerd. */
+img {
+    -webkit-user-drag: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+.gallery-item,
+.about-card,
+.lightbox,
+.lightbox-content {
+    -webkit-touch-callout: none;
+}
+
+.gallery-item,
+.about-card,
+.lightbox-content {
+    user-select: none;
+    -webkit-user-select: none;
+}
+
 /* De fotoviewer houdt het scrollen tegen, zodat de pagina eronder stil blijft */
 .lightbox {
     overscroll-behavior: contain;
