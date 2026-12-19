@@ -350,8 +350,14 @@ if (form) {
 // ═══════════════════════════════════════════
 // Sterretjes in het contactformulier
 // ═══════════════════════════════════════════
-// Zolang je typt in een vak dat al tekst heeft, vallen er kleine sterretjes
-// in dat vak. Ga je naar een ander vak of ben je klaar, dan stopt het weer.
+// Zodra je op een vak klikt, schieten er vallende sterren door dat vak.
+// Ga je naar een ander vak of ben je klaar, dan stopt het weer.
+const STERREN_KLEUREN = ['#a77bff', '#c9b0ff', '#8b5cf6', '#ffffff', '#9ad8ff'];
+
+function pakSterkleur() {
+    return STERREN_KLEUREN[Math.floor(Math.random() * STERREN_KLEUREN.length)];
+}
+
 document.querySelectorAll('.contact-veld').forEach((veld) => {
     const invoer = veld.querySelector('input, textarea');
     if (!invoer) return;
@@ -360,21 +366,24 @@ document.querySelectorAll('.contact-veld').forEach((veld) => {
     laag.className = 'veld-sterren';
     laag.setAttribute('aria-hidden', 'true');
 
-    for (let i = 0; i < 8; i++) {
+    // Weinig sterren, maar groot en met een staart. Zo lijkt het op een
+    // sterrenhemel en niet op sneeuw.
+    for (let i = 0; i < 5; i++) {
         const ster = document.createElement('i');
-        ster.style.left = (6 + Math.random() * 88).toFixed(1) + '%';
-        ster.style.setProperty('--maat', (5 + Math.random() * 4).toFixed(1) + 'px');
-        ster.style.setProperty('--duur', (2.6 + Math.random() * 1.8).toFixed(2) + 's');
-        ster.style.setProperty('--vertraging', (-Math.random() * 4).toFixed(2) + 's');
-        ster.style.setProperty('--helder', (0.5 + Math.random() * 0.4).toFixed(2));
-        ster.style.setProperty('--sterkleur', Math.random() < 0.35 ? '#ffffff' : '#a77bff');
+        ster.style.setProperty('--x', (8 + Math.random() * 70).toFixed(1) + '%');
+        ster.style.setProperty('--maat', (1.6 + Math.random() * 1.2).toFixed(2) + 'px');
+        ster.style.setProperty('--duur', (1.9 + Math.random() * 1.3).toFixed(2) + 's');
+        // Elke ster krijgt een eigen moment, zodat ze niet allemaal tegelijk vallen.
+        ster.style.setProperty('--vertraging', (-Math.random() * 3.2).toFixed(2) + 's');
+        ster.style.setProperty('--drift', (26 + Math.random() * 40).toFixed(0) + 'px');
+        ster.style.setProperty('--helder', (0.75 + Math.random() * 0.25).toFixed(2));
+        ster.style.setProperty('--sterkleur', pakSterkleur());
         laag.appendChild(ster);
     }
     veld.appendChild(laag);
 
     const bijwerken = () => {
-        const vol = invoer.value.trim().length > 0;
-        const actief = vol && document.activeElement === invoer;
+        const actief = document.activeElement === invoer;
         if (!actief) {
             veld.classList.remove('is-gevuld');
             return;
@@ -382,17 +391,17 @@ document.querySelectorAll('.contact-veld').forEach((veld) => {
         // De sterren vallen over de hele hoogte van het vak, ook als het vak
         // groeit omdat je een lang bericht typt.
         laag.querySelectorAll('i').forEach((ster) => {
-            ster.style.setProperty('--val', (veld.offsetHeight + 16) + 'px');
+            ster.style.setProperty('--val', (veld.offsetHeight + 80) + 'px');
         });
         veld.classList.add('is-gevuld');
     };
 
-    invoer.addEventListener('input', bijwerken);
     invoer.addEventListener('focus', bijwerken);
     invoer.addEventListener('blur', bijwerken);
 });
 
-// Bij "Verstuur bericht" spatten er sterretjes uit de knop.
+// Bij "Verstuur bericht" spat er een groot feest van sterren uit de knop,
+// met een paarse ring en een korte stoot van de knop zelf.
 if (form) {
     const verstuurKnop = form.querySelector('.btn');
 
@@ -404,26 +413,51 @@ if (form) {
             const middenX = box.left + box.width / 2;
             const middenY = box.top + box.height / 2;
 
-            for (let i = 0; i < 14; i++) {
+            // De ring groeit vanuit de knop naar buiten.
+            const ring = document.createElement('span');
+            ring.className = 'verstuur-ring';
+            ring.style.left = middenX.toFixed(1) + 'px';
+            ring.style.top = middenY.toFixed(1) + 'px';
+            ring.style.width = box.width.toFixed(1) + 'px';
+            ring.style.height = box.height.toFixed(1) + 'px';
+            document.body.appendChild(ring);
+            setTimeout(() => ring.remove(), 900);
+
+            // De knop zelf geeft een korte stoot.
+            verstuurKnop.classList.remove('is-feest');
+            void verstuurKnop.offsetWidth;
+            verstuurKnop.classList.add('is-feest');
+            setTimeout(() => verstuurKnop.classList.remove('is-feest'), 600);
+
+            // 28 sterren sproeien in het rond, groot en klein door elkaar.
+            for (let i = 0; i < 28; i++) {
                 const ster = document.createElement('span');
                 ster.className = 'verstuur-ster';
-                const maat = 7 + Math.random() * 6;
+                const maat = 6 + Math.random() * 10;
                 const hoek = Math.random() * Math.PI * 2;
-                const afstand = 46 + Math.random() * 74;
+                const afstand = 70 + Math.random() * 120;
+                const dx = Math.cos(hoek) * afstand;
+                const dy = Math.sin(hoek) * afstand * 0.85 - 30;
+                const dr = Math.random() * 360 - 180;
 
                 ster.style.width = maat.toFixed(1) + 'px';
                 ster.style.height = maat.toFixed(1) + 'px';
-                ster.style.left = (middenX + (Math.random() - 0.5) * box.width * 0.7).toFixed(1) + 'px';
+                ster.style.left = (middenX + (Math.random() - 0.5) * box.width * 0.8).toFixed(1) + 'px';
                 ster.style.top = (middenY + (Math.random() - 0.5) * box.height * 0.5).toFixed(1) + 'px';
-                ster.style.setProperty('--dx', (Math.cos(hoek) * afstand).toFixed(1) + 'px');
-                ster.style.setProperty('--dy', (Math.sin(hoek) * afstand * 0.8 - 28).toFixed(1) + 'px');
-                ster.style.setProperty('--dr', (Math.random() * 240 - 120).toFixed(0) + 'deg');
-                ster.style.setProperty('--eind', (0.5 + Math.random() * 0.8).toFixed(2));
-                ster.style.setProperty('--sterkleur', Math.random() < 0.3 ? '#ffffff' : '#a77bff');
-                ster.style.animationDelay = (Math.random() * 0.08).toFixed(2) + 's';
+                ster.style.setProperty('--mx', (dx * 0.7).toFixed(1) + 'px');
+                ster.style.setProperty('--my', (dy * 0.7 - 14).toFixed(1) + 'px');
+                ster.style.setProperty('--dx', dx.toFixed(1) + 'px');
+                // De zwaartekracht trekt ze aan het eind een beetje omlaag.
+                ster.style.setProperty('--dy', (dy + 34).toFixed(1) + 'px');
+                ster.style.setProperty('--dr', dr.toFixed(0) + 'deg');
+                ster.style.setProperty('--half', (dr * 0.5).toFixed(0) + 'deg');
+                ster.style.setProperty('--piek', (1 + Math.random() * 0.5).toFixed(2));
+                ster.style.setProperty('--tijd', (0.85 + Math.random() * 0.45).toFixed(2) + 's');
+                ster.style.setProperty('--wacht', (Math.random() * 0.09).toFixed(2) + 's');
+                ster.style.setProperty('--sterkleur', pakSterkleur());
 
                 document.body.appendChild(ster);
-                setTimeout(() => ster.remove(), 1100);
+                setTimeout(() => ster.remove(), 1600);
             }
         });
     }

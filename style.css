@@ -1956,7 +1956,7 @@ html[data-theme="dark"] .contact::before {
     box-shadow: 0 0 0 4px rgba(95, 13, 242, 0.1);
 }
 
-/* Elk invulvak met een laag erbovenop waar kleine sterretjes in vallen.
+/* Elk invulvak met een laag erbovenop waar vallende sterren in schieten.
    De laag vult precies het vak en knipt de sterren af op de rand. */
 .contact-veld {
     position: relative;
@@ -1975,46 +1975,95 @@ html[data-theme="dark"] .contact::before {
     border-radius: 12px;
     pointer-events: none;
     opacity: 0;
-    transition: opacity 0.35s ease;
+    transition: opacity 0.4s ease;
 }
 
 .contact-veld.is-gevuld .veld-sterren {
     opacity: 1;
 }
 
+/* Een vallende ster: een lange lichtstaart met een felle kop. Hij schiet
+   schuin naar beneden, als een ster in de ruimte, en niet recht zoals sneeuw. */
 .veld-sterren i {
     position: absolute;
     top: 0;
-    width: var(--maat, 7px);
-    height: var(--maat, 7px);
-    background: var(--sterkleur, #a77bff);
-    clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    left: var(--x, 20%);
+    width: var(--maat, 2px);
+    height: calc(var(--maat, 2px) * 14);
+    border-radius: 999px;
+    background: linear-gradient(to bottom,
+        rgba(255, 255, 255, 0) 0%,
+        var(--sterkleur, #a77bff) 55%,
+        #ffffff 100%);
+    filter: drop-shadow(0 0 5px var(--sterkleur, #a77bff));
     opacity: 0;
-    animation: veldSterVal var(--duur, 3.6s) linear var(--vertraging, 0s) infinite;
+    transform-origin: 50% 100%;
+    animation: veldSterVal var(--duur, 2.4s) cubic-bezier(0.3, 0.05, 0.6, 0.95) var(--vertraging, 0s) infinite;
     will-change: transform, opacity;
 }
 
-@keyframes veldSterVal {
-    0%   { transform: translateY(-12px) rotate(0deg); opacity: 0; }
-    12%  { opacity: var(--helder, 0.85); }
-    80%  { opacity: var(--helder, 0.85); }
-    100% { transform: translateY(var(--val, 220px)) rotate(140deg); opacity: 0; }
+.veld-sterren i::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -2px;
+    width: calc(var(--maat, 2px) * 3.2);
+    height: calc(var(--maat, 2px) * 3.2);
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffffff 0%, var(--sterkleur, #a77bff) 45%, rgba(255, 255, 255, 0) 72%);
 }
 
-/* Sterretjes die bij het versturen uit de knop spatten */
+@keyframes veldSterVal {
+    0%   { transform: translate(0, -70px) rotate(24deg) scale(0.65); opacity: 0; }
+    14%  { opacity: var(--helder, 0.95); }
+    70%  { opacity: var(--helder, 0.95); }
+    100% { transform: translate(var(--drift, 46px), var(--val, 240px)) rotate(24deg) scale(1); opacity: 0; }
+}
+
+/* Sterren die bij het versturen uit de knop spatten */
 .verstuur-ster {
     position: fixed;
     z-index: 9999;
     pointer-events: none;
     background: var(--sterkleur, #a77bff);
     clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
-    animation: verstuurSter 0.85s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+    filter: drop-shadow(0 0 6px var(--sterkleur, #a77bff));
+    animation: verstuurSter var(--tijd, 1s) cubic-bezier(0.18, 0.72, 0.3, 1) var(--wacht, 0s) both;
 }
 
 @keyframes verstuurSter {
-    0%   { transform: translate(-50%, -50%) scale(0.3) rotate(0deg); opacity: 0; }
-    15%  { opacity: 1; }
-    100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(var(--eind, 1)) rotate(var(--dr)); opacity: 0; }
+    0%   { transform: translate(-50%, -50%) scale(0.2) rotate(0deg); opacity: 0; }
+    12%  { opacity: 1; }
+    55%  { transform: translate(calc(-50% + var(--mx)), calc(-50% + var(--my))) scale(var(--piek, 1.15)) rotate(var(--half)); opacity: 1; }
+    100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.35) rotate(var(--dr)); opacity: 0; }
+}
+
+/* Een paarse ring die vanuit de knop naar buiten groeit */
+.verstuur-ring {
+    position: fixed;
+    z-index: 9998;
+    pointer-events: none;
+    border-radius: 999px;
+    border: 2px solid rgba(200, 170, 255, 0.95);
+    box-shadow: 0 0 22px rgba(139, 92, 246, 0.85), inset 0 0 14px rgba(167, 123, 255, 0.5);
+    animation: verstuurRing 0.75s cubic-bezier(0.2, 0.6, 0.3, 1) both;
+}
+
+@keyframes verstuurRing {
+    0%   { transform: translate(-50%, -50%) scale(0.75); opacity: 0.95; }
+    100% { transform: translate(-50%, -50%) scale(2.1); opacity: 0; }
+}
+
+/* De knop zelf geeft een korte stoot bij het klikken */
+.btn.is-feest {
+    animation: verstuurKnop 0.5s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+@keyframes verstuurKnop {
+    0%   { transform: scale(1); }
+    35%  { transform: scale(0.93); }
+    100% { transform: scale(1.06); }
 }
 
 .contact-form input::placeholder,
