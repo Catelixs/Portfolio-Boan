@@ -499,6 +499,7 @@ body {
     top: 0;
     width: 100%;
     background: var(--nav-bg);
+    -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
     padding: 1.5rem 4rem;
     display: flex;
@@ -2354,7 +2355,8 @@ footer {
         max-width: 300px;
         height: 100vh;
         background: var(--menu-bg);
-        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
         flex-direction: column;
         padding: 5rem 2rem;
         gap: 2rem;
