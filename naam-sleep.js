@@ -167,8 +167,9 @@
     }
 
     // Zachte pop als twee letters van plek wisselen. We maken hem zelf met de
-    // browser: een korte ronde toon die snel zakt. Toon, duur en sterkte
-    // verschillen telkens een beetje, zodat hij niet als een vast piepje klinkt.
+    // browser: een korte ronde toon die snel zakt. Toonhoogte, duur, klankkleur,
+    // sterkte en links/rechts verschillen duidelijk per wissel, zodat hij nooit
+    // twee keer precies hetzelfde klinkt.
     let popAudio = null;
 
     function zorgPopAudio() {
@@ -192,26 +193,48 @@
         try {
             if (ctx.state === 'suspended') ctx.resume();
             const start = ctx.currentTime + 0.004;
-            const duur = 0.085 + Math.random() * 0.03;
-            const schaal = 0.9 + Math.random() * 0.2;
-            const van = 340 * schaal;
-            const naar = 135 * schaal;
-            const piek = (0.06 + Math.random() * 0.02) * (VOLUME / 0.3);
+            // Ruimere spreiding: lage en hoge pops, korte en langere pops.
+            const duur = 0.075 + Math.random() * 0.06;
+            const van = 260 + Math.random() * 190;
+            const naar = van * (0.33 + Math.random() * 0.16);
+            const aanval = 0.005 + Math.random() * 0.01;
+            const piek = (0.05 + Math.random() * 0.045) * (VOLUME / 0.3);
+            const klank = Math.random() < 0.32 ? 'triangle' : 'sine';
 
             const osc = ctx.createOscillator();
             const g = ctx.createGain();
-            osc.type = 'sine';
+            osc.type = klank;
             osc.frequency.setValueAtTime(van, start);
             osc.frequency.exponentialRampToValueAtTime(naar, start + duur);
             g.gain.setValueAtTime(0.0001, start);
-            g.gain.exponentialRampToValueAtTime(piek, start + 0.008);
+            g.gain.exponentialRampToValueAtTime(piek, start + aanval);
             g.gain.exponentialRampToValueAtTime(0.0001, start + duur);
 
-            osc.connect(g).connect(ctx.destination);
+            // Soms hoor je de pop iets meer links of rechts, daarna trekt hij
+            // terug naar het midden.
+            let pan = null;
+            if (ctx.createStereoPanner) {
+                pan = ctx.createStereoPanner();
+                const richting = Math.random() * 2 - 1;
+                pan.pan.setValueAtTime(richting * 0.28, start);
+                pan.pan.linearRampToValueAtTime(0, start + duur);
+            }
+
+            osc.connect(g);
+            if (pan) {
+                g.connect(pan);
+                pan.connect(ctx.destination);
+            } else {
+                g.connect(ctx.destination);
+            }
             osc.start(start);
             osc.stop(start + duur + 0.025);
             osc.onended = () => {
-                try { osc.disconnect(); g.disconnect(); } catch (fout) { /* al weg */ }
+                try {
+                    osc.disconnect();
+                    g.disconnect();
+                    if (pan) pan.disconnect();
+                } catch (fout) { /* al weg */ }
             };
         } catch (fout) { /* geluid niet beschikbaar */ }
     }
