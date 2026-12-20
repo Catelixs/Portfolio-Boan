@@ -12,16 +12,18 @@
     font-size: 1.05rem;
 }
 
-/* De rij is smaller dan de sectie, zodat er altijd een stukje van de volgende
-   kaart te zien is. Zo zie je meteen dat je opzij kunt. */
+/* De rij is smaller dan de sectie en de kaarten zijn ruim. Zo zie je aan de
+   zijkant altijd een stukje van de buren, en die lopen straks zacht weg in de
+   achtergrond. */
 .apps-rij {
     position: relative;
     z-index: 1;
-    max-width: 820px;
+    max-width: 1180px;
     margin: 0 auto;
 }
 
 .apps-spoor {
+    --kaart-w: min(520px, 82vw);
     display: flex;
     gap: 1.5rem;
     overflow-x: auto;
@@ -40,7 +42,7 @@
 
 .app-kaart {
     position: relative;
-    flex: 0 0 min(460px, 82vw);
+    flex: 0 0 var(--kaart-w);
     scroll-snap-align: center;
     display: flex;
     flex-direction: column;
@@ -522,6 +524,61 @@ html[data-theme="light"] .app-kaart:not(.app-kaart--mysterie):not(:hover) {
     to   { background-position: 100% 50%; }
 }
 
+/* Op desktop staat de kaart altijd netjes in het midden, ook de eerste en de
+   laatste. Aan de zijkanten zit een zachte donkere waas: kaarten die buiten
+   beeld vallen, lopen daarin weg in plaats van hard te worden afgesneden. */
+@media (min-width: 769px) {
+    .apps-spoor {
+        padding-left: calc((100% - var(--kaart-w)) / 2);
+        padding-right: calc((100% - var(--kaart-w)) / 2);
+    }
+
+    .apps-rij::before,
+    .apps-rij::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 4.6rem;
+        width: clamp(90px, 19%, 230px);
+        z-index: 2;
+        pointer-events: none;
+    }
+
+    .apps-rij::before {
+        left: -1px;
+        background: linear-gradient(90deg,
+            var(--bg) 0%,
+            var(--bg) 16%,
+            transparent 100%);
+    }
+
+    .apps-rij::after {
+        right: -1px;
+        background: linear-gradient(270deg,
+            var(--bg) 0%,
+            var(--bg) 16%,
+            transparent 100%);
+    }
+
+    .app-kaart {
+        padding: 2.25rem;
+    }
+
+    .app-icoon {
+        width: 92px;
+        height: 92px;
+        border-radius: 22px;
+    }
+
+    .app-naam {
+        font-size: 1.65rem;
+    }
+
+    .app-omslag {
+        font-size: 1.06rem;
+    }
+}
+
 /* ═══════════════════════════════════════════
    Subpagina van een app
 ══════════════════════════════════════════ */
@@ -815,8 +872,11 @@ html[data-theme="light"] .app-kaart:not(.app-kaart--mysterie):not(:hover) {
 
 @media (max-width: 768px) {
     /* Iets smaller, zodat de volgende kaart aan de zijkant blijft piepen. */
+    .apps-spoor {
+        --kaart-w: 74vw;
+    }
+
     .app-kaart {
-        flex-basis: 74vw;
         padding: 1.5rem;
     }
 
