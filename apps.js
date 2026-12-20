@@ -116,10 +116,84 @@
         zetActief(best);
     }
 
+    // Zachte swoosh als je naar een andere kaart gaat. Die maken we zelf met de
+    // browser: ruis door een bandfilter waarvan de toonhoogte rustig op of neer
+    // beweegt. Vooruit waait hij omhoog, terug omlaag. De geluidsknop bepaalt of
+    // je hem hoort, net als bij de andere geluidjes op de site.
+    let appAudio = null;
+    let appRuis = null;
+
+    function speelAppSweep(richting) {
+        const knop = document.getElementById('sound-toggle');
+        if (knop && knop.getAttribute('aria-pressed') === 'false') return;
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        try {
+            if (!appAudio) appAudio = new Ctx();
+            if (appAudio.state === 'suspended') appAudio.resume();
+            if (!appRuis) {
+                const lengte = Math.floor(appAudio.sampleRate * 0.4);
+                appRuis = appAudio.createBuffer(1, lengte, appAudio.sampleRate);
+                const data = appRuis.getChannelData(0);
+                for (let n = 0; n < lengte; n++) data[n] = Math.random() * 2 - 1;
+            }
+            const ctx = appAudio;
+            const terug = richting < 0;
+            const start = ctx.currentTime + 0.008;
+            // Iets langer en zachter dan de whoosh van de fotokaarten.
+            const duur = (terug ? 0.24 : 0.28) + Math.random() * 0.04;
+            const schaal = 0.94 + Math.random() * 0.12;
+            const van = (terug ? 1500 : 520) * schaal;
+            const naar = (terug ? 640 : 1900) * schaal;
+            const piek = 0.045 * (0.9 + Math.random() * 0.2);
+
+            const bron = ctx.createBufferSource();
+            bron.buffer = appRuis;
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.Q.value = 1.1 + Math.random() * 0.5;
+            filter.frequency.setValueAtTime(van, start);
+            filter.frequency.exponentialRampToValueAtTime(naar, start + duur);
+            const versterking = ctx.createGain();
+            versterking.gain.setValueAtTime(0.0001, start);
+            versterking.gain.exponentialRampToValueAtTime(piek, start + duur * 0.42);
+            versterking.gain.exponentialRampToValueAtTime(0.0001, start + duur);
+
+            bron.connect(filter);
+            let laatste = filter;
+            if (ctx.createStereoPanner) {
+                const pan = ctx.createStereoPanner();
+                pan.pan.setValueAtTime(terug ? 0.12 : -0.12, start);
+                pan.pan.linearRampToValueAtTime(0, start + duur);
+                filter.connect(pan);
+                laatste = pan;
+            }
+            laatste.connect(versterking);
+            versterking.connect(ctx.destination);
+
+            const offset = Math.random() * Math.max(0, appRuis.duration - duur - 0.05);
+            bron.start(start, offset);
+            bron.stop(start + duur + 0.04);
+            bron.onended = () => {
+                try {
+                    bron.disconnect();
+                    filter.disconnect();
+                    if (laatste !== filter) laatste.disconnect();
+                    versterking.disconnect();
+                } catch (fout) { /* al opgeruimd */ }
+            };
+        } catch (fout) { /* browser zonder geluid: gewoon doorgaan */ }
+    }
+
     let vorigeActief = -1;
 
     function zetActief(i) {
         actief = i;
+        // Eén keer een zachte swoosh per wissel, hoe je ook wisselt: pijltje,
+        // stip, slepen of scrollen.
+        if (vorigeActief !== -1 && vorigeActief !== i) {
+            speelAppSweep(i > vorigeActief ? 1 : -1);
+        }
         kaarten.forEach((kaart, n) => {
             const nu = n === i;
             kaart.classList.toggle('is-actief', nu);
@@ -146,7 +220,6 @@
     function gaNaar(i) {
         const doel = Math.max(0, Math.min(kaarten.length - 1, i));
         if (doel === actief) return;
-        const richting = doel > actief ? 1 : -1;
         const kaart = kaarten[doel];
         const links = middenVan(kaart) - spoor.clientWidth / 2;
         const max = spoor.scrollWidth - spoor.clientWidth;
@@ -154,7 +227,6 @@
             left: Math.max(0, Math.min(links, max)),
             behavior: rustig() ? 'auto' : 'smooth',
         });
-        if (typeof speelKaart === 'function') speelKaart(richting);
         zetActief(doel);
     }
 
