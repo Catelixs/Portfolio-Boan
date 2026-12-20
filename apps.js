@@ -116,8 +116,23 @@
         zetActief(best);
     }
 
+    let vorigeActief = -1;
+
     function zetActief(i) {
         actief = i;
+        kaarten.forEach((kaart, n) => {
+            const nu = n === i;
+            kaart.classList.toggle('is-actief', nu);
+            if (nu && vorigeActief !== -1 && vorigeActief !== i && !rustig()) {
+                // Opnieuw starten: de klasse eraf, even niets doen, en er weer op.
+                kaart.classList.remove('is-wissel');
+                void kaart.offsetWidth;
+                kaart.classList.add('is-wissel');
+            } else if (!nu) {
+                kaart.classList.remove('is-wissel');
+            }
+        });
+        vorigeActief = i;
         if (vorigeKnop) vorigeKnop.disabled = i <= 0;
         if (volgendeKnop) volgendeKnop.disabled = i >= kaarten.length - 1;
         if (stippenVak) {
@@ -209,6 +224,15 @@
     }
     window.addEventListener('pointerup', stopSleep);
     window.addEventListener('pointercancel', stopSleep);
+
+    // Als de wissel-animatie klaar is, gaat de klasse weer weg.
+    kaarten.forEach((kaart) => {
+        kaart.addEventListener('animationend', (e) => {
+            if (e.target === kaart && e.animationName === 'appKaartWissel') {
+                kaart.classList.remove('is-wissel');
+            }
+        });
+    });
 
     // Tikken op een kaart opent de subpagina
     kaarten.forEach((kaart) => {

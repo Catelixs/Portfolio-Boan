@@ -64,8 +64,38 @@
     --ry: 0deg;
     --mx: 50%;
     --my: 50%;
-    transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--lift, 0px));
-    transition: transform 0.22s ease-out, box-shadow 0.4s ease;
+    --schaal: 1;
+    transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--lift, 0px)) scale(var(--schaal));
+    transition: transform 0.22s ease-out, box-shadow 0.4s ease, opacity 0.4s ease, scale 0.4s var(--ease-out);
+}
+
+/* De kaart die vooraan staat is volop zichtbaar. De anderen staan iets kleiner
+   en zachter, zodat je meteen ziet welke je openklikt. */
+.app-kaart.is-actief {
+    --schaal: 1;
+    opacity: 1;
+}
+
+.app-kaart:not(.is-actief) {
+    --schaal: 0.955;
+    opacity: 0.7;
+}
+
+.app-kaart:not(.is-actief):hover,
+.app-kaart:not(.is-actief):focus-visible {
+    opacity: 0.92;
+}
+
+/* Komt er een nieuwe kaart vooraan, dan veert hij heel even op en zakken de
+   schaduw en gloed erin. Dat is de schone wissel tussen twee kaarten. */
+.app-kaart.is-wissel {
+    animation: appKaartWissel 0.62s var(--ease-out);
+}
+
+@keyframes appKaartWissel {
+    0%   { scale: 0.93; }
+    55%  { scale: 1.018; }
+    100% { scale: 1; }
 }
 
 /* De lichtvlek die de cursor op de kaart legt. Alleen bij hover of focus. */
@@ -355,7 +385,56 @@ html[data-theme="light"] .app-kaart::after {
     color: #c4b5fd;
 }
 
-.app-mysterie-gloed {
+/* Elke kaart heeft een langzaam draaiende kleurgloed achter de inhoud. De
+   kleuren verschillen per app; de paarse en blauwe familie blijft terugkomen. */
+.app-kaart {
+    --gloed-1: rgba(95, 13, 242, 0.7);
+    --gloed-2: rgba(45, 107, 255, 0.55);
+    --gloed-3: rgba(139, 92, 246, 0.55);
+    --gloed-sterkte: 0.2;
+    --gloed-tijd: 14s;
+}
+
+.app-kaart:hover {
+    --gloed-sterkte: 0.32;
+}
+
+.app-kaart[data-app="curviko"] {
+    --gloed-1: rgba(45, 107, 255, 0.75);
+    --gloed-2: rgba(56, 189, 248, 0.6);
+    --gloed-3: rgba(139, 92, 246, 0.7);
+    --gloed-tijd: 13s;
+}
+
+.app-kaart[data-app="velieko"] {
+    --gloed-1: rgba(139, 92, 246, 0.75);
+    --gloed-2: rgba(244, 114, 182, 0.5);
+    --gloed-3: rgba(45, 107, 255, 0.6);
+    --gloed-tijd: 16s;
+}
+
+.app-kaart[data-app="widiko"] {
+    --gloed-1: rgba(95, 13, 242, 0.75);
+    --gloed-2: rgba(45, 107, 255, 0.55);
+    --gloed-3: rgba(56, 189, 248, 0.55);
+    --gloed-tijd: 15s;
+}
+
+.app-kaart[data-app="mysterie"] {
+    --gloed-sterkte: 0.55;
+    --gloed-tijd: 11s;
+}
+
+/* Op een lichte kaart is dezelfde gloed sneller te fel, dus daar is hij zwakker. */
+html[data-theme="light"] .app-kaart:not(.app-kaart--mysterie):not(:hover) {
+    --gloed-sterkte: 0.12;
+}
+
+.app-kaart:not(.is-actief) {
+    opacity: 0.78;
+}
+
+.app-gloed {
     position: absolute;
     inset: 0;
     z-index: 0;
@@ -364,7 +443,7 @@ html[data-theme="light"] .app-kaart::after {
     pointer-events: none;
 }
 
-.app-mysterie-gloed::before {
+.app-gloed::before {
     content: "";
     position: absolute;
     left: -40%;
@@ -372,17 +451,56 @@ html[data-theme="light"] .app-kaart::after {
     width: 180%;
     aspect-ratio: 1;
     background: conic-gradient(from 0deg,
-        rgba(95, 13, 242, 0.75),
-        rgba(45, 107, 255, 0.6),
-        rgba(244, 114, 182, 0.45),
-        rgba(95, 13, 242, 0.75));
+        var(--gloed-1),
+        var(--gloed-2),
+        var(--gloed-3),
+        var(--gloed-1));
     filter: blur(46px);
-    opacity: 0.55;
-    animation: appMysterieDraai 11s linear infinite;
+    opacity: var(--gloed-sterkte);
+    animation: appGloedDraai var(--gloed-tijd) linear infinite;
+    transition: opacity 0.45s ease;
 }
 
-@keyframes appMysterieDraai {
+@keyframes appGloedDraai {
     to { transform: rotate(1turn); }
+}
+
+/* Een dunne lichtstreep die bij hover schuin over de kaart veegt. */
+.app-glans {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.app-glans::before {
+    content: "";
+    position: absolute;
+    top: -20%;
+    left: -70%;
+    width: 45%;
+    height: 140%;
+    background: linear-gradient(90deg,
+        transparent,
+        rgba(167, 139, 250, 0.22),
+        rgba(255, 255, 255, 0.16),
+        rgba(167, 139, 250, 0.22),
+        transparent);
+    transform: skewX(-18deg);
+    opacity: 0;
+}
+
+.app-kaart:hover .app-glans::before,
+.app-kaart:focus-visible .app-glans::before {
+    animation: appGlansVeeg 1.2s ease-out;
+}
+
+@keyframes appGlansVeeg {
+    0%   { transform: translateX(0) skewX(-18deg); opacity: 0; }
+    18%  { opacity: 1; }
+    100% { transform: translateX(430%) skewX(-18deg); opacity: 0; }
 }
 
 .app-icoon--mysterie {
