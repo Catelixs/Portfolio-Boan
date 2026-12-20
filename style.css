@@ -17,11 +17,15 @@
     }
 }
 
-/* Staat het venster of tabblad niet actief, dan pauzeren alle doorlopende
-   animaties. Zo gebruikt de pagina geen rekenkracht terwijl je niet kijkt. */
+/* Staat het venster of tabblad niet actief, of doet de bezoeker een tijdje
+   niets, dan pauzeren alle doorlopende animaties. Zo gebruikt de pagina geen
+   rekenkracht terwijl je niet kijkt of niets doet. */
 html.is-stil *,
 html.is-stil *::before,
-html.is-stil *::after {
+html.is-stil *::after,
+html.is-idle *,
+html.is-idle *::before,
+html.is-idle *::after {
     animation-play-state: paused !important;
 }
 

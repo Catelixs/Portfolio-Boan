@@ -156,7 +156,8 @@ function animateCursor() {
 }
 
 function startCursorLoop() {
-    if (document.documentElement.classList.contains('is-stil')) return;
+    const html = document.documentElement;
+    if (html.classList.contains('is-stil') || html.classList.contains('is-idle')) return;
     cursorActief = true;
     if (!cursorLoop && cursorGeplaatst && !document.hidden) {
         cursorLoop = requestAnimationFrame(animateCursor);
@@ -196,18 +197,69 @@ function zetPaginaStil(stil) {
     if (stil) stopCursorLoop();
 }
 
+// Staat de muziek aan als je het tabblad verlaat? Dan pauzeren we hem en gaan
+// we bij terugkomst verder waar hij was. Zo speelt er niets af op de
+// achtergrond en kost het geen rekenkracht.
+let muziekVerderNaStil = false;
+
 document.addEventListener('visibilitychange', () => {
     zetPaginaStil(document.hidden);
-    if (!document.hidden) cursorActief = true;
+
+    if (document.hidden) {
+        if (bgAudio && !bgAudio.paused) {
+            muziekVerderNaStil = true;
+            bgAudio.pause();
+        }
+        return;
+    }
+
+    cursorActief = true;
+    if (muziekVerderNaStil) {
+        muziekVerderNaStil = false;
+        const verder = bgAudio.play();
+        // Sommige browsers willen eerst een klik. Lukt het niet, dan blijft de
+        // muziek uit tot de bezoeker zelf op de muziekknop klikt.
+        if (verder && verder.catch) verder.catch(() => { /* niets */ });
+    }
+    meldInvoer();
 });
 window.addEventListener('blur', () => zetPaginaStil(true));
 window.addEventListener('focus', () => {
     if (!document.hidden) {
         zetPaginaStil(false);
         cursorActief = true;
+        meldInvoer();
     }
 });
 if (document.hidden) zetPaginaStil(true);
+
+// ═══════════════════════════════════════════
+// Ruststand bij stilte
+// ═══════════════════════════════════════════
+// Doe je een tijdje niets (geen muis, geen toets, geen scroll), dan pauzeren
+// alle doorlopende animaties, net als wanneer het venster niet actief is. Zo
+// gebruikt de pagina geen rekenkracht en batterij terwijl je niets doet. Een
+// klein beetje beweging of één toets en alles loopt meteen weer.
+const RUST_NA = 15000;   // milliseconden zonder invoer voordat de ruststand ingaat
+let rustTimer = 0;
+
+function zetRuststand(aan) {
+    document.documentElement.classList.toggle('is-idle', aan);
+    if (aan) stopCursorLoop();
+}
+
+function meldInvoer() {
+    if (document.documentElement.classList.contains('is-idle')) zetRuststand(false);
+    window.clearTimeout(rustTimer);
+    rustTimer = window.setTimeout(() => {
+        if (!document.hidden) zetRuststand(true);
+    }, RUST_NA);
+}
+
+['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach((soort) => {
+    window.addEventListener(soort, meldInvoer, { passive: true });
+});
+meldInvoer();
 
 // Hover effect on interactive elements. Eén luisteraar op de pagina in plaats
 // van een aparte luisteraar op elke knop en link. Dat is lichter, en werkt ook
