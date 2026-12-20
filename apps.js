@@ -1,0 +1,248 @@
+// ═══════════════════════════════════════════
+// Apps: kaarten opzij schuiven en de subpagina
+// ═══════════════════════════════════════════
+(() => {
+    const spoor = document.getElementById('apps-spoor');
+    const vorigeKnop = document.getElementById('apps-vorige');
+    const volgendeKnop = document.getElementById('apps-volgende');
+    const stippenVak = document.getElementById('apps-stippen');
+    const pagina = document.getElementById('app-pagina');
+    const inhoud = document.getElementById('app-pagina-inhoud');
+    const sluitKnop = document.getElementById('app-pagina-sluit');
+    if (!spoor || !pagina || !inhoud) return;
+
+    const kaarten = [...spoor.querySelectorAll('.app-kaart')];
+    if (!kaarten.length) return;
+
+    // Alle teksten per app staan hier bij elkaar. De kaart in de pagina is
+    // alleen de voorkant; dit is wat je ziet als je erop klikt.
+    const APPS = {
+        curviko: {
+            naam: 'Curviko',
+            icoon: 'assets/apps/curviko-icoon.png',
+            icoonAlt: 'Icoon van Curviko: een lichtblauwe cursor met een paarse sleep op een donkerblauw vlak',
+            slogan: 'Maak je cursor van jezelf.',
+            meta: 'macOS 14 of nieuwer · Apple Silicon en Intel · Gratis · Open source (MIT)',
+            tekst: 'Curviko verandert de cursor van je Mac in iets van jezelf. Kies een thema of maak je eigen cursor, zet een effect erachter en laat een buddy je muis volgen. De app staat in de menubalk en werkt in het Nederlands en Engels.',
+            kan: [
+                '<strong>35 thema’s</strong> voor de pijl, het handje, de tekstcursor en de effecten. De meeste bewegen.',
+                '<strong>Je eigen cursor</strong> van een emoji, foto of GIF, of zelfgetekende pixel art.',
+                '<strong>Motion blur en trails:</strong> lint, komeet, sterren, bubbels en meer.',
+                '<strong>Klikeffecten:</strong> ringen, golven, confetti of een klikgeluid.',
+                '<strong>Cursor Buddy:</strong> een kat, spookje, robot of je eigen buddy die je muis volgt.',
+                '<strong>Automatische thema’s</strong> die meewisselen met licht en donker, de tijd of je app.',
+                '<strong>Licht voor je Mac:</strong> staat de muis stil, dan tekent Curviko niets.',
+            ],
+            beelden: [
+                { src: 'assets/apps/curviko-themas.jpg', alt: 'Het thema-overzicht van Curviko met tegels voor onder andere macOS, Motion, Neon en Zonsondergang' },
+                { src: 'assets/apps/curviko-buddy.jpg', alt: 'Het venster van Curviko waar je een cursor-buddy kiest' },
+            ],
+            download: 'https://github.com/Catelixs/Curviko/releases/latest/download/Curviko.dmg',
+            github: 'https://github.com/Catelixs/Curviko',
+        },
+        velieko: {
+            naam: 'Velieko',
+            icoon: 'assets/apps/velieko-icoon.png',
+            icoonAlt: 'Icoon van Velieko: een wit beeldscherm met paarse golven op een donker vlak',
+            slogan: 'Laat je bureaublad bewegen.',
+            meta: 'macOS 13 of nieuwer · Apple Silicon en Intel · Gratis · Open source (MIT)',
+            tekst: 'Velieko maakt van je bureaublad een live wallpaper. Gebruik je eigen video’s, foto’s en GIF’s, of kies een rustig bewegend landschap. Het werkt op je bureaublad, lockscreen en screensaver. De app staat in de menubalk en werkt in het Nederlands en Engels.',
+            kan: [
+                '<strong>Eigen video’s en GIF’s</strong> als wallpaper. Stel per video het volume, de snelheid en het begin en einde in.',
+                '<strong>Eigen foto’s</strong> met sneeuw, regen, lichtstralen, mist of fonkelende sterren.',
+                '<strong>Acht live landschappen,</strong> van Bosweg en Poollicht tot de Blauwe planeet.',
+                '<strong>Bureaublad, lockscreen en screensaver,</strong> elk met een eigen wallpaper.',
+                '<strong>Meerdere schermen,</strong> elk met een eigen wallpaper.',
+                '<strong>Kwaliteit of batterij:</strong> kies een stand of stel scherpte en beelden per seconde zelf in.',
+                '<strong>Jouw regels:</strong> pauzeer of demp bij een andere app, op batterij of als je weg bent.',
+            ],
+            beelden: [
+                { src: 'assets/apps/velieko-venster.jpg', alt: 'Het venster van Velieko met een voorbeeld van de wallpaper Space en de sjablonen eronder' },
+                { src: 'assets/apps/velieko-sjablonen.jpg', alt: 'Overzicht van de acht meegeleverde landschappen van Velieko' },
+            ],
+            download: 'https://github.com/Catelixs/Velieko/releases/latest/download/Velieko.dmg',
+            github: 'https://github.com/Catelixs/Velieko',
+        },
+    };
+
+    // ── De rij kaarten ─────────────────────────
+    const rustig = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let actief = 0;
+
+    function middenVan(kaart) {
+        return kaart.offsetLeft - spoor.offsetLeft + kaart.offsetWidth / 2;
+    }
+
+    function bepaalActief() {
+        const midden = spoor.scrollLeft + spoor.clientWidth / 2;
+        let best = 0;
+        let kortst = Infinity;
+        kaarten.forEach((kaart, i) => {
+            const afstand = Math.abs(middenVan(kaart) - midden);
+            if (afstand < kortst) {
+                kortst = afstand;
+                best = i;
+            }
+        });
+        zetActief(best);
+    }
+
+    function zetActief(i) {
+        actief = i;
+        if (vorigeKnop) vorigeKnop.disabled = i <= 0;
+        if (volgendeKnop) volgendeKnop.disabled = i >= kaarten.length - 1;
+        if (stippenVak) {
+            [...stippenVak.children].forEach((stip, n) => {
+                if (n === i) stip.setAttribute('aria-current', 'true');
+                else stip.removeAttribute('aria-current');
+            });
+        }
+    }
+
+    function gaNaar(i) {
+        const doel = Math.max(0, Math.min(kaarten.length - 1, i));
+        if (doel === actief) return;
+        const richting = doel > actief ? 1 : -1;
+        const kaart = kaarten[doel];
+        const links = middenVan(kaart) - spoor.clientWidth / 2;
+        const max = spoor.scrollWidth - spoor.clientWidth;
+        spoor.scrollTo({
+            left: Math.max(0, Math.min(links, max)),
+            behavior: rustig() ? 'auto' : 'smooth',
+        });
+        if (typeof speelKaart === 'function') speelKaart(richting);
+        zetActief(doel);
+    }
+
+    // Stippen onder de kaarten, één per app
+    if (stippenVak) {
+        kaarten.forEach((kaart, i) => {
+            const stip = document.createElement('button');
+            stip.type = 'button';
+            stip.className = 'apps-stip';
+            const app = APPS[kaart.dataset.app];
+            stip.setAttribute('aria-label', app ? `Ga naar ${app.naam}` : `Ga naar app ${i + 1}`);
+            stip.addEventListener('click', () => gaNaar(i));
+            stippenVak.appendChild(stip);
+        });
+    }
+
+    if (vorigeKnop) vorigeKnop.addEventListener('click', () => gaNaar(actief - 1));
+    if (volgendeKnop) volgendeKnop.addEventListener('click', () => gaNaar(actief + 1));
+
+    spoor.addEventListener('scroll', () => {
+        window.clearTimeout(spoor._tik);
+        spoor._tik = window.setTimeout(bepaalActief, 80);
+    }, { passive: true });
+
+    spoor.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            gaNaar(actief + 1);
+        } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            gaNaar(actief - 1);
+        }
+    });
+
+    window.addEventListener('resize', bepaalActief);
+
+    // Tikken op een kaart opent de subpagina
+    kaarten.forEach((kaart) => {
+        kaart.addEventListener('click', () => openApp(kaart));
+    });
+
+    // ── De subpagina ───────────────────────────
+    let focusTerug = null;
+    let sluitTimer = null;
+
+    function bouwInhoud(app) {
+        const lijst = app.kan.map((punt) => `<li>${punt}</li>`).join('');
+        const beelden = app.beelden.map((beeld) => (
+            `<figure><img src="${beeld.src}" alt="${beeld.alt}" loading="lazy" decoding="async"></figure>`
+        )).join('');
+
+        inhoud.innerHTML = `
+            <div class="app-pagina-kop">
+                <img class="app-pagina-icoon" src="${app.icoon}" width="256" height="256" decoding="async" alt="${app.icoonAlt}">
+                <div class="app-pagina-titels">
+                    <h3 id="app-pagina-titel">${app.naam}</h3>
+                    <p class="app-pagina-slogan">${app.slogan}</p>
+                </div>
+            </div>
+            <p class="app-pagina-meta">${app.meta}</p>
+            <p class="app-pagina-tekst">${app.tekst}</p>
+            <h4>Wat kan het?</h4>
+            <ul class="app-pagina-lijst">${lijst}</ul>
+            <div class="app-pagina-beelden">${beelden}</div>
+            <div class="app-pagina-acties">
+                <a class="app-download" href="${app.download}">Download voor Mac</a>
+                <a class="app-github" href="${app.github}" target="_blank" rel="noopener">Bekijk op GitHub</a>
+            </div>
+            <p class="app-pagina-noot">Bij de eerste start zegt macOS dat hij de app niet kan controleren. Klik op Gereed en daarna bij Privacy en beveiliging op Toch openen. Dat komt omdat er geen betaald Apple-ontwikkelaarsaccount is; alle code staat openbaar.</p>
+        `;
+        inhoud.scrollTop = 0;
+    }
+
+    function openApp(kaart) {
+        const app = APPS[kaart.dataset.app];
+        if (!app) return;
+        if (typeof speelKlik === 'function') speelKlik();
+
+        window.clearTimeout(sluitTimer);
+        focusTerug = kaart;
+        bouwInhoud(app);
+        pagina.hidden = false;
+        document.body.style.overflow = 'hidden';
+        // Eerst tonen, dan in het volgende beeld de overgang laten lopen.
+        requestAnimationFrame(() => pagina.classList.add('is-open'));
+        sluitKnop.focus();
+    }
+
+    function sluitApp() {
+        if (pagina.hidden) return;
+        pagina.classList.remove('is-open');
+        document.body.style.overflow = '';
+
+        const klaar = () => {
+            pagina.hidden = true;
+            inhoud.innerHTML = '';
+        };
+        if (rustig()) klaar();
+        else sluitTimer = window.setTimeout(klaar, 260);
+
+        if (focusTerug) {
+            focusTerug.focus();
+            focusTerug = null;
+        }
+    }
+
+    sluitKnop.addEventListener('click', sluitApp);
+    pagina.addEventListener('click', (e) => {
+        if (e.target === pagina) sluitApp();
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (pagina.hidden) return;
+
+        if (e.key === 'Escape') {
+            sluitApp();
+            return;
+        }
+
+        // Tab blijft binnen de subpagina, anders tab je achter de overlay.
+        if (e.key === 'Tab') {
+            const knoppen = [...pagina.querySelectorAll('button, a[href]')].filter((el) => !el.disabled && el.offsetParent !== null);
+            if (!knoppen.length) return;
+            const nu = knoppen.indexOf(document.activeElement);
+            const volgende = e.shiftKey
+                ? (nu <= 0 ? knoppen.length - 1 : nu - 1)
+                : (nu === -1 || nu === knoppen.length - 1 ? 0 : nu + 1);
+            e.preventDefault();
+            knoppen[volgende].focus();
+        }
+    });
+
+    zetActief(0);
+    bepaalActief();
+})();
