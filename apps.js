@@ -39,6 +39,7 @@
             ],
             download: 'https://github.com/Catelixs/Curviko/releases/latest/download/Curviko.dmg',
             github: 'https://github.com/Catelixs/Curviko',
+            noot: 'Bij de eerste start zegt macOS dat hij de app niet kan controleren. Klik op Gereed en daarna bij Privacy en beveiliging op Toch openen. Dat komt omdat er geen betaald Apple-ontwikkelaarsaccount is; alle code staat openbaar.',
         },
         velieko: {
             naam: 'Velieko',
@@ -62,6 +63,34 @@
             ],
             download: 'https://github.com/Catelixs/Velieko/releases/latest/download/Velieko.dmg',
             github: 'https://github.com/Catelixs/Velieko',
+            noot: 'Bij de eerste start zegt macOS dat hij de app niet kan controleren. Klik op Gereed en daarna bij Privacy en beveiliging op Toch openen. Dat komt omdat er geen betaald Apple-ontwikkelaarsaccount is; alle code staat openbaar.',
+        },
+        widiko: {
+            naam: 'Widiko',
+            icoon: 'assets/apps/widiko-icoon.svg',
+            icoonAlt: 'Icoon van Widiko: drie paarse widgettegels op een donker vlak',
+            slogan: 'Widgets die meebewegen met je wallpaper.',
+            meta: 'In ontwikkeling · macOS · Nog geen download',
+            tekst: 'Widiko wordt een app waarmee je widgets aan je bureaublad toevoegt die samenwerken met je (live)wallpaper. Denk aan een diepte-effect, waarbij je widgets en je wallpaper achter elkaar lijken te liggen. En allerlei widgets die je helemaal zelf kunt aanpassen.',
+            kanTitel: 'Wat er komt',
+            kan: [
+                '<strong>Widgets op je bureaublad</strong> die samenwerken met je (live)wallpaper.',
+                '<strong>Diepte-effect:</strong> je wallpaper en widgets lijken achter elkaar te liggen.',
+                '<strong>Allerlei widgets</strong> die je zelf kunt aanpassen.',
+            ],
+            beelden: [],
+            binnenkort: true,
+            noot: 'Widiko is nog in ontwikkeling. Zodra hij klaar is, komt de download hier te staan.',
+        },
+        mysterie: {
+            naam: 'Mystery',
+            mysterie: true,
+            slogan: 'Nog een geheim.',
+            meta: 'In de maak',
+            tekst: 'Er komt nog een app bij, maar wat het wordt is nog een verrassing. Ik weet het zelf ook nog niet. Zodra ik iets bedacht heb en het werkt, lees je het hier.',
+            kan: [],
+            beelden: [],
+            noot: 'Houd deze pagina in de gaten. Wie weet staat hier binnenkort de volgende app.',
         },
     };
 
@@ -147,9 +176,69 @@
 
     window.addEventListener('resize', bepaalActief);
 
+    // Met de muis de kaarten opzij slepen, net als met een vinger op de telefoon.
+    // Een tik zonder sleep blijft gewoon een klik die de app opent.
+    let sleep = null;
+    let netGesleept = false;
+
+    spoor.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'touch' || e.button !== 0) return;
+        sleep = { x: e.clientX, links: spoor.scrollLeft, bezig: false };
+    });
+
+    window.addEventListener('pointermove', (e) => {
+        if (!sleep) return;
+        const dx = e.clientX - sleep.x;
+        if (!sleep.bezig && Math.abs(dx) < 8) return;
+        if (!sleep.bezig) {
+            sleep.bezig = true;
+            spoor.classList.add('is-sleept');
+        }
+        spoor.scrollLeft = sleep.links - dx;
+    });
+
+    function stopSleep() {
+        if (!sleep) return;
+        if (sleep.bezig) {
+            spoor.classList.remove('is-sleept');
+            netGesleept = true;
+            window.setTimeout(() => { netGesleept = false; }, 90);
+            bepaalActief();
+        }
+        sleep = null;
+    }
+    window.addEventListener('pointerup', stopSleep);
+    window.addEventListener('pointercancel', stopSleep);
+
     // Tikken op een kaart opent de subpagina
     kaarten.forEach((kaart) => {
-        kaart.addEventListener('click', () => openApp(kaart));
+        kaart.addEventListener('click', () => {
+            if (netGesleept) return;
+            openApp(kaart);
+        });
+    });
+
+    // De kaart kantelt een klein beetje mee met de muis en er komt een zachte
+    // lichtvlek onder de cursor. Alleen met een echte muis en zonder "minder
+    // beweging". Staat de kaart stil, dan valt alles rustig terug.
+    const fijneMuis = window.matchMedia('(hover: hover) and (pointer: fine)');
+    kaarten.forEach((kaart) => {
+        kaart.addEventListener('pointermove', (e) => {
+            if (e.pointerType !== 'mouse' || !fijneMuis.matches || rustig()) return;
+            const r = kaart.getBoundingClientRect();
+            const px = (e.clientX - r.left) / r.width;
+            const py = (e.clientY - r.top) / r.height;
+            kaart.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+            kaart.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+            kaart.style.setProperty('--ry', ((px - 0.5) * 7).toFixed(2) + 'deg');
+            kaart.style.setProperty('--rx', ((0.5 - py) * 6).toFixed(2) + 'deg');
+        });
+        kaart.addEventListener('pointerleave', () => {
+            kaart.style.setProperty('--rx', '0deg');
+            kaart.style.setProperty('--ry', '0deg');
+            kaart.style.setProperty('--mx', '50%');
+            kaart.style.setProperty('--my', '50%');
+        });
     });
 
     // ── De subpagina ───────────────────────────
@@ -157,29 +246,49 @@
     let sluitTimer = null;
 
     function bouwInhoud(app) {
-        const lijst = app.kan.map((punt) => `<li>${punt}</li>`).join('');
-        const beelden = app.beelden.map((beeld) => (
-            `<figure><img src="${beeld.src}" alt="${beeld.alt}" loading="lazy" decoding="async"></figure>`
-        )).join('');
+        const icoon = app.mysterie
+            ? '<span class="app-pagina-icoon app-pagina-icoon--mysterie" aria-hidden="true">?</span>'
+            : `<img class="app-pagina-icoon" src="${app.icoon}" width="256" height="256" decoding="async" alt="${app.icoonAlt}">`;
+
+        const badge = app.binnenkort ? '<span class="app-binnenkort">Binnenkort</span>' : '';
+
+        const lijst = app.kan && app.kan.length
+            ? `<h4>${app.kanTitel || 'Wat kan het?'}</h4><ul class="app-pagina-lijst">${app.kan.map((punt) => `<li>${punt}</li>`).join('')}</ul>`
+            : '';
+
+        const beelden = app.beelden && app.beelden.length
+            ? `<div class="app-pagina-beelden">${app.beelden.map((beeld) => (
+                `<figure><img src="${beeld.src}" alt="${beeld.alt}" loading="lazy" decoding="async"></figure>`
+            )).join('')}</div>`
+            : '';
+
+        let acties = '';
+        if (app.download) {
+            acties = `
+            <div class="app-pagina-acties">
+                <a class="app-download" href="${app.download}">Download voor Mac</a>
+                <a class="app-github" href="${app.github}" target="_blank" rel="noopener">Bekijk op GitHub</a>
+            </div>`;
+        } else if (app.binnenkort) {
+            acties = '<div class="app-pagina-acties"><span class="app-binnenkort-knop">Binnenkort beschikbaar</span></div>';
+        }
+
+        const noot = app.noot ? `<p class="app-pagina-noot">${app.noot}</p>` : '';
 
         inhoud.innerHTML = `
             <div class="app-pagina-kop">
-                <img class="app-pagina-icoon" src="${app.icoon}" width="256" height="256" decoding="async" alt="${app.icoonAlt}">
+                ${icoon}
                 <div class="app-pagina-titels">
                     <h3 id="app-pagina-titel">${app.naam}</h3>
                     <p class="app-pagina-slogan">${app.slogan}</p>
                 </div>
             </div>
-            <p class="app-pagina-meta">${app.meta}</p>
+            <p class="app-pagina-meta">${app.meta}${badge}</p>
             <p class="app-pagina-tekst">${app.tekst}</p>
-            <h4>Wat kan het?</h4>
-            <ul class="app-pagina-lijst">${lijst}</ul>
-            <div class="app-pagina-beelden">${beelden}</div>
-            <div class="app-pagina-acties">
-                <a class="app-download" href="${app.download}">Download voor Mac</a>
-                <a class="app-github" href="${app.github}" target="_blank" rel="noopener">Bekijk op GitHub</a>
-            </div>
-            <p class="app-pagina-noot">Bij de eerste start zegt macOS dat hij de app niet kan controleren. Klik op Gereed en daarna bij Privacy en beveiliging op Toch openen. Dat komt omdat er geen betaald Apple-ontwikkelaarsaccount is; alle code staat openbaar.</p>
+            ${lijst}
+            ${beelden}
+            ${acties}
+            ${noot}
         `;
         inhoud.scrollTop = 0;
     }
@@ -191,6 +300,7 @@
 
         window.clearTimeout(sluitTimer);
         focusTerug = kaart;
+        pagina.classList.toggle('is-mysterie', !!app.mysterie);
         bouwInhoud(app);
         pagina.hidden = false;
         document.body.style.overflow = 'hidden';
@@ -207,6 +317,7 @@
         const klaar = () => {
             pagina.hidden = true;
             inhoud.innerHTML = '';
+            pagina.classList.remove('is-mysterie');
         };
         if (rustig()) klaar();
         else sluitTimer = window.setTimeout(klaar, 260);

@@ -58,7 +58,48 @@
     cursor: pointer;
     appearance: none;
     -webkit-appearance: none;
-    transition: transform 0.4s var(--ease-out), box-shadow 0.4s ease;
+    /* --rx en --ry komen van apps.js: daarmee kantelt de kaart heel zachtjes
+       mee met de muis. Zonder script staan ze op 0. */
+    --rx: 0deg;
+    --ry: 0deg;
+    --mx: 50%;
+    --my: 50%;
+    transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--lift, 0px));
+    transition: transform 0.22s ease-out, box-shadow 0.4s ease;
+}
+
+/* De lichtvlek die de cursor op de kaart legt. Alleen bij hover of focus. */
+.app-kaart::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(280px circle at var(--mx) var(--my), rgba(139, 92, 246, 0.22), transparent 65%);
+    opacity: 0;
+    transition: opacity 0.35s ease;
+}
+
+.app-kaart:hover::before,
+.app-kaart:focus-visible::before {
+    opacity: 1;
+}
+
+.app-kaart > * {
+    position: relative;
+    z-index: 1;
+}
+
+/* Het icoon wiebelt zachtjes heen en weer als je over de kaart gaat. */
+.app-kaart:hover .app-icoon,
+.app-kaart:focus-visible .app-icoon {
+    animation: appIcoonZweef 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes appIcoonZweef {
+    from { transform: translateY(-3px) rotate(-2deg); }
+    to   { transform: translateY(3px) rotate(2deg); }
 }
 
 /* Dezelfde gloed als bij de social-kaarten: een dunne paarse rand die precies
@@ -86,7 +127,17 @@ html[data-theme="light"] .app-kaart::after {
 
 .app-kaart:hover,
 .app-kaart:focus-visible {
-    transform: translateY(-6px);
+    --lift: -6px;
+    box-shadow: 0 18px 40px rgba(95, 13, 242, 0.18);
+}
+
+/* Terwijl je sleept, staat het magnetische vastklikken even uit. */
+.apps-spoor.is-sleept {
+    scroll-snap-type: none;
+}
+
+.apps-spoor.is-sleept .app-kaart {
+    transition: transform 0.1s ease-out;
 }
 
 .app-kaart:hover::after,
@@ -238,6 +289,119 @@ html[data-theme="light"] .app-kaart::after {
 .apps-stip[aria-current="true"] {
     width: 24px;
     background: var(--purple);
+}
+
+/* ── "Binnenkort" en de mysteriekaart ────── */
+.app-binnenkort {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.75rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--white);
+    background: linear-gradient(135deg, #5f0df2, #7b2ff7 55%, #2d6bff);
+    border-radius: 999px;
+    box-shadow: 0 0 0 0 rgba(123, 47, 247, 0.5);
+    animation: appBinnenkortAdem 2.8s ease-in-out infinite;
+}
+
+.app-binnenkort::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #ffffff;
+    animation: appBinnenkortPink 1.6s ease-in-out infinite;
+}
+
+@keyframes appBinnenkortAdem {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(123, 47, 247, 0.45); }
+    50%      { box-shadow: 0 0 0 6px rgba(123, 47, 247, 0); }
+}
+
+@keyframes appBinnenkortPink {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.35; }
+}
+
+/* De mysteriekaart is altijd donker, ook in het lichte thema, en heeft een
+   langzaam draaiende paarse gloed achter de inhoud. */
+.app-kaart--mysterie {
+    overflow: hidden;
+    background: #120a26;
+    border-color: rgba(139, 92, 246, 0.35);
+}
+
+.app-kaart--mysterie .app-naam {
+    color: #f7f5ff;
+}
+
+.app-kaart--mysterie .app-soort {
+    color: #b9b3d6;
+}
+
+.app-kaart--mysterie .app-omslag {
+    color: #d9d4ee;
+}
+
+.app-kaart--mysterie .app-tags span {
+    color: #d9d4ee;
+    background: rgba(139, 92, 246, 0.12);
+    border-color: rgba(167, 139, 250, 0.45);
+}
+
+.app-kaart--mysterie .app-meer {
+    color: #c4b5fd;
+}
+
+.app-mysterie-gloed {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.app-mysterie-gloed::before {
+    content: "";
+    position: absolute;
+    left: -40%;
+    top: -120%;
+    width: 180%;
+    aspect-ratio: 1;
+    background: conic-gradient(from 0deg,
+        rgba(95, 13, 242, 0.75),
+        rgba(45, 107, 255, 0.6),
+        rgba(244, 114, 182, 0.45),
+        rgba(95, 13, 242, 0.75));
+    filter: blur(46px);
+    opacity: 0.55;
+    animation: appMysterieDraai 11s linear infinite;
+}
+
+@keyframes appMysterieDraai {
+    to { transform: rotate(1turn); }
+}
+
+.app-icoon--mysterie {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.7rem;
+    font-weight: 800;
+    line-height: 1;
+    color: #ffffff;
+    background: linear-gradient(140deg, #2a1060, #5f0df2 40%, #2d6bff 70%, #7b2ff7);
+    background-size: 300% 300%;
+    box-shadow: 0 10px 26px rgba(95, 13, 242, 0.5);
+    animation: appMysterieGolf 6s ease-in-out infinite alternate;
+}
+
+@keyframes appMysterieGolf {
+    from { background-position: 0% 50%; }
+    to   { background-position: 100% 50%; }
 }
 
 /* ═══════════════════════════════════════════
@@ -478,6 +642,57 @@ html[data-theme="light"] .app-kaart::after {
     font-size: 0.85rem;
     line-height: 1.55;
     color: var(--text-muted);
+}
+
+/* De badge in de subpagina staat naast de systeemregel. */
+.app-pagina-meta .app-binnenkort {
+    margin-left: 0.5rem;
+    vertical-align: middle;
+}
+
+.app-binnenkort-knop {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.9rem 1.5rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: var(--card);
+    border: 2px dashed var(--chip-line);
+    border-radius: 999px;
+}
+
+.app-pagina-icoon--mysterie {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    font-weight: 800;
+    line-height: 1;
+    color: #ffffff;
+    background: linear-gradient(140deg, #2a1060, #5f0df2 40%, #2d6bff 70%, #7b2ff7);
+    background-size: 300% 300%;
+    animation: appMysterieGolf 6s ease-in-out infinite alternate;
+}
+
+/* De subpagina van Mystery heeft altijd het donkere, mysterieuze uiterlijk. */
+.app-pagina.is-mysterie {
+    --bg: #0f0822;
+    --card: #1a1033;
+    --text: #f7f5ff;
+    --text-soft: #d9d4ee;
+    --text-muted: #b9b3d6;
+    --line: rgba(167, 139, 250, 0.28);
+    --chip-line: rgba(167, 139, 250, 0.45);
+    --purple: #c4b5fd;
+    --white: #ffffff;
+}
+
+.app-pagina.is-mysterie .app-pagina-paneel {
+    background:
+        radial-gradient(ellipse at 80% 0%, rgba(95, 13, 242, 0.28), transparent 55%),
+        radial-gradient(ellipse at 0% 100%, rgba(45, 107, 255, 0.2), transparent 55%),
+        var(--bg);
 }
 
 @media (max-width: 768px) {
