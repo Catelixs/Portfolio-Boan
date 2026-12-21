@@ -163,8 +163,10 @@ html[data-theme="light"] .app-kaart::after {
     box-shadow: 0 18px 40px rgba(95, 13, 242, 0.18);
 }
 
-/* Terwijl je sleept, staat het magnetische vastklikken even uit. */
-.apps-spoor.is-sleept {
+/* Terwijl je sleept of de rij in de ruststand langzaam doorschuift, staat het
+   magnetische vastklikken even uit. */
+.apps-spoor.is-sleept,
+.apps-spoor.is-auto {
     scroll-snap-type: none;
 }
 

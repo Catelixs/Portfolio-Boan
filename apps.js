@@ -407,13 +407,18 @@
         });
     });
 
-    // ── Rustig ronddraaien als je niets doet ──
-    // Ben je een tijdje stil, dan schuift de rij om de paar seconden heel rustig
-    // een kaart verder, en zo rond. Beweeg je de muis of druk je iets, dan stopt
-    // het meteen en heb je zelf weer de controle. De ruststand zelf (na vijftien
+    // ── Heel langzaam doorschuiven als je niets doet ──
+    // Ben je een tijdje stil, dan schuift de rij heel rustig door, net alsof je
+    // zelf heel langzaam veegt. Beweeg je de muis of druk je iets, dan stopt het
+    // meteen en heb je zelf weer de controle. De ruststand zelf (na vijftien
     // seconden stilte) staat in script.js; hier kijken we alleen of die aan staat.
-    const AUTO_ELKE = 4500;
-    let autoTimer = 0;
+    const AUTO_SNELHEID = 22;   // pixels per seconde
+    let autoLoop = 0;
+    let autoLaatst = 0;
+    let autoX = 0;              // de positie in de rij, met kommagetallen
+    let autoPlek = -1;
+    let aanwijzerOmlaag = false;
+    let wachtOpLoslaten = false;
 
     function appsInBeeld() {
         const rij = spoor.closest('.apps-rij') || spoor;
@@ -431,19 +436,77 @@
             && appsInBeeld();
     }
 
-    function autoStap() {
-        if (!magAuto()) return;
-        stilSwoosh = true;
-        gaNaar(actief + 1);
-        stilSwoosh = false;
-        autoTimer = window.setTimeout(autoStap, AUTO_ELKE);
+    function autoStap(nu) {
+        autoLoop = 0;
+        if (!magAuto()) {
+            stopAuto();
+            return;
+        }
+        if (!autoLaatst) autoLaatst = nu;
+        const dt = Math.min(0.1, (nu - autoLaatst) / 1000);
+        autoLaatst = nu;
+
+        const max = spoor.scrollWidth - spoor.clientWidth;
+        // De browser rondt de scrollpositie af op hele pixels. Daarom houden we
+        // de echte positie zelf bij, anders valt een heel klein stukje per beeld
+        // steeds weg en komt de rij niet op gang.
+        autoX += AUTO_SNELHEID * dt;
+        // Bij de kloon rechts aangekomen? Spring naar de echte eerste kaart.
+        // Die ziet er precies hetzelfde uit, dus je ziet geen sprong.
+        if (autoX >= max) autoX = positieVan(alle[1]);
+        spoor.scrollLeft = autoX;
+
+        // Welke kaart staat nu het dichtst bij het midden? Die wordt de actieve.
+        const plek = dichtstbijzijnde();
+        if (plek !== autoPlek) {
+            autoPlek = plek;
+            zetActief(echteIndex(plek));
+        }
+        autoLoop = requestAnimationFrame(autoStap);
     }
 
-    // Alleen als de ruststand aan of uit gaat, kijken we of het ronddraaien moet
-    // starten of stoppen. Verder kost het niets.
+    function startAuto() {
+        if (autoLoop || !magAuto()) return;
+        stilSwoosh = true;
+        autoLaatst = 0;
+        autoX = spoor.scrollLeft;
+        autoPlek = dichtstbijzijnde();
+        spoor.classList.add('is-auto');
+        autoLoop = requestAnimationFrame(autoStap);
+    }
+
+    function stopAuto() {
+        if (autoLoop) {
+            cancelAnimationFrame(autoLoop);
+            autoLoop = 0;
+        }
+        stilSwoosh = false;
+        autoLaatst = 0;
+        // Houdt de bezoeker de kaart nog vast (een tik of een veeg), dan blijft
+        // het vastklikken nog even uit. Anders schuift de kaart onder zijn vinger
+        // vandaan voordat de tik aankomt.
+        if (aanwijzerOmlaag) wachtOpLoslaten = true;
+        else spoor.classList.remove('is-auto');
+    }
+
+    spoor.addEventListener('pointerdown', () => {
+        aanwijzerOmlaag = true;
+    });
+    const laatLos = () => {
+        aanwijzerOmlaag = false;
+        if (wachtOpLoslaten) {
+            wachtOpLoslaten = false;
+            spoor.classList.remove('is-auto');
+        }
+    };
+    window.addEventListener('pointerup', laatLos);
+    window.addEventListener('pointercancel', laatLos);
+
+    // Alleen als de ruststand aan of uit gaat, kijken we of het langzaam
+    // doorschuiven moet starten of stoppen. Verder kost het niets.
     new MutationObserver(() => {
-        window.clearTimeout(autoTimer);
-        if (magAuto()) autoTimer = window.setTimeout(autoStap, AUTO_ELKE);
+        if (magAuto()) startAuto();
+        else stopAuto();
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
     // ── De subpagina ───────────────────────────
