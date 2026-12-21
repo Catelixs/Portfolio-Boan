@@ -269,20 +269,20 @@
     }
 
     let vorigeActief = -1;
-    // Tijdens het rustig ronddraaien in de ruststand blijft de swoosh uit.
-    let stilSwoosh = false;
 
-    function zetActief(i) {
+    // stil: tijdens het langzaam doorschuiven in de ruststand of het zachte
+    // stoppen. Dan blijft de swoosh uit en speelt de wissel-animatie niet.
+    function zetActief(i, stil = false) {
         actief = i;
         // Eén keer een zachte swoosh per wissel, hoe je ook wisselt: pijltje,
         // stip, slepen of scrollen.
-        if (!stilSwoosh && vorigeActief !== -1 && vorigeActief !== i) {
+        if (!stil && vorigeActief !== -1 && vorigeActief !== i) {
             planSwoosh(i > vorigeActief ? 1 : -1);
         }
         kaarten.forEach((kaart, n) => {
             const nu = n === i;
             kaart.classList.toggle('is-actief', nu);
-            if (nu && vorigeActief !== -1 && vorigeActief !== i && !rustig() && !stilSwoosh) {
+            if (nu && vorigeActief !== -1 && vorigeActief !== i && !rustig() && !stil) {
                 // Opnieuw starten: de klasse eraf, even niets doen, en er weer op.
                 kaart.classList.remove('is-wissel');
                 void kaart.offsetWidth;
@@ -309,7 +309,6 @@
         if (doel === actief) return;
         // Een lopende zachte stop mag niet tegen het schuiven vechten.
         stopZachteBeweging();
-        stilSwoosh = false;
 
         // Gaan we van de eerste terug naar de laatste? Dan schuiven we via de
         // kopie links. Gaan we van de laatste naar de eerste? Via de kopie
@@ -353,7 +352,6 @@
             // na een klik op een pijl vanuit de ruststand)? Dan klikt hij nu vast.
             if (spoor.classList.contains('is-auto') && !autoLoop && !stopLoop && !sleep && !wachtOpLoslaten) {
                 spoor.classList.remove('is-auto');
-                stilSwoosh = false;
             }
         }, 90);
     }, { passive: true });
@@ -502,7 +500,7 @@
         const plek = dichtstbijzijnde();
         if (plek !== autoPlek) {
             autoPlek = plek;
-            zetActief(echteIndex(plek));
+            zetActief(echteIndex(plek), true);
         }
         autoLoop = requestAnimationFrame(autoStap);
     }
@@ -522,33 +520,25 @@
 
     function zachteStop() {
         stopZachteBeweging();
-        if (!spoor.classList.contains('is-auto')) {
-            stilSwoosh = false;
-            return;
-        }
+        if (!spoor.classList.contains('is-auto')) return;
         // Doel: de kaart die het dichtst bij de huidige stand ligt.
-        let doel = positieVan(alle[0]);
-        let kortst = Infinity;
-        alle.forEach((kaart) => {
-            const p = positieVan(kaart);
-            const afstand = Math.abs(p - spoor.scrollLeft);
-            if (afstand < kortst) {
-                kortst = afstand;
-                doel = p;
-            }
-        });
+        const doel = positieVan(alle[dichtstbijzijnde()]);
         const start = spoor.scrollLeft;
         const delta = doel - start;
-        if (Math.abs(delta) < 0.5) {
+
+        const klaar = () => {
             spoor.scrollLeft = doel;
             spoor.classList.remove('is-auto');
-            stilSwoosh = false;
             bepaalActief();
+            hercentreer();
+        };
+
+        if (Math.abs(delta) < 0.5) {
+            klaar();
             return;
         }
         const duur = Math.min(520, 220 + Math.abs(delta) * 0.9);
         let begin = 0;
-        stilSwoosh = true;
         const stap = (nu) => {
             stopLoop = 0;
             if (!begin) begin = nu;
@@ -559,11 +549,7 @@
             if (t < 1) {
                 stopLoop = requestAnimationFrame(stap);
             } else {
-                spoor.scrollLeft = doel;
-                spoor.classList.remove('is-auto');
-                stilSwoosh = false;
-                bepaalActief();
-                hercentreer();
+                klaar();
             }
         };
         stopLoop = requestAnimationFrame(stap);
@@ -572,7 +558,6 @@
     function startAuto() {
         if (autoLoop || !magAuto()) return;
         stopZachteBeweging();
-        stilSwoosh = true;
         autoLaatst = 0;
         autoX = spoor.scrollLeft;
         autoPlek = dichtstbijzijnde();
@@ -604,12 +589,9 @@
 
     spoor.addEventListener('pointerdown', (e) => {
         aanwijzerOmlaag = true;
-        // Grijpt de bezoeker de rij vast terwijl hij nog rustig terugrolde?
-        // Dan stopt dat rollen meteen en klikt hij pas na het loslaten weer vast.
-        if (stopLoop) {
-            stopZachteBeweging();
-            stilSwoosh = false;
-        }
+        // Schuift de rij nog (ruststand of zachte stop) en pakt de bezoeker hem
+        // vast? Dan stopt dat meteen en klikt hij pas na het loslaten weer vast.
+        stopZachteBeweging();
         if (spoor.classList.contains('is-auto')) wachtOpLoslaten = true;
         const kaart = e.target && e.target.closest ? e.target.closest('.app-kaart') : null;
         tikKaart = kaart || null;
@@ -630,7 +612,6 @@
             // het vastklikken zelf. Anders rollen we rustig naar de kaart.
             if (e && e.type === 'pointercancel') {
                 spoor.classList.remove('is-auto');
-                stilSwoosh = false;
             } else {
                 zachteStop();
             }
@@ -785,5 +766,4 @@
     // Zet de rij meteen op de eerste echte kaart (na de kloon links).
     spoor.scrollLeft = positieVan(alle[1]);
     zetActief(0);
-    bepaalActief();
 })();

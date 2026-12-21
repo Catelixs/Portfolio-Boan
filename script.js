@@ -173,7 +173,7 @@ function stopCursorLoop() {
 }
 
 // Verlaat de muis het venster, dan verdwijnt de eigen cursor. Anders blijft hij
-// hangen aan de rand. Kom je terug, dan staat hij er meteen weer.
+// hangen aan de rand. Kom je terug (mousemove), dan staat hij er meteen weer.
 document.documentElement.addEventListener('mouseleave', () => {
     document.documentElement.classList.add('cursor-buiten');
 });
@@ -181,9 +181,6 @@ document.documentElement.addEventListener('mouseleave', () => {
 // een mouseout zonder doel. Zo werkt het daar ook.
 window.addEventListener('mouseout', (e) => {
     if (!e.relatedTarget) document.documentElement.classList.add('cursor-buiten');
-});
-document.documentElement.addEventListener('mouseenter', () => {
-    document.documentElement.classList.remove('cursor-buiten');
 });
 
 document.addEventListener('mousemove', (e) => {

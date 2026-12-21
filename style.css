@@ -476,22 +476,14 @@ body {
     transition: background 0.3s ease, opacity 0.25s ease;
 }
 
-/* De eigen cursor verschijnt pas bij de eerste muisbeweging. Daarna verdwijnt
-   hij als je niets doet (ruststand), als het venster niet actief is, of als de
-   muis het venster verlaat. Zodra je weer iets doet of terugkomt, staat hij er
+/* De cursor staat standaard op onzichtbaar (opacity 0 hierboven). Hij verschijnt
+   pas bij de eerste muisbeweging (cursor-actief) en blijft weg als je niets doet
+   (is-idle), als het venster niet actief is (is-stil) of als de muis het venster
+   verlaat (cursor-buiten). Zodra je weer iets doet of terugkomt, staat hij er
    meteen weer. */
 html.cursor-actief:not(.is-idle):not(.is-stil):not(.cursor-buiten) .cursor,
 html.cursor-actief:not(.is-idle):not(.is-stil):not(.cursor-buiten) .cursor-dot {
     opacity: 1;
-}
-
-html.is-idle .cursor,
-html.is-idle .cursor-dot,
-html.is-stil .cursor,
-html.is-stil .cursor-dot,
-html.cursor-buiten .cursor,
-html.cursor-buiten .cursor-dot {
-    opacity: 0;
 }
 
 /* Op een telefoon of tablet met alleen aanraking is er geen muis. Daar tonen we
