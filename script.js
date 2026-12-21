@@ -172,9 +172,24 @@ function stopCursorLoop() {
     }
 }
 
+// Verlaat de muis het venster, dan verdwijnt de eigen cursor. Anders blijft hij
+// hangen aan de rand. Kom je terug, dan staat hij er meteen weer.
+document.documentElement.addEventListener('mouseleave', () => {
+    document.documentElement.classList.add('cursor-buiten');
+});
+// Safari geeft bij het verlaten van het venster soms geen mouseleave, maar wel
+// een mouseout zonder doel. Zo werkt het daar ook.
+window.addEventListener('mouseout', (e) => {
+    if (!e.relatedTarget) document.documentElement.classList.add('cursor-buiten');
+});
+document.documentElement.addEventListener('mouseenter', () => {
+    document.documentElement.classList.remove('cursor-buiten');
+});
+
 document.addEventListener('mousemove', (e) => {
     mouseX = e.clientX;
     mouseY = e.clientY;
+    document.documentElement.classList.remove('cursor-buiten');
 
     // Small dot follows instantly
     cursorDot.style.left = mouseX + 'px';

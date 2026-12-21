@@ -14,6 +14,25 @@
     const kaarten = [...spoor.querySelectorAll('.app-kaart')];
     if (!kaarten.length) return;
 
+    // Voor de ronde lus staan er twee kopieën in de rij: één van de laatste
+    // kaart vóór de eerste, en één van de eerste achter de laatste. Schuif je
+    // voorbij een uiteinde, dan kom je op zo'n kopie uit en springt de rij
+    // stilletjes naar de echte kaart. Je ziet er niets van, en zo kun je altijd
+    // door blijven gaan: rechtsom en linksom, helemaal rond.
+    const kloonVoor = kaarten[kaarten.length - 1].cloneNode(true);
+    const kloonNa = kaarten[0].cloneNode(true);
+    [kloonVoor, kloonNa].forEach((kloon) => {
+        kloon.classList.add('is-kloon');
+        kloon.classList.remove('is-actief', 'is-wissel');
+        kloon.setAttribute('aria-hidden', 'true');
+        kloon.setAttribute('tabindex', '-1');
+        kloon.removeAttribute('style');
+    });
+    spoor.insertBefore(kloonVoor, spoor.firstChild);
+    spoor.appendChild(kloonNa);
+    // Alle kaarten in de rij, inclusief de twee kopieën.
+    const alle = [...spoor.children];
+
     // Alle teksten per app staan hier bij elkaar. De kaart in de pagina is
     // alleen de voorkant; dit is wat je ziet als je erop klikt.
     const APPS = {
@@ -102,18 +121,49 @@
         return kaart.offsetLeft - spoor.offsetLeft + kaart.offsetWidth / 2;
     }
 
-    function bepaalActief() {
+    // Waar de rij moet staan om deze kaart in het midden te hebben.
+    function positieVan(kaart) {
+        return middenVan(kaart) - spoor.clientWidth / 2;
+    }
+
+    // Welke kaart in de rij staat het dichtst bij het midden? Dat mag ook een
+    // kopie zijn.
+    function dichtstbijzijnde() {
         const midden = spoor.scrollLeft + spoor.clientWidth / 2;
         let best = 0;
         let kortst = Infinity;
-        kaarten.forEach((kaart, i) => {
+        alle.forEach((kaart, i) => {
             const afstand = Math.abs(middenVan(kaart) - midden);
             if (afstand < kortst) {
                 kortst = afstand;
                 best = i;
             }
         });
-        zetActief(best);
+        return best;
+    }
+
+    // Welke echte kaart hoort bij een plek in de rij? De kopieën tellen mee als
+    // hun echte kaart: de kloon links is de laatste, de kloon rechts de eerste.
+    function echteIndex(plek) {
+        if (plek === 0) return kaarten.length - 1;
+        if (plek === alle.length - 1) return 0;
+        return plek - 1;
+    }
+
+    function bepaalActief() {
+        zetActief(echteIndex(dichtstbijzijnde()));
+    }
+
+    // Sta je op een kopie, spring dan zonder animatie naar de echte kaart.
+    // De kaart ziet er precies hetzelfde uit, dus je merkt er niets van.
+    function hercentreer() {
+        if (spoor.classList.contains('is-sleept')) return;
+        const plek = dichtstbijzijnde();
+        let doel = -1;
+        if (plek === 0) doel = alle.length - 2;
+        else if (plek === alle.length - 1) doel = 1;
+        if (doel === -1) return;
+        spoor.scrollLeft = positieVan(alle[doel]);
     }
 
     // Zachte swoosh als je naar een andere kaart gaat. Die maken we zelf met de
@@ -186,18 +236,20 @@
     }
 
     let vorigeActief = -1;
+    // Tijdens het rustig ronddraaien in de ruststand blijft de swoosh uit.
+    let stilSwoosh = false;
 
     function zetActief(i) {
         actief = i;
         // Eén keer een zachte swoosh per wissel, hoe je ook wisselt: pijltje,
         // stip, slepen of scrollen.
-        if (vorigeActief !== -1 && vorigeActief !== i) {
+        if (!stilSwoosh && vorigeActief !== -1 && vorigeActief !== i) {
             speelAppSweep(i > vorigeActief ? 1 : -1);
         }
         kaarten.forEach((kaart, n) => {
             const nu = n === i;
             kaart.classList.toggle('is-actief', nu);
-            if (nu && vorigeActief !== -1 && vorigeActief !== i && !rustig()) {
+            if (nu && vorigeActief !== -1 && vorigeActief !== i && !rustig() && !stilSwoosh) {
                 // Opnieuw starten: de klasse eraf, even niets doen, en er weer op.
                 kaart.classList.remove('is-wissel');
                 void kaart.offsetWidth;
@@ -206,9 +258,10 @@
                 kaart.classList.remove('is-wissel');
             }
         });
+        // De kopieën lopen mee met hun echte kaart.
+        kloonVoor.classList.toggle('is-actief', i === kaarten.length - 1);
+        kloonNa.classList.toggle('is-actief', i === 0);
         vorigeActief = i;
-        if (vorigeKnop) vorigeKnop.disabled = i <= 0;
-        if (volgendeKnop) volgendeKnop.disabled = i >= kaarten.length - 1;
         if (stippenVak) {
             [...stippenVak.children].forEach((stip, n) => {
                 if (n === i) stip.setAttribute('aria-current', 'true');
@@ -218,10 +271,19 @@
     }
 
     function gaNaar(i) {
-        const doel = Math.max(0, Math.min(kaarten.length - 1, i));
+        const n = kaarten.length;
+        const doel = ((i % n) + n) % n;   // altijd binnen de echte kaarten
         if (doel === actief) return;
-        const kaart = kaarten[doel];
-        const links = middenVan(kaart) - spoor.clientWidth / 2;
+
+        // Gaan we van de eerste terug naar de laatste? Dan schuiven we via de
+        // kopie links. Gaan we van de laatste naar de eerste? Via de kopie
+        // rechts. Scrollen we gewoon door, dan pakken we de echte kaart.
+        let plek = doel + 1;
+        if (actief === 0 && doel === n - 1) plek = 0;
+        else if (actief === n - 1 && doel === 0) plek = alle.length - 1;
+
+        const kaart = alle[plek];
+        const links = positieVan(kaart);
         const max = spoor.scrollWidth - spoor.clientWidth;
         spoor.scrollTo({
             left: Math.max(0, Math.min(links, max)),
@@ -248,7 +310,10 @@
 
     spoor.addEventListener('scroll', () => {
         window.clearTimeout(spoor._tik);
-        spoor._tik = window.setTimeout(bepaalActief, 80);
+        spoor._tik = window.setTimeout(() => {
+            bepaalActief();
+            hercentreer();
+        }, 90);
     }, { passive: true });
 
     spoor.addEventListener('keydown', (e) => {
@@ -261,7 +326,12 @@
         }
     });
 
-    window.addEventListener('resize', bepaalActief);
+    window.addEventListener('resize', () => {
+        window.clearTimeout(spoor._tik);
+        // De maat kan veranderen; zet de actieve kaart weer netjes in het midden.
+        spoor.scrollLeft = positieVan(alle[actief + 1]);
+        bepaalActief();
+    });
 
     // Met de muis de kaarten opzij slepen, net als met een vinger op de telefoon.
     // Een tik zonder sleep blijft gewoon een klik die de app opent.
@@ -306,8 +376,8 @@
         });
     });
 
-    // Tikken op een kaart opent de subpagina
-    kaarten.forEach((kaart) => {
+    // Tikken op een kaart opent de subpagina. Dat geldt ook voor de kopieën.
+    alle.forEach((kaart) => {
         kaart.addEventListener('click', () => {
             if (netGesleept) return;
             openApp(kaart);
@@ -318,7 +388,7 @@
     // lichtvlek onder de cursor. Alleen met een echte muis en zonder "minder
     // beweging". Staat de kaart stil, dan valt alles rustig terug.
     const fijneMuis = window.matchMedia('(hover: hover) and (pointer: fine)');
-    kaarten.forEach((kaart) => {
+    alle.forEach((kaart) => {
         kaart.addEventListener('pointermove', (e) => {
             if (e.pointerType !== 'mouse' || !fijneMuis.matches || rustig()) return;
             const r = kaart.getBoundingClientRect();
@@ -336,6 +406,45 @@
             kaart.style.setProperty('--my', '50%');
         });
     });
+
+    // ── Rustig ronddraaien als je niets doet ──
+    // Ben je een tijdje stil, dan schuift de rij om de paar seconden heel rustig
+    // een kaart verder, en zo rond. Beweeg je de muis of druk je iets, dan stopt
+    // het meteen en heb je zelf weer de controle. De ruststand zelf (na vijftien
+    // seconden stilte) staat in script.js; hier kijken we alleen of die aan staat.
+    const AUTO_ELKE = 4500;
+    let autoTimer = 0;
+
+    function appsInBeeld() {
+        const rij = spoor.closest('.apps-rij') || spoor;
+        const r = rij.getBoundingClientRect();
+        return r.bottom > 80 && r.top < window.innerHeight - 80;
+    }
+
+    function magAuto() {
+        return !rustig()
+            && !document.hidden
+            && !document.documentElement.classList.contains('is-stil')
+            && document.documentElement.classList.contains('is-idle')
+            && !pagina.classList.contains('is-open')
+            && spoor.scrollWidth > spoor.clientWidth
+            && appsInBeeld();
+    }
+
+    function autoStap() {
+        if (!magAuto()) return;
+        stilSwoosh = true;
+        gaNaar(actief + 1);
+        stilSwoosh = false;
+        autoTimer = window.setTimeout(autoStap, AUTO_ELKE);
+    }
+
+    // Alleen als de ruststand aan of uit gaat, kijken we of het ronddraaien moet
+    // starten of stoppen. Verder kost het niets.
+    new MutationObserver(() => {
+        window.clearTimeout(autoTimer);
+        if (magAuto()) autoTimer = window.setTimeout(autoStap, AUTO_ELKE);
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
     // ── De subpagina ───────────────────────────
     let focusTerug = null;
@@ -450,6 +559,8 @@
         }
     });
 
+    // Zet de rij meteen op de eerste echte kaart (na de kloon links).
+    spoor.scrollLeft = positieVan(alle[1]);
     zetActief(0);
     bepaalActief();
 })();

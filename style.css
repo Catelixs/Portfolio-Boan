@@ -442,8 +442,9 @@ body {
     border-radius: 50%;
     position: fixed;
     pointer-events: none;
-    z-index: 10003;
-    transition: transform 0.15s ease, background 0.15s ease, border-color 0.3s ease;
+    /* Boven de subpagina van een app (10005), zodat hij daar zichtbaar blijft. */
+    z-index: 10006;
+    transition: transform 0.15s ease, background 0.15s ease, border-color 0.3s ease, opacity 0.25s ease;
     transform: translate(-50%, -50%);
 }
 
@@ -468,9 +469,21 @@ body {
     border-radius: 50%;
     position: fixed;
     pointer-events: none;
-    z-index: 10003;
+    z-index: 10006;
     transform: translate(-50%, -50%);
-    transition: background 0.3s ease;
+    transition: background 0.3s ease, opacity 0.25s ease;
+}
+
+/* De eigen cursor verdwijnt als je niets doet (ruststand), als het venster niet
+   actief is, of als de muis het venster verlaat. Zodra je weer iets doet of
+   terugkomt, staat hij er meteen weer. */
+html.is-idle .cursor,
+html.is-idle .cursor-dot,
+html.is-stil .cursor,
+html.is-stil .cursor-dot,
+html.cursor-buiten .cursor,
+html.cursor-buiten .cursor-dot {
+    opacity: 0;
 }
 
 /* White cursor dot in lightbox */
