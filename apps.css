@@ -170,6 +170,10 @@ html[data-theme="light"] .app-kaart::after {
     scroll-snap-type: none;
 }
 
+.apps-spoor.is-auto .app-kaart {
+    will-change: translate;
+}
+
 .apps-spoor.is-sleept .app-kaart {
     transition: transform 0.1s ease-out;
 }

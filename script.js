@@ -246,6 +246,15 @@ window.addEventListener('focus', () => {
 });
 if (document.hidden) zetPaginaStil(true);
 
+// Onderdelen die je niet ziet, hoeven niet te bewegen. Ze staan stil tot ze bijna
+// in beeld komen. Zo houdt de browser zijn kracht over voor wat je wel ziet.
+if ('IntersectionObserver' in window) {
+    const beeldKijker = new IntersectionObserver((meldingen) => {
+        meldingen.forEach((m) => m.target.classList.toggle('buiten-beeld', !m.isIntersecting));
+    }, { rootMargin: '300px 0px' });
+    document.querySelectorAll('main section').forEach((deel) => beeldKijker.observe(deel));
+}
+
 // ═══════════════════════════════════════════
 // Ruststand bij stilte
 // ═══════════════════════════════════════════
@@ -253,7 +262,7 @@ if (document.hidden) zetPaginaStil(true);
 // alle doorlopende animaties, net als wanneer het venster niet actief is. Zo
 // gebruikt de pagina geen rekenkracht en batterij terwijl je niets doet. Een
 // klein beetje beweging of één toets en alles loopt meteen weer.
-const RUST_NA = 15000;   // milliseconden zonder invoer voordat de ruststand ingaat
+const RUST_NA = 60000;   // milliseconden zonder invoer voordat de ruststand ingaat
 let rustTimer = 0;
 
 function zetRuststand(aan) {
@@ -749,8 +758,12 @@ function aantalBeelden() {
 }
 
 function openBij(item) {
-    reeks = bouwReeks();
-    currentIndex = beginVan(item);
+    openReeks(bouwReeks(), beginVan(item));
+}
+
+function openReeks(lijst, begin) {
+    reeks = lijst;
+    currentIndex = begin;
     focusVoorLightbox = document.activeElement;
     toonBeeld();
     lightbox.classList.add('active');
@@ -816,6 +829,22 @@ galleryItems.forEach((item, index) => {
     // Welke tegel je ook aanklikt, je komt in dezelfde doorlopende reeks
     // terecht: eerst alle pagina's van dit werk, daarna het volgende werk.
     item.addEventListener('click', () => openBij(item));
+});
+
+// De uitgelichte projecten: elk project bladert door zijn eigen foto's. De knop
+// "Bekijk alle foto's" heeft de hele lijst; een losse foto begint op zijn plek.
+document.querySelectorAll('.project').forEach((project) => {
+    const lijst = project.dataset.fotos.split('|').map((regel) => {
+        const [bron, alt] = regel.split('::');
+        return { bron: `assets/projecten/groot/${bron}.jpg`, alt };
+    });
+    project.querySelectorAll('[data-foto]').forEach((knop) => {
+        knop.addEventListener('click', () => {
+            // pas bij het klikken kijken: de foto in het vak kan intussen gewisseld zijn
+            const begin = lijst.findIndex((beeld) => beeld.bron.endsWith(`/${knop.dataset.foto}.jpg`));
+            openReeks(lijst, Math.max(0, begin));
+        });
+    });
 });
 
 // Close lightbox
@@ -1642,6 +1671,28 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e)
 const banner = document.querySelector('.animated-banner');
 const bannerTrack = banner ? banner.querySelector('.banner-track') : null;
 
+// De balk schuift steeds precies één herhaling op. Rechts moet daarna nog genoeg
+// tekst staan om het scherm te vullen, anders zie je op een breed scherm aan het
+// eind van elke ronde een leeg gat. Daarom vullen we aan tot het altijd past.
+let bannerKopieen = bannerTrack ? bannerTrack.children.length : 4;
+
+function vulBanner() {
+    if (!bannerTrack || !bannerTrack.children.length) return;
+    const breedte = bannerTrack.scrollWidth / bannerKopieen;
+    if (!breedte) return;
+    const nodig = Math.min(40, Math.ceil(window.innerWidth / breedte) + 2);
+    if (nodig <= bannerKopieen) return;
+    for (let i = bannerKopieen; i < nodig; i++) {
+        const kopie = bannerTrack.children[0].cloneNode(true);
+        kopie.setAttribute('aria-hidden', 'true');
+        bannerTrack.appendChild(kopie);
+    }
+    bannerKopieen = nodig;
+    bannerTrack.style.setProperty('--kopieen', nodig);
+}
+vulBanner();
+window.addEventListener('resize', vulBanner);
+
 if (banner && bannerTrack && bannerTrack.getAnimations) {
     const gevonden = bannerTrack.getAnimations();
     const animatie = gevonden.find(a => a.animationName === 'bannerScroll') || gevonden[0] || null;
@@ -1649,7 +1700,7 @@ if (banner && bannerTrack && bannerTrack.getAnimations) {
     // De duur van de animatie bepaalt hoeveel milliseconden één pixel veeg is
     const timing = animatie ? animatie.effect.getComputedTiming().duration : 0;
     const cyclus = typeof timing === 'number' ? timing : 20000;
-    let kopieBreedte = bannerTrack.scrollWidth / 4;   // breedte van één herhaling
+    let kopieBreedte = bannerTrack.scrollWidth / bannerKopieen;   // breedte van één herhaling
 
     const minderBeweging = window.matchMedia('(prefers-reduced-motion: reduce)');
     const kanSchuiven = () => Boolean(animatie) && cyclus > 100 && !minderBeweging.matches;
@@ -1696,7 +1747,7 @@ if (banner && bannerTrack && bannerTrack.getAnimations) {
             sleeptHorizontaal = true;
         }
 
-        if (!kopieBreedte) kopieBreedte = bannerTrack.scrollWidth / 4;
+        if (!kopieBreedte) kopieBreedte = bannerTrack.scrollWidth / bannerKopieen;
         if (!kopieBreedte) return;
 
         // Eén ronde duurt `cyclus` ms en verschuift precies één kopie breed
@@ -1728,7 +1779,7 @@ if (banner && bannerTrack && bannerTrack.getAnimations) {
     }
 
     window.addEventListener('resize', () => {
-        kopieBreedte = bannerTrack.scrollWidth / 4;
+        kopieBreedte = bannerTrack.scrollWidth / bannerKopieen;
     });
 }
 

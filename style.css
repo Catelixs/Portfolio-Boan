@@ -20,6 +20,9 @@
 /* Staat het venster of tabblad niet actief, of doet de bezoeker een tijdje
    niets, dan pauzeren alle doorlopende animaties. Zo gebruikt de pagina geen
    rekenkracht terwijl je niet kijkt of niets doet. */
+.buiten-beeld *,
+.buiten-beeld *::before,
+.buiten-beeld *::after,
 html.is-stil *,
 html.is-stil *::before,
 html.is-stil *::after,
@@ -833,7 +836,7 @@ html.cursor-actief:not(.is-idle):not(.is-stil):not(.cursor-buiten) .cursor-dot {
         transform: translateX(0);
     }
     100% {
-        transform: translateX(-25%);
+        transform: translateX(calc(-100% / var(--kopieen, 4)));
     }
 }
 

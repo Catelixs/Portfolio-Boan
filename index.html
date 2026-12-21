@@ -36,9 +36,10 @@
     <!-- De ?v= is een versienummer. Zet je een bestand om, hoog dan dit getal
          op: zo pakt de browser meteen de nieuwe versie in plaats van de oude
          uit zijn opslag. -->
-    <link rel="stylesheet" href="style.css?v=20261220-50">
+    <link rel="stylesheet" href="style.css?v=20261221-1">
+    <link rel="stylesheet" href="projecten.css?v=20261221-7">
     <link rel="stylesheet" href="naam-sleep.css?v=20261219-22">
-    <link rel="stylesheet" href="apps.css?v=20261220-9">
+    <link rel="stylesheet" href="apps.css?v=20261221-1">
     <script>
         // Zet het thema vóór de eerste tekening, zodat er geen flits komt.
         // Standaard volgt de site de telefoon of computer: licht als die op licht
@@ -94,6 +95,7 @@
             }
         })();
     </script>
+    <link rel="stylesheet" href="speel.css?v=20261221-1">
 </head>
 <body>
     <!-- Intro: bij elk bezoek. De bezoeker klikt op "Doorgaan". Daarna opent
@@ -180,7 +182,7 @@
         <ul class="nav-links" id="nav-links">
             <li><a href="#home">Home</a></li>
             <li><a href="#about">Over mij</a></li>
-            <li><a href="#gallery">Werk</a></li>
+            <li><a href="#projecten">Werk</a></li>
             <li><a href="#apps">Apps</a></li>
             <li><a href="#socials">Socials</a></li>
             <li><a href="#contact">Contact</a></li>
@@ -293,12 +295,83 @@
         </div>
     </section>
 
+    <!-- Uitgelichte projecten. De foto's per project staan in data-fotos:
+         bestandsnaam::omschrijving, met | ertussen. Vormgeving: projecten.css,
+         gedrag: projecten.js. De scherpe versies staan in assets/projecten/groot,
+         mini is voor de gloed en de keuzeknoppen. -->
+    <section id="projecten" class="uitgelicht">
+        <div class="uitgelicht-kop">
+            <h2>Uitgelicht</h2>
+            <p>Drie projecten waar ik trots op ben.</p>
+        </div>
+        <div class="podium-vak">
+            <div class="podium-gloed" aria-hidden="true">
+                <img class="actief" data-plek="0-0" loading="lazy" decoding="async" src="assets/projecten/mini/bike-11.jpg" alt="">
+                <img data-plek="0-1" loading="lazy" decoding="async" src="assets/projecten/mini/bike-10.jpg" alt="">
+                <img data-plek="0-2" loading="lazy" decoding="async" src="assets/projecten/mini/bike-04.jpg" alt="">
+                <img data-plek="0-3" loading="lazy" decoding="async" src="assets/projecten/mini/bike-09.jpg" alt="">
+                <img data-plek="1-0" loading="lazy" decoding="async" src="assets/projecten/mini/ring.jpg" alt="">
+                <img data-plek="1-1" loading="lazy" decoding="async" src="assets/projecten/mini/muts.jpg" alt="">
+                <img data-plek="1-2" loading="lazy" decoding="async" src="assets/projecten/mini/boom.jpg" alt="">
+                <img data-plek="1-3" loading="lazy" decoding="async" src="assets/projecten/mini/ring2.jpg" alt="">
+                <img data-plek="2-0" loading="lazy" decoding="async" src="assets/projecten/mini/vis.jpg" alt="">
+            </div>
+            <div class="podium">
+                <article class="project project-riders actief" data-fotos="bike-11::Mountainbiker tussen de bomen in tegenlicht|bike-15::Mountainbiker van dichtbij in de herfstbladeren|bike-01::Fietser op een heuvel tussen de bomen|bike-02::Mountainbiker met een blauwe helm op een bospad|bike-03::Mountainbiker op een open plek in het bos|bike-04::Twee mountainbikers bij de tenten van BikeFest|bike-05::Mountainbiker met rugzak tussen de herfstbladeren|bike-06::Mountainbiker in een rood jack op een bospad|bike-07::Twee mountainbikers in het donkere bos|bike-08::Mountainbiker van achteren op een pad vol bladeren|bike-09::Twee mountainbikers langs de bosrand|bike-10::Mountainbiker in het rood op een zandpad|bike-12::Twee mountainbikers tussen hoge dennen|bike-13::Mountainbiker naast een kind op de fiets|bike-14::Mountainbikers op een pad langs het gras">
+                    <button type="button" class="project-fotos" tabindex="-1" data-foto="bike-11" aria-label="Bekijk de foto’s van Weert Riders">
+                        <img class="aan" data-naam="bike-11" loading="lazy" decoding="async" sizes="(max-width: 800px) 540px, 1240px" srcset="assets/projecten/bike-11.jpg 1338w, assets/projecten/groot/bike-11.jpg 2400w" src="assets/projecten/bike-11.jpg" alt="">
+                        <img data-naam="bike-10" loading="lazy" decoding="async" sizes="(max-width: 800px) 540px, 1240px" srcset="assets/projecten/bike-10.jpg 1338w, assets/projecten/groot/bike-10.jpg 2400w" src="assets/projecten/bike-10.jpg" alt="">
+                        <img data-naam="bike-04" loading="lazy" decoding="async" sizes="(max-width: 800px) 540px, 1240px" srcset="assets/projecten/bike-04.jpg 1338w, assets/projecten/groot/bike-04.jpg 2400w" src="assets/projecten/bike-04.jpg" alt="">
+                        <img data-naam="bike-09" loading="lazy" decoding="async" sizes="(max-width: 800px) 540px, 1240px" srcset="assets/projecten/bike-09.jpg 1338w, assets/projecten/groot/bike-09.jpg 2400w" src="assets/projecten/bike-09.jpg" alt="">
+                    </button>
+                    <div class="project-tekst">
+                        <h3>Weert Riders</h3>
+                        <p class="project-sub">Een foto-expositie van BikeFest</p>
+                        <p>Voor mijn examen maakte ik een foto-expositie voor een fictieve mountainbikeclub. Ik ging het bos in tijdens BikeFest en koos vijftien beelden die samen één verhaal vertellen.</p>
+                        <button type="button" class="project-knop" data-foto="bike-11">Bekijk alle 15 foto’s</button>
+                    </div>
+                </article>
+                <article class="project project-lens" data-fotos="muts::Portret van een man met een muts, ogen dichtgeknepen, in warm licht|rook::Abstracte zwart-witfoto van rook en glas|ring::Neonring in regenboogkleuren op een zwarte achtergrond|lach::Zwart-witportret van een jonge man die glimlacht|boom::Boom in silhouet tegen een avondlucht|meisje::Portret van een meisje in een tie-dye trui, in daglicht|insect::Lieveheersbeestje op een houten plank tussen gras|lijnen::Abstracte zwart-witfoto met lichtlijnen|ring2::Neonring in oranje gloed op een donkere achtergrond|donker::Donker portret van een persoon die wegkijkt">
+                    <button type="button" class="project-fotos" tabindex="-1" data-foto="ring" aria-label="Bekijk de foto’s van Licht &amp; lens">
+                        <img class="aan" data-naam="ring" loading="lazy" decoding="async" sizes="(max-width: 800px) 540px, 1240px" srcset="assets/projecten/ring.jpg 1280w, assets/projecten/groot/ring.jpg 2400w" src="assets/projecten/ring.jpg" alt="">
+                        <img data-naam="muts" loading="lazy" decoding="async" sizes="(max-width: 800px) 540px, 1240px" srcset="assets/projecten/muts.jpg 1134w, assets/projecten/groot/muts.jpg 2125w" src="assets/projecten/muts.jpg" alt="">
+                        <img data-naam="boom" loading="lazy" decoding="async" sizes="(max-width: 800px) 540px, 1240px" srcset="assets/projecten/boom.jpg 1280w, assets/projecten/groot/boom.jpg 2400w" src="assets/projecten/boom.jpg" alt="">
+                        <img data-naam="ring2" loading="lazy" decoding="async" sizes="(max-width: 800px) 540px, 1240px" srcset="assets/projecten/ring2.jpg 1280w, assets/projecten/groot/ring2.jpg 2400w" src="assets/projecten/ring2.jpg" alt="">
+                    </button>
+                    <div class="project-tekst">
+                        <h3>Licht &amp; lens</h3>
+                        <p class="project-sub">Mijn fotografie-examen</p>
+                        <p>Tien foto’s over belichting, compositie en licht. Van een donker portret tot een lieveheersbeestje op hout.</p>
+                        <button type="button" class="project-knop" data-foto="muts">Bekijk alle 10 foto’s</button>
+                    </div>
+                </article>
+                <article class="project project-duo" data-fotos="vis::Poster met de tekst Be a free fish, een rode vis en brushvlekken|raket::Poster met de tekst Fly high and go for the stars en een raket in bubbels">
+                    <div class="project-posters">
+                        <button type="button" data-foto="vis" aria-label="Vergroot: Poster met de tekst Be a free fish, een rode vis en brushvlekken"><img data-naam="vis" loading="lazy" decoding="async" sizes="(max-width: 800px) 150px, 320px" srcset="assets/projecten/vis.jpg 636w, assets/projecten/groot/vis.jpg 1202w" src="assets/projecten/vis.jpg" alt=""></button>
+                        <button type="button" data-foto="raket" aria-label="Vergroot: Poster met de tekst Fly high and go for the stars en een raket in bubbels"><img data-naam="raket" loading="lazy" decoding="async" sizes="(max-width: 800px) 150px, 320px" srcset="assets/projecten/raket.jpg 636w, assets/projecten/groot/raket.jpg 1202w" src="assets/projecten/raket.jpg" alt=""></button>
+                    </div>
+                    <div class="project-tekst">
+                        <h3>Vis &amp; Raket</h3>
+                        <p class="project-sub">Twee posters met brushes</p>
+                        <p>Op school werkte ik voor het eerst met brushes. De opdracht was één poster. Ik was zo snel klaar dat het er twee werden.</p>
+                        <button type="button" class="project-knop" data-foto="vis">Bekijk de posters</button>
+                    </div>
+                </article>
+            </div>
+        </div>
+        <div class="project-keuze" role="group" aria-label="Kies een project">
+            <button type="button" class="keuze actief" aria-pressed="true"><span class="keuze-foto"><img loading="lazy" decoding="async" src="assets/projecten/mini/bike-11.jpg" alt=""></span><span class="keuze-naam">Weert Riders<small>Een foto-expositie van BikeFest</small></span><i class="keuze-balk"></i></button>
+            <button type="button" class="keuze" aria-pressed="false"><span class="keuze-foto"><img loading="lazy" decoding="async" src="assets/projecten/mini/ring.jpg" alt=""></span><span class="keuze-naam">Licht &amp; lens<small>Mijn fotografie-examen</small></span><i class="keuze-balk"></i></button>
+            <button type="button" class="keuze" aria-pressed="false"><span class="keuze-foto"><img loading="lazy" decoding="async" src="assets/projecten/mini/vis.jpg" alt=""><img loading="lazy" decoding="async" src="assets/projecten/mini/raket.jpg" alt=""></span><span class="keuze-naam">Vis &amp; Raket<small>Twee posters met brushes</small></span><i class="keuze-balk"></i></button>
+        </div>
+    </section>
+
     <section id="gallery" class="gallery">
         <div class="deco-shape deco-cube deco-gallery-1"></div>
         <div class="deco-shape deco-circle deco-gallery-2"></div>
         <div class="deco-shape deco-circle deco-gallery-3"></div>
         <div class="deco-shape deco-cube deco-gallery-4"></div>
-        <h2 class="fade-in">Mijn werk</h2>
+        <h2 class="fade-in">Al mijn werk</h2>
         <div class="gallery-filter" role="group" aria-label="Filter het werk op categorie">
             <div class="filter-chips">
             <button type="button" class="filter-chip" data-filter="alles" aria-pressed="true">Alles <span class="filter-count"></span></button>
@@ -345,7 +418,6 @@
             </button>
             <!-- eind exammateriaal -->
             <button type="button" class="gallery-item" data-categorie="fotografie"><img decoding="async" loading="lazy" width="800" height="534" src="assets/thumbs/werk/meisje-tie-dye.jpg?v=20261214-2" data-vol="assets/werk/meisje-tie-dye.jpg?v=20261214-2" alt="Portret van een meisje in een tie-dye trui op straat, in daglicht"></button>
-            <button type="button" class="gallery-item" data-categorie="fotografie"><img decoding="async" loading="lazy" width="534" height="800" src="assets/thumbs/werk/jongen-groene-hoodie.jpg?v=20261214-2" data-vol="assets/werk/jongen-groene-hoodie.jpg?v=20261214-2" alt="Jongen in een groene hoodie leunt uit het raam van een houten schuur"></button>
             <button type="button" class="gallery-item" data-categorie="fotografie"><img decoding="async" loading="lazy" width="800" height="534" src="assets/thumbs/werk/lieveheersbeestje-hout.jpg?v=20261214-2" data-vol="assets/werk/lieveheersbeestje-hout.jpg?v=20261214-2" alt="Lieveheersbeestje op een houten plank tussen gras"></button>
             <button type="button" class="gallery-item" data-categorie="fotografie"><img decoding="async" loading="lazy" width="1280" height="577" src="assets/thumbs/Photo's/20230924_145510 Large.jpeg" data-vol="assets/Photo's/20230924_145510 Large.jpeg" alt="Reuzenrad tegen een strakblauwe lucht"></button>
             <button type="button" class="gallery-item" data-categorie="branding"><img decoding="async" loading="lazy" width="900" height="599" src="assets/thumbs/Photo's/Business-card-mock-up Large 2.jpeg" data-vol="assets/Photo's/Business-card-mock-up Large 2.jpeg" alt="Visitekaartjes met logo in blauw, oranje en rood, schuin op hout"></button>
@@ -385,8 +457,35 @@
         <div class="deco-shape deco-circle deco-apps-1"></div>
         <div class="deco-shape deco-cube deco-apps-2"></div>
         <h2 class="fade-in">Apps</h2>
-        <p class="apps-intro fade-in">Ik maak ook apps voor de Mac. Gratis en open source. Sleep de kaarten opzij of klik op een app voor meer.</p>
-        <div class="apps-rij fade-in">
+        <p class="apps-intro fade-in">Ik maak ook apps voor de Mac. Lees niet alleen wat ze doen, probeer ze hier meteen uit.</p>
+        <div class="speel">
+<article class="speel-kaart speel-curviko">
+  <canvas class="veld" aria-hidden="true"></canvas>
+  <div class="speel-tekst"><div class="speel-kop"><img src="assets/apps/curviko-icoon.png" width="64" height="64" alt=""><div><h3>Curviko</h3><p>Cursor-app voor de Mac</p></div></div>
+    <p class="speel-uitleg">Maak je cursor van jezelf. Kies een vriendje en een cursor, en beweeg over dit vak.</p><button type="button" class="speel-meer" data-open="curviko">Bekijk Curviko <span aria-hidden="true">&rarr;</span></button></div>
+  <div class="speel-balk">
+    <div class="speel-groep"><span>Vriendje</span><div class="speel-rij" role="group" aria-label="Kies een vriendje"><button type="button" class="kies" data-buddy="ghost" aria-pressed="true" aria-label="Spookje" title="Spookje"><canvas width="96" height="96"></canvas></button><button type="button" class="kies" data-buddy="cat" aria-pressed="false" aria-label="Kat" title="Kat"><canvas width="96" height="96"></canvas></button><button type="button" class="kies" data-buddy="dog" aria-pressed="false" aria-label="Hond" title="Hond"><canvas width="96" height="96"></canvas></button><button type="button" class="kies" data-buddy="robot" aria-pressed="false" aria-label="Robot" title="Robot"><canvas width="96" height="96"></canvas></button><button type="button" class="kies" data-buddy="ship" aria-pressed="false" aria-label="Raket" title="Raket"><canvas width="96" height="96"></canvas></button><button type="button" class="kies" data-buddy="duck" aria-pressed="false" aria-label="Eendje" title="Eendje"><canvas width="96" height="96"></canvas></button><button type="button" class="kies" data-buddy="axolotl" aria-pressed="false" aria-label="Axolotl" title="Axolotl"><canvas width="96" height="96"></canvas></button><button type="button" class="kies" data-buddy="penguin" aria-pressed="false" aria-label="Pinguïn" title="Pinguïn"><canvas width="96" height="96"></canvas></button><button type="button" class="kies" data-buddy="dragon" aria-pressed="false" aria-label="Draakje" title="Draakje"><canvas width="96" height="96"></canvas></button><button type="button" class="kies" data-buddy="starbear" aria-pressed="false" aria-label="Sterrenbeer" title="Sterrenbeer"><canvas width="96" height="96"></canvas></button></div></div>
+    <div class="speel-groep"><span>Cursor</span><div class="speel-rij" role="group" aria-label="Kies een cursor"><button type="button" class="kies" data-cursor="galaxy" aria-pressed="true" aria-label="Galaxy" title="Galaxy"><img src="assets/apps/speel/cursor-galaxy.png" alt=""></button><button type="button" class="kies" data-cursor="curviko" aria-pressed="false" aria-label="Curviko" title="Curviko"><img src="assets/apps/speel/cursor-curviko.png" alt=""></button><button type="button" class="kies" data-cursor="neon" aria-pressed="false" aria-label="Neon" title="Neon"><img src="assets/apps/speel/cursor-neon.png" alt=""></button><button type="button" class="kies" data-cursor="zonsondergang" aria-pressed="false" aria-label="Zonsondergang" title="Zonsondergang"><img src="assets/apps/speel/cursor-zonsondergang.png" alt=""></button><button type="button" class="kies" data-cursor="snoep" aria-pressed="false" aria-label="Snoep" title="Snoep"><img src="assets/apps/speel/cursor-snoep.png" alt=""></button><button type="button" class="kies" data-cursor="regenboog" aria-pressed="false" aria-label="Regenboog" title="Regenboog"><img src="assets/apps/speel/cursor-regenboog.png" alt=""></button></div></div>
+    <button type="button" class="verras">Verras me</button>
+  </div>
+</article>
+<article class="speel-kaart speel-velieko">
+  <div class="mac"><div class="mac-scherm"><canvas class="mac-film" width="1280" height="720" role="img" aria-label="Voorbeeld van een bewegende wallpaper"></canvas><img class="mac-over" alt="" aria-hidden="true">
+    <div class="klok-laag"><div class="klok"><span class="k-datum" aria-hidden="true"></span><span class="k-tijd"></span></div></div>
+    <div class="klok-voor" aria-hidden="true"><div class="klok"><span class="k-datum"></span><span class="k-tijd"></span></div></div>
+    <div class="mac-balk" aria-hidden="true"><b>Velieko</b><time></time></div></div></div>
+  <div class="vel-paneel"><div class="speel-kop"><img src="assets/apps/velieko-icoon.png" width="64" height="64" alt=""><div><h3>Velieko</h3><p>Wallpaper-app voor de Mac</p></div></div>
+    <p class="speel-uitleg">Laat je bureaublad bewegen, met een klok die echt in het landschap staat. Sleep de klok waar jij wilt.</p>
+    <div class="vel-groep"><span>Klok</span><div class="speel-rij" role="group" aria-label="Kies een klok"><button type="button" class="kies-w" data-klok="digitaal" aria-pressed="true">Digitaal</button><button type="button" class="kies-w" data-klok="onder" aria-pressed="false">Onder elkaar</button><button type="button" class="kies-w" data-klok="wijzers" aria-pressed="false">Wijzers</button><button type="button" class="kies-w" data-klok="woorden" aria-pressed="false">In woorden</button><button type="button" class="kies-w" data-klok="uit" aria-pressed="false">Geen</button></div></div>
+    <div class="vel-groep"><span>Kleur</span><div class="speel-rij" role="group" aria-label="Kies een kleur"><button type="button" class="kies-kleur" data-kleur="#ffffff" style="--k:#ffffff" aria-label="Wit" aria-pressed="true"></button><button type="button" class="kies-kleur" data-kleur="#c3a9ff" style="--k:#c3a9ff" aria-label="Paars" aria-pressed="false"></button><button type="button" class="kies-kleur" data-kleur="#ffb199" style="--k:#ffb199" aria-label="Zalm" aria-pressed="false"></button><button type="button" class="kies-kleur" data-kleur="#ffd43b" style="--k:#ffd43b" aria-label="Geel" aria-pressed="false"></button><button type="button" class="kies-kleur" data-kleur="#7be0a6" style="--k:#7be0a6" aria-label="Groen" aria-pressed="false"></button><button type="button" class="kies-kleur" data-kleur="#8fe3ff" style="--k:#8fe3ff" aria-label="Lichtblauw" aria-pressed="false"></button></div></div>
+    <button type="button" class="schakel" role="switch" aria-checked="true"><i aria-hidden="true"></i><span>Klok achter het landschap</span></button>
+    <button type="button" class="speel-meer" data-open="velieko">Bekijk Velieko <span aria-hidden="true">&rarr;</span></button></div>
+  <div class="wps" role="group" aria-label="Kies een wallpaper"><button type="button" class="kies-wp" data-wp="matterhorn" aria-pressed="true"><img src="assets/apps/speel/matterhorn-mini.jpg" alt="" loading="lazy"><span>Matterhorn</span></button><button type="button" class="kies-wp" data-wp="melkweg" aria-pressed="false"><img src="assets/apps/speel/melkweg-mini.jpg" alt="" loading="lazy"><span>Melkweg</span></button><button type="button" class="kies-wp" data-wp="sneeuwberg" aria-pressed="false"><img src="assets/apps/speel/sneeuwberg-mini.jpg" alt="" loading="lazy"><span>Sneeuwberg</span></button><button type="button" class="kies-wp" data-wp="sunrise-lake" aria-pressed="false"><img src="assets/apps/speel/sunrise-lake-mini.jpg" alt="" loading="lazy"><span>Bergmeer</span></button><button type="button" class="kies-wp eigen" data-open="velieko" aria-label="Eigen wallpaper toevoegen, bekijk Velieko"><b aria-hidden="true">+</b><span>Jouw eigen</span></button></div>
+</article>
+<div class="speel-klein">
+  <button type="button" class="speel-kaart klein" data-open="widiko"><img src="assets/apps/widiko-icoon.svg" width="64" height="64" alt=""><span><strong>Widiko <span class="app-binnenkort">Binnenkort</span></strong><small>Widgets die straks samenwerken met je Velieko-wallpaper</small></span></button>
+  <button type="button" class="speel-kaart klein" data-open="mysterie"><span class="vraag" aria-hidden="true">?</span><span><strong>Mystery</strong><small>Nog een geheime app</small></span></button>
+</div></div><div class="oude-rij" hidden><div class="apps-rij fade-in">
             <div class="apps-spoor" id="apps-spoor" tabindex="0" role="group"
                  aria-label="Mijn apps. Gebruik de pijltjestoetsen om te bladeren en Enter om een app te openen.">
                 <button type="button" class="app-kaart" data-app="curviko" aria-label="Meer over Curviko">
@@ -452,7 +551,7 @@
                 <button type="button" class="apps-pijl" id="apps-volgende" aria-label="Volgende app">&#10095;</button>
             </div>
         </div>
-    </section>
+    </div></section>
 
     <section id="socials" class="socials">
         <div class="deco-shape deco-circle deco-socials-1"></div>
@@ -559,9 +658,11 @@
         <p class="obsidiaan-hint" aria-hidden="true">Tik of klik om verder te gaan</p>
     </div>
 
-    <script src="script.js?v=20261220-35"></script>
-    <script src="apps.js?v=20261220-15"></script>
+    <script src="script.js?v=20261221-2"></script>
+    <script src="projecten.js?v=20261221-2"></script>
+    <script src="apps.js?v=20261221-1"></script>
     <script src="naam-sleep.js?v=20261219-24"></script>
     <script src="intro.js?v=20261216-19"></script>
+    <script src="speel.js?v=20261221-1"></script>
 </body>
 </html>

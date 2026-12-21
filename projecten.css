@@ -1,0 +1,435 @@
+/* ═══════════════════════════════════════════
+   Uitgelichte projecten: één groot beeld (het podium) en daaronder altijd de
+   drie projecten om uit te kiezen. Het gedrag staat in projecten.js.
+══════════════════════════════════════════ */
+.uitgelicht {
+    background: var(--bg);
+    overflow: clip;
+}
+
+.uitgelicht > * {
+    position: relative;
+    z-index: 1;
+    max-width: 1240px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.uitgelicht-kop {
+    margin-bottom: 2.5rem;
+}
+
+.uitgelicht-kop h2 {
+    margin: 0 0 0.5rem;
+}
+
+.uitgelicht-kop p {
+    margin: 0;
+    font-size: 1.15rem;
+    color: var(--text-soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .uitgelicht button {
+        cursor: none;
+    }
+}
+
+/* De kleuren van de foto schijnen zacht achter het beeld vandaan. */
+.podium-gloed {
+    position: absolute;
+    inset: 2% -3% -5%;
+    z-index: -1;
+    filter: blur(70px) saturate(1.5);
+    pointer-events: none;
+}
+
+.podium-gloed img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 1.8s ease-in-out;
+}
+
+.podium-gloed img.actief {
+    opacity: 0.5;
+}
+
+html[data-theme="light"] .podium-gloed img.actief {
+    opacity: 0.35;
+}
+
+.podium {
+    position: relative;
+    height: clamp(30rem, 72vh, 44rem);
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: 28px;
+    background: #08070d;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1);
+    touch-action: pan-y;
+}
+
+.project {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+}
+
+/* Het vorige project blijft eronder staan tot het nieuwe er helemaal is. */
+.project.vorig {
+    z-index: 1;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: none;
+}
+
+.project.actief {
+    z-index: 2;
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Donkere laag over de foto, zodat de tekst altijd goed te lezen is. */
+.project::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(80deg, rgba(8, 7, 13, 0.94) 8%, rgba(8, 7, 13, 0.72) 34%, rgba(8, 7, 13, 0) 66%);
+    pointer-events: none;
+}
+
+/* De foto's liggen op elkaar; projecten.js laat ze overvloeien en uitzoomen. */
+.project-fotos {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.project-fotos img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+}
+
+.project-fotos img.oud {
+    opacity: 1;
+}
+
+.project-fotos img.aan {
+    z-index: 1;
+    opacity: 1;
+}
+
+/* Licht & lens: de foto's zijn donker, dus het vlak is helemaal zwart */
+.project-lens {
+    background: #000;
+}
+
+.project-lens .project-fotos {
+    left: 26%;
+}
+
+.project-lens::after {
+    background: linear-gradient(90deg, #000 27%, rgba(0, 0, 0, 0.55) 42%, rgba(0, 0, 0, 0) 64%);
+}
+
+/* Vis & Raket */
+.project-duo {
+    background: radial-gradient(circle at 74% 50%, #5a1fd0, #250a66 38%, #0b0716 72%);
+}
+
+.project-duo::after {
+    display: none;
+}
+
+.project-posters {
+    position: absolute;
+    inset: 0 3.5% 0 49%;
+}
+
+/* De posters zweven zachtjes. Heen en weer, dus zonder sprong in de herhaling. */
+@keyframes posterZweef {
+    from { translate: -5px 9px; rotate: -0.9deg; }
+    to { translate: 5px -9px; rotate: 0.9deg; }
+}
+
+.project-posters button {
+    position: absolute;
+    width: 52%;
+    aspect-ratio: 636 / 900;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
+    animation: posterZweef 4.5s ease-in-out infinite alternate;
+}
+
+.project-posters button:first-child {
+    top: 11%;
+    right: 47%;
+    transform: rotate(-7deg);
+}
+
+.project-posters button:last-child {
+    bottom: 11%;
+    left: 47%;
+    transform: rotate(6deg);
+    animation-duration: 5.7s;
+    animation-delay: -3s;
+}
+
+.project-posters img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.project-tekst {
+    position: absolute;
+    z-index: 2;
+    left: clamp(1.5rem, 4vw, 3.6rem);
+    bottom: clamp(1.6rem, 4vw, 3.4rem);
+    max-width: 31rem;
+    color: #fff;
+}
+
+.project-tekst h3 {
+    margin: 0 0 0.7rem -0.04em;
+    font-size: clamp(3rem, 7.4vw, 6.6rem);
+    font-weight: 800;
+    line-height: 0.92;
+    letter-spacing: -0.05em;
+    color: #fff;
+}
+
+.project-tekst p {
+    margin: 0 0 1.5rem;
+    font-size: clamp(1.08rem, 1.3vw, 1.22rem);
+    line-height: 1.5;
+    color: #e4e2ee;
+    text-wrap: pretty;
+}
+
+.project-tekst .project-sub {
+    margin: 0 0 0.6rem;
+    font-size: 1.2rem;
+    font-weight: 650;
+    color: #c3a9ff;
+}
+
+/* De tekst komt regel voor regel zacht omhoog. */
+.project-tekst > * {
+    opacity: 0;
+    translate: 0 22px;
+    transition: opacity 0.3s, translate 0s 1.2s;
+}
+
+.project.actief .project-tekst > * {
+    opacity: 1;
+    translate: 0 0;
+    transition: opacity 0.8s var(--ease-out), translate 0.9s var(--ease-out);
+    transition-delay: calc(0.12s + var(--regel, 0) * 0.08s);
+}
+
+.project-tekst > :nth-child(2) { --regel: 1; }
+.project-tekst > :nth-child(3) { --regel: 2; }
+.project-tekst > :nth-child(4) { --regel: 3; }
+
+.project-knop {
+    padding: 0.8rem 1.5rem;
+    border: 0;
+    border-radius: 99px;
+    font: inherit;
+    font-size: 1.05rem;
+    font-weight: 650;
+    color: #fff;
+    background: linear-gradient(100deg, #5f0df2, #7b2ff7 60%, #2d6bff);
+    cursor: pointer;
+}
+
+/* De drie projecten onder het beeld */
+.project-keuze {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-top: 1.2rem;
+}
+
+.keuze {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--card);
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.4s;
+}
+
+.keuze:hover,
+.keuze.actief {
+    border-color: var(--purple-light);
+}
+
+.keuze-foto {
+    display: flex;
+    flex: none;
+    gap: 3px;
+    width: 6rem;
+    height: 4.2rem;
+    border-radius: 11px;
+    overflow: hidden;
+}
+
+.keuze-foto img {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    object-fit: cover;
+}
+
+.keuze-naam {
+    font-size: 1.25rem;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+}
+
+.keuze-naam small {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 0.95rem;
+    font-weight: 450;
+    letter-spacing: 0;
+    color: var(--text-soft);
+}
+
+.keuze-balk {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, #5f0df2, #2d6bff);
+    transform: scaleX(0);
+    transform-origin: left;
+}
+
+.uitgelicht button:focus-visible {
+    outline: 3px solid var(--purple-light);
+    outline-offset: 3px;
+}
+
+@media (max-width: 800px) {
+    .podium {
+        height: 36rem;
+    }
+
+    .project .project-fotos {
+        inset: 0 0 38%;
+    }
+
+    .project::after {
+        background: linear-gradient(0deg, #08070d 40%, rgba(8, 7, 13, 0.7) 55%, rgba(8, 7, 13, 0) 78%);
+    }
+
+    .project-lens::after {
+        background: linear-gradient(0deg, #000 40%, rgba(0, 0, 0, 0) 70%);
+    }
+
+    .project-duo {
+        background: radial-gradient(circle at 50% 26%, #5a1fd0, #250a66 34%, #0b0716 62%);
+    }
+
+    .project-posters {
+        inset: 0.4rem 13% 50%;
+    }
+
+    .project-posters button {
+        width: 50%;
+    }
+
+    .project-posters button:first-child {
+        top: 4%;
+    }
+
+    .project-posters button:last-child {
+        bottom: 4%;
+    }
+
+    .project-tekst {
+        right: 1.4rem;
+        bottom: 1.5rem;
+        left: 1.4rem;
+    }
+
+    .project-tekst h3 {
+        font-size: clamp(2.7rem, 13.2vw, 4.4rem);
+    }
+
+    .project-tekst p {
+        margin-bottom: 1.1rem;
+    }
+
+    .project-keuze {
+        gap: 0.55rem;
+        margin-top: 0.8rem;
+    }
+
+    .keuze {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.5rem;
+        padding: 0.4rem 0.4rem 0.75rem;
+        border-radius: 15px;
+    }
+
+    .keuze-foto {
+        width: 100%;
+        height: 4rem;
+    }
+
+    .keuze-naam {
+        font-size: 0.95rem;
+        text-align: center;
+    }
+
+    .keuze-naam small {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .project-tekst > *,
+    .project.actief .project-tekst > *,
+    .podium-gloed img {
+        transition: none;
+    }
+
+    .project-posters button {
+        animation: none;
+    }
+}

@@ -14,23 +14,25 @@
     const kaarten = [...spoor.querySelectorAll('.app-kaart')];
     if (!kaarten.length) return;
 
-    // Voor de ronde lus staan er twee kopieën in de rij: één van de laatste
-    // kaart vóór de eerste, en één van de eerste achter de laatste. Schuif je
-    // voorbij een uiteinde, dan kom je op zo'n kopie uit en springt de rij
-    // stilletjes naar de echte kaart. Je ziet er niets van, en zo kun je altijd
-    // door blijven gaan: rechtsom en linksom, helemaal rond.
-    const kloonVoor = kaarten[kaarten.length - 1].cloneNode(true);
-    const kloonNa = kaarten[0].cloneNode(true);
-    [kloonVoor, kloonNa].forEach((kloon) => {
+    // Voor de ronde lus staan er aan beide kanten kopieën in de rij: de laatste
+    // kaarten vóór de eerste, en de eerste achter de laatste. Schuif je voorbij
+    // een uiteinde, dan kom je op een kopie uit en springt de rij stilletjes naar
+    // de echte kaart. Er staan er meerdere, zodat ook de buren links en rechts
+    // kloppen: met maar één kopie bleef er naast de laatste een leeg gat, en
+    // sprong de volgende kaart daar ineens in beeld.
+    const KOPIEEN = Math.min(3, kaarten.length);
+    const maakKloon = (kaart) => {
+        const kloon = kaart.cloneNode(true);
         kloon.classList.add('is-kloon');
         kloon.classList.remove('is-actief', 'is-wissel');
         kloon.setAttribute('aria-hidden', 'true');
         kloon.setAttribute('tabindex', '-1');
         kloon.removeAttribute('style');
-    });
-    spoor.insertBefore(kloonVoor, spoor.firstChild);
-    spoor.appendChild(kloonNa);
-    // Alle kaarten in de rij, inclusief de twee kopieën.
+        return kloon;
+    };
+    spoor.prepend(...kaarten.slice(-KOPIEEN).map(maakKloon));
+    spoor.append(...kaarten.slice(0, KOPIEEN).map(maakKloon));
+    // Alle kaarten in de rij, inclusief de kopieën.
     const alle = [...spoor.children];
 
     // Alle teksten per app staan hier bij elkaar. De kaart in de pagina is
@@ -143,11 +145,10 @@
     }
 
     // Welke echte kaart hoort bij een plek in de rij? De kopieën tellen mee als
-    // hun echte kaart: de kloon links is de laatste, de kloon rechts de eerste.
+    // hun echte kaart.
     function echteIndex(plek) {
-        if (plek === 0) return kaarten.length - 1;
-        if (plek === alle.length - 1) return 0;
-        return plek - 1;
+        const n = kaarten.length;
+        return (((plek - KOPIEEN) % n) + n) % n;
     }
 
     function bepaalActief() {
@@ -159,10 +160,8 @@
     function hercentreer() {
         if (spoor.classList.contains('is-sleept')) return;
         const plek = dichtstbijzijnde();
-        let doel = -1;
-        if (plek === 0) doel = alle.length - 2;
-        else if (plek === alle.length - 1) doel = 1;
-        if (doel === -1) return;
+        const doel = KOPIEEN + echteIndex(plek);
+        if (doel === plek) return;
         spoor.scrollLeft = positieVan(alle[doel]);
     }
 
@@ -292,8 +291,9 @@
             }
         });
         // De kopieën lopen mee met hun echte kaart.
-        kloonVoor.classList.toggle('is-actief', i === kaarten.length - 1);
-        kloonNa.classList.toggle('is-actief', i === 0);
+        alle.forEach((kaart, plek) => {
+            if (kaart.classList.contains('is-kloon')) kaart.classList.toggle('is-actief', echteIndex(plek) === i);
+        });
         vorigeActief = i;
         if (stippenVak) {
             [...stippenVak.children].forEach((stip, n) => {
@@ -313,9 +313,9 @@
         // Gaan we van de eerste terug naar de laatste? Dan schuiven we via de
         // kopie links. Gaan we van de laatste naar de eerste? Via de kopie
         // rechts. Scrollen we gewoon door, dan pakken we de echte kaart.
-        let plek = doel + 1;
-        if (actief === 0 && doel === n - 1) plek = 0;
-        else if (actief === n - 1 && doel === 0) plek = alle.length - 1;
+        let plek = KOPIEEN + doel;
+        if (actief === 0 && doel === n - 1) plek = KOPIEEN - 1;
+        else if (actief === n - 1 && doel === 0) plek = KOPIEEN + n;
 
         const kaart = alle[plek];
         const links = positieVan(kaart);
@@ -369,7 +369,7 @@
     window.addEventListener('resize', () => {
         window.clearTimeout(spoor._tik);
         // De maat kan veranderen; zet de actieve kaart weer netjes in het midden.
-        spoor.scrollLeft = positieVan(alle[actief + 1]);
+        spoor.scrollLeft = positieVan(alle[KOPIEEN + actief]);
         bepaalActief();
     });
 
@@ -486,15 +486,15 @@
         const dt = Math.min(0.1, (nu - autoLaatst) / 1000);
         autoLaatst = nu;
 
-        const max = spoor.scrollWidth - spoor.clientWidth;
         // De browser rondt de scrollpositie af op hele pixels. Daarom houden we
-        // de echte positie zelf bij, anders valt een heel klein stukje per beeld
-        // steeds weg en komt de rij niet op gang.
+        // de echte positie zelf bij; zetRij schuift het restje er vloeiend bij.
         autoX += AUTO_SNELHEID * dt;
-        // Bij de kloon rechts aangekomen? Spring naar de echte eerste kaart.
-        // Die ziet er precies hetzelfde uit, dus je ziet geen sprong.
-        if (autoX >= max) autoX = positieVan(alle[1]);
-        spoor.scrollLeft = autoX;
+        // Bij de eerste kopie rechts aangekomen? Ga precies één ronde terug. Daar
+        // staat hetzelfde beeld, dus je ziet geen sprong.
+        const begin = positieVan(alle[KOPIEEN]);
+        const eind = positieVan(alle[KOPIEEN + kaarten.length]);
+        if (autoX >= eind) autoX -= eind - begin;
+        zetRij(autoX);
 
         // Welke kaart staat nu het dichtst bij het midden? Die wordt de actieve.
         const plek = dichtstbijzijnde();
@@ -511,7 +511,22 @@
     // weer vast. Zo voelt stoppen net zo zacht als het bewegen.
     let stopLoop = 0;
 
+    // Zet de rij op een plek met cijfers achter de komma. Scrollen kan alleen per
+    // hele pixel en dat zie je bij langzaam bewegen als schokjes. Het restje
+    // schuiven we daarom met translate, dat kan wel tussen de pixels in.
+    function zetRij(x) {
+        spoor.scrollLeft = x;
+        const rest = spoor.scrollLeft - x;
+        const schuif = Math.abs(rest) < 2 ? `${rest.toFixed(3)}px` : '';
+        alle.forEach((kaart) => { kaart.style.translate = schuif; });
+    }
+
+    function wisRest() {
+        alle.forEach((kaart) => { kaart.style.translate = ''; });
+    }
+
     function stopZachteBeweging() {
+        wisRest();
         if (stopLoop) {
             cancelAnimationFrame(stopLoop);
             stopLoop = 0;
@@ -519,14 +534,19 @@
     }
 
     function zachteStop() {
-        stopZachteBeweging();
-        if (!spoor.classList.contains('is-auto')) return;
+        if (stopLoop) cancelAnimationFrame(stopLoop);
+        stopLoop = 0;
+        if (!spoor.classList.contains('is-auto')) {
+            wisRest();
+            return;
+        }
         // Doel: de kaart die het dichtst bij de huidige stand ligt.
         const doel = positieVan(alle[dichtstbijzijnde()]);
-        const start = spoor.scrollLeft;
+        const start = spoor.scrollLeft - (parseFloat(alle[0].style.translate) || 0);
         const delta = doel - start;
 
         const klaar = () => {
+            wisRest();
             spoor.scrollLeft = doel;
             spoor.classList.remove('is-auto');
             bepaalActief();
@@ -545,7 +565,7 @@
             const t = Math.min(1, (nu - begin) / duur);
             // Snel beginnen, zachtjes uitrollen.
             const zacht = 1 - Math.pow(1 - t, 3);
-            spoor.scrollLeft = start + delta * zacht;
+            zetRij(start + delta * zacht);
             if (t < 1) {
                 stopLoop = requestAnimationFrame(stap);
             } else {
@@ -763,7 +783,7 @@
         }
     });
 
-    // Zet de rij meteen op de eerste echte kaart (na de kloon links).
-    spoor.scrollLeft = positieVan(alle[1]);
+    // Zet de rij meteen op de eerste echte kaart (na de kopieën links).
+    spoor.scrollLeft = positieVan(alle[KOPIEEN]);
     zetActief(0);
 })();
