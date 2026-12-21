@@ -307,6 +307,9 @@
         const n = kaarten.length;
         const doel = ((i % n) + n) % n;   // altijd binnen de echte kaarten
         if (doel === actief) return;
+        // Een lopende zachte stop mag niet tegen het schuiven vechten.
+        stopZachteBeweging();
+        stilSwoosh = false;
 
         // Gaan we van de eerste terug naar de laatste? Dan schuiven we via de
         // kopie links. Gaan we van de laatste naar de eerste? Via de kopie
@@ -346,6 +349,12 @@
         spoor._tik = window.setTimeout(() => {
             bepaalActief();
             hercentreer();
+            // Staat de rij stil terwijl het vastklikken nog uit staat (bijvoorbeeld
+            // na een klik op een pijl vanuit de ruststand)? Dan klikt hij nu vast.
+            if (spoor.classList.contains('is-auto') && !autoLoop && !stopLoop && !sleep && !wachtOpLoslaten) {
+                spoor.classList.remove('is-auto');
+                stilSwoosh = false;
+            }
         }, 90);
     }, { passive: true });
 
@@ -498,8 +507,71 @@
         autoLoop = requestAnimationFrame(autoStap);
     }
 
+    // Stopt de ruststand-beweging midden tussen twee kaarten, dan springt de rij
+    // niet hard naar de dichtstbijzijnde kaart. Hij rolt er in een paar tienden
+    // van een seconde rustig naartoe. Pas als hij daar precies staat, klikt hij
+    // weer vast. Zo voelt stoppen net zo zacht als het bewegen.
+    let stopLoop = 0;
+
+    function stopZachteBeweging() {
+        if (stopLoop) {
+            cancelAnimationFrame(stopLoop);
+            stopLoop = 0;
+        }
+    }
+
+    function zachteStop() {
+        stopZachteBeweging();
+        if (!spoor.classList.contains('is-auto')) {
+            stilSwoosh = false;
+            return;
+        }
+        // Doel: de kaart die het dichtst bij de huidige stand ligt.
+        let doel = positieVan(alle[0]);
+        let kortst = Infinity;
+        alle.forEach((kaart) => {
+            const p = positieVan(kaart);
+            const afstand = Math.abs(p - spoor.scrollLeft);
+            if (afstand < kortst) {
+                kortst = afstand;
+                doel = p;
+            }
+        });
+        const start = spoor.scrollLeft;
+        const delta = doel - start;
+        if (Math.abs(delta) < 0.5) {
+            spoor.scrollLeft = doel;
+            spoor.classList.remove('is-auto');
+            stilSwoosh = false;
+            bepaalActief();
+            return;
+        }
+        const duur = Math.min(520, 220 + Math.abs(delta) * 0.9);
+        let begin = 0;
+        stilSwoosh = true;
+        const stap = (nu) => {
+            stopLoop = 0;
+            if (!begin) begin = nu;
+            const t = Math.min(1, (nu - begin) / duur);
+            // Snel beginnen, zachtjes uitrollen.
+            const zacht = 1 - Math.pow(1 - t, 3);
+            spoor.scrollLeft = start + delta * zacht;
+            if (t < 1) {
+                stopLoop = requestAnimationFrame(stap);
+            } else {
+                spoor.scrollLeft = doel;
+                spoor.classList.remove('is-auto');
+                stilSwoosh = false;
+                bepaalActief();
+                hercentreer();
+            }
+        };
+        stopLoop = requestAnimationFrame(stap);
+    }
+
     function startAuto() {
         if (autoLoop || !magAuto()) return;
+        stopZachteBeweging();
         stilSwoosh = true;
         autoLaatst = 0;
         autoX = spoor.scrollLeft;
@@ -513,13 +585,14 @@
             cancelAnimationFrame(autoLoop);
             autoLoop = 0;
         }
-        stilSwoosh = false;
         autoLaatst = 0;
+        // Al bezig met rustig stoppen of wachten op loslaten? Dan niet opnieuw.
+        if (wachtOpLoslaten || stopLoop) return;
         // Houdt de bezoeker de kaart nog vast (een tik of een veeg), dan blijft
-        // het vastklikken nog even uit. Anders schuift de kaart onder zijn vinger
-        // vandaan voordat de tik aankomt.
+        // het vastklikken nog even uit. Anders rolt de rij rustig naar de
+        // dichtstbijzijnde kaart.
         if (aanwijzerOmlaag) wachtOpLoslaten = true;
-        else spoor.classList.remove('is-auto');
+        else zachteStop();
     }
 
     // Onthoud op welke kaart een vinger of muis neerkomt. Zo kan een tik op een
@@ -531,6 +604,13 @@
 
     spoor.addEventListener('pointerdown', (e) => {
         aanwijzerOmlaag = true;
+        // Grijpt de bezoeker de rij vast terwijl hij nog rustig terugrolde?
+        // Dan stopt dat rollen meteen en klikt hij pas na het loslaten weer vast.
+        if (stopLoop) {
+            stopZachteBeweging();
+            stilSwoosh = false;
+        }
+        if (spoor.classList.contains('is-auto')) wachtOpLoslaten = true;
         const kaart = e.target && e.target.closest ? e.target.closest('.app-kaart') : null;
         tikKaart = kaart || null;
         tikStart = kaart ? { x: e.clientX, y: e.clientY, id: e.pointerId } : null;
@@ -546,7 +626,14 @@
         aanwijzerOmlaag = false;
         if (wachtOpLoslaten) {
             wachtOpLoslaten = false;
-            spoor.classList.remove('is-auto');
+            // Neemt de browser op een telefoon het vegen over, dan regelt hij
+            // het vastklikken zelf. Anders rollen we rustig naar de kaart.
+            if (e && e.type === 'pointercancel') {
+                spoor.classList.remove('is-auto');
+                stilSwoosh = false;
+            } else {
+                zachteStop();
+            }
         }
         const kaart = tikKaart;
         const start = tikStart;
