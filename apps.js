@@ -172,6 +172,37 @@
     // je hem hoort, net als bij de andere geluidjes op de site.
     let appAudio = null;
     let appRuis = null;
+    let appStem = null;          // de swoosh die nu klinkt, als die er is
+    let swooshTimer = 0;
+    let swooshRichting = 1;
+
+    // De swoosh klinkt pas als je even gestopt bent met wisselen. Hussel je de
+    // kaarten heel snel heen en weer, dan hoor je één zachte swoosh aan het eind
+    // in plaats van een rij die elkaar overschreeuwt. En er klinkt er nooit meer
+    // dan één tegelijk: een lopende swoosh stopt zachtjes voordat de volgende
+    // begint.
+    function planSwoosh(richting) {
+        swooshRichting = richting;
+        window.clearTimeout(swooshTimer);
+        swooshTimer = window.setTimeout(() => {
+            swooshTimer = 0;
+            speelAppSweep(swooshRichting);
+        }, 110);
+    }
+
+    function stopAppStem() {
+        const stem = appStem;
+        appStem = null;
+        if (!stem) return;
+        try {
+            const nu = appAudio ? appAudio.currentTime : 0;
+            const gain = stem.versterking.gain;
+            gain.cancelScheduledValues(nu);
+            gain.setValueAtTime(Math.max(0.0001, gain.value || 0.0001), nu);
+            gain.exponentialRampToValueAtTime(0.0001, nu + 0.05);
+            stem.bron.stop(nu + 0.07);
+        } catch (fout) { /* al gestopt */ }
+    }
 
     function speelAppSweep(richting) {
         const knop = document.getElementById('sound-toggle');
@@ -187,34 +218,34 @@
                 const data = appRuis.getChannelData(0);
                 for (let n = 0; n < lengte; n++) data[n] = Math.random() * 2 - 1;
             }
+            stopAppStem();
             const ctx = appAudio;
             const terug = richting < 0;
-            const start = ctx.currentTime + 0.008;
-            // Iets langer en zachter dan de whoosh van de fotokaarten.
-            const duur = (terug ? 0.24 : 0.28) + Math.random() * 0.04;
-            const schaal = 0.94 + Math.random() * 0.12;
-            const van = (terug ? 1500 : 520) * schaal;
-            const naar = (terug ? 640 : 1900) * schaal;
-            const piek = 0.045 * (0.9 + Math.random() * 0.2);
+            const start = ctx.currentTime + 0.01;
+            // Kort, laag en zacht: een tikje lucht dat heen of terug kantelt.
+            const duur = (terug ? 0.18 : 0.21) + Math.random() * 0.03;
+            const schaal = 0.96 + Math.random() * 0.08;
+            const van = (terug ? 1250 : 760) * schaal;
+            const naar = (terug ? 760 : 1250) * schaal;
+            const piek = 0.028 * (0.9 + Math.random() * 0.2);
 
             const bron = ctx.createBufferSource();
             bron.buffer = appRuis;
             const filter = ctx.createBiquadFilter();
             filter.type = 'bandpass';
-            filter.Q.value = 1.1 + Math.random() * 0.5;
+            filter.Q.value = 0.75 + Math.random() * 0.2;
             filter.frequency.setValueAtTime(van, start);
             filter.frequency.exponentialRampToValueAtTime(naar, start + duur);
             const versterking = ctx.createGain();
             versterking.gain.setValueAtTime(0.0001, start);
-            versterking.gain.exponentialRampToValueAtTime(piek, start + duur * 0.42);
+            versterking.gain.exponentialRampToValueAtTime(piek, start + duur * 0.5);
             versterking.gain.exponentialRampToValueAtTime(0.0001, start + duur);
 
             bron.connect(filter);
             let laatste = filter;
             if (ctx.createStereoPanner) {
                 const pan = ctx.createStereoPanner();
-                pan.pan.setValueAtTime(terug ? 0.12 : -0.12, start);
-                pan.pan.linearRampToValueAtTime(0, start + duur);
+                pan.pan.setValueAtTime(terug ? -0.06 : 0.06, start);
                 filter.connect(pan);
                 laatste = pan;
             }
@@ -224,7 +255,9 @@
             const offset = Math.random() * Math.max(0, appRuis.duration - duur - 0.05);
             bron.start(start, offset);
             bron.stop(start + duur + 0.04);
+            appStem = { bron, versterking };
             bron.onended = () => {
+                if (appStem && appStem.bron === bron) appStem = null;
                 try {
                     bron.disconnect();
                     filter.disconnect();
@@ -244,7 +277,7 @@
         // Eén keer een zachte swoosh per wissel, hoe je ook wisselt: pijltje,
         // stip, slepen of scrollen.
         if (!stilSwoosh && vorigeActief !== -1 && vorigeActief !== i) {
-            speelAppSweep(i > vorigeActief ? 1 : -1);
+            planSwoosh(i > vorigeActief ? 1 : -1);
         }
         kaarten.forEach((kaart, n) => {
             const nu = n === i;
@@ -564,6 +597,9 @@
     function openApp(kaart) {
         const app = APPS[kaart.dataset.app];
         if (!app) return;
+        // Nog een swoosh die staat te wachten? Die hoort niet meer bij deze klik.
+        window.clearTimeout(swooshTimer);
+        swooshTimer = 0;
         if (typeof speelKlik === 'function') speelKlik();
 
         window.clearTimeout(sluitTimer);
