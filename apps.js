@@ -412,7 +412,7 @@
     // Tikken op een kaart opent de subpagina. Dat geldt ook voor de kopieën.
     alle.forEach((kaart) => {
         kaart.addEventListener('click', () => {
-            if (netGesleept) return;
+            if (netGesleept || tikNetOpen) return;
             openApp(kaart);
         });
     });
@@ -522,15 +522,43 @@
         else spoor.classList.remove('is-auto');
     }
 
-    spoor.addEventListener('pointerdown', () => {
+    // Onthoud op welke kaart een vinger of muis neerkomt. Zo kan een tik op een
+    // kaart altijd meteen openen, ook als de rij in de ruststand nog net
+    // doorschoof of na het loslaten terugklikt naar de dichtstbijzijnde kaart.
+    let tikKaart = null;
+    let tikStart = null;
+    let tikNetOpen = false;
+
+    spoor.addEventListener('pointerdown', (e) => {
         aanwijzerOmlaag = true;
+        const kaart = e.target && e.target.closest ? e.target.closest('.app-kaart') : null;
+        tikKaart = kaart || null;
+        tikStart = kaart ? { x: e.clientX, y: e.clientY, id: e.pointerId } : null;
     });
-    const laatLos = () => {
+    window.addEventListener('pointermove', (e) => {
+        if (!tikStart || e.pointerId !== tikStart.id) return;
+        if (Math.abs(e.clientX - tikStart.x) > 10 || Math.abs(e.clientY - tikStart.y) > 10) {
+            tikKaart = null;
+            tikStart = null;
+        }
+    });
+    const laatLos = (e) => {
         aanwijzerOmlaag = false;
         if (wachtOpLoslaten) {
             wachtOpLoslaten = false;
             spoor.classList.remove('is-auto');
         }
+        const kaart = tikKaart;
+        const start = tikStart;
+        tikKaart = null;
+        tikStart = null;
+        // Alleen een tik met een vinger openen we hier meteen. Een klik met de
+        // muis loopt gewoon via de click-luisteraar.
+        if (!kaart || !start || !e || e.type !== 'pointerup' || e.pointerType !== 'touch') return;
+        if (e.pointerId !== start.id) return;
+        tikNetOpen = true;
+        window.setTimeout(() => { tikNetOpen = false; }, 600);
+        openApp(kaart);
     };
     window.addEventListener('pointerup', laatLos);
     window.addEventListener('pointercancel', laatLos);
@@ -545,6 +573,7 @@
     // ── De subpagina ───────────────────────────
     let focusTerug = null;
     let sluitTimer = null;
+    let netGeopend = 0;
 
     function bouwInhoud(app) {
         const icoon = app.mysterie
@@ -603,7 +632,12 @@
         if (typeof speelKlik === 'function') speelKlik();
 
         window.clearTimeout(sluitTimer);
-        focusTerug = kaart;
+        // Bij het sluiten gaat de focus terug naar de echte kaart, nooit naar een
+        // onzichtbare kopie (die is verborgen voor schermlezers).
+        focusTerug = kaart.classList.contains('is-kloon')
+            ? kaarten.find((k) => k.dataset.app === kaart.dataset.app) || kaart
+            : kaart;
+        netGeopend = performance.now();
         pagina.classList.toggle('is-mysterie', !!app.mysterie);
         bouwInhoud(app);
         pagina.hidden = false;
@@ -634,7 +668,10 @@
 
     sluitKnop.addEventListener('click', sluitApp);
     pagina.addEventListener('click', (e) => {
-        if (e.target === pagina) sluitApp();
+        if (e.target !== pagina) return;
+        // Een tik die de subpagina net opende, mag hem niet meteen weer sluiten.
+        if (performance.now() - netGeopend < 400) return;
+        sluitApp();
     });
 
     document.addEventListener('keydown', (e) => {

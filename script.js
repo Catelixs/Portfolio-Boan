@@ -190,6 +190,7 @@ document.addEventListener('mousemove', (e) => {
     mouseX = e.clientX;
     mouseY = e.clientY;
     document.documentElement.classList.remove('cursor-buiten');
+    document.documentElement.classList.add('cursor-actief');
 
     // Small dot follows instantly
     cursorDot.style.left = mouseX + 'px';
