@@ -202,9 +202,10 @@
     const over = scherm.querySelector('.mac-over');
     const wps = [...vel.querySelectorAll('[data-wp]')], achter = vel.querySelector('.schakel');
     // Waar de klok het mooist staat, en waar een masker bij hoort (gemaakt met de luchtzoeker van Velieko).
-    const plek = { matterhorn: [.5, .555], melkweg: [.5, .64], sneeuwberg: [.6, .37], 'sunrise-lake': [.56, .27] };
+    const plek = { matterhorn: [.5, .555], melkweg: [.5, .64], sneeuwberg: [.6, .37], 'sunrise-lake': [.56, .27, '#1d1535'] };
     const WP = {};
-    Object.entries(plek).forEach(([k, [x, y]]) => { WP[k] = { x, y, beeld: `assets/apps/speel/${k}.jpg`, film: `assets/apps/speel/${k}.mp4`, masker: `assets/apps/speel/masker-${k}.webp` }; });
+    Object.entries(plek).forEach(([k, [x, y, kleur = '#ffffff']]) => { WP[k] = { x, y, kleur, beeld: `assets/apps/speel/${k}.jpg`, film: `assets/apps/speel/${k}.mp4`, masker: `assets/apps/speel/masker-${k}.webp?6` }; });
+    let zelfKleur = false, zetKleur;
     let velZien = false, nu = WP.matterhorn, doelWp = nu, beurt = 0, wachtFilm = false;
 
     const speel = () => {
@@ -239,6 +240,7 @@
         if (mijn !== beurt) return;
         nu = w;
         zetKlok(w.x, w.y); zetMasker();
+        if (!zelfKleur) zetKleur(w.kleur);
         scherm.classList.remove('klok-weg');
         video.pause();
         wachtFilm = true;
@@ -280,7 +282,13 @@
     };
     tijd(); setInterval(tijd, 5000);
     klokken.forEach((k) => k.addEventListener('click', () => { klokSoort = k.dataset.klok; kies(klokken, k); tijd(); }));
-    kleuren.forEach((k) => k.addEventListener('click', () => { scherm.style.setProperty('--kk', k.dataset.kleur); kies(kleuren, k); }));
+    // Zolang de bezoeker zelf nog niets koos, past de kleur zich aan de wallpaper aan.
+    zetKleur = (kleur) => {
+        scherm.style.setProperty('--kk', kleur);
+        scherm.classList.toggle('klok-donker', kleur === '#1d1535');
+        kies(kleuren, kleuren.find((k) => k.dataset.kleur === kleur));
+    };
+    kleuren.forEach((k) => k.addEventListener('click', () => { zelfKleur = true; zetKleur(k.dataset.kleur); }));
     achter.addEventListener('click', () => { achter.setAttribute('aria-checked', achter.getAttribute('aria-checked') !== 'true'); zetMasker(); });
 
     // Slepen
@@ -295,7 +303,7 @@
     klokje.addEventListener('pointermove', (e) => { if (pakt) zetKlok((e.clientX - pakt.dx - pakt.r.left) / pakt.r.width, (e.clientY - pakt.dy - pakt.r.top) / pakt.r.height); });
     ['pointerup', 'pointercancel'].forEach((s) => klokje.addEventListener(s, () => { pakt = null; }));
 
-    zetKlok(nu.x, nu.y); zetMasker();
+    zetKlok(nu.x, nu.y); zetMasker(); zetKleur(nu.kleur);
     new IntersectionObserver(([m]) => { velZien = m.isIntersecting; speel(); }, { threshold: .2 }).observe(vel);
     new MutationObserver(() => { speel(); start(); }).observe(html, { attributes: true, attributeFilter: ['class'] });
 })();

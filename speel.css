@@ -48,11 +48,16 @@ html.in-speelveld .cursor, html.in-speelveld .cursor-dot { opacity: 0 !important
 .klok { position: absolute; left: calc(var(--kx, .5) * 100%); top: calc(var(--ky, .5) * 100%); translate: -50% -50%; display: grid; justify-items: center; text-align: center; white-space: nowrap; user-select: none; -webkit-user-select: none; }
 .klok-laag .klok { pointer-events: auto; cursor: grab; touch-action: none; }
 .klok-laag .k-datum, .klok-voor .k-tijd { visibility: hidden; }
-.klok-voor .k-datum { text-shadow: 0 0 1.2cqw rgba(0,0,0,.35); }
+/* Een zachte schaduw houdt elke kleur leesbaar, ook wit op sneeuw of een lichte lucht. */
+.mac-scherm { --ks: rgba(10,6,30,.55); }
+.mac-scherm.klok-donker { --ks: rgba(255,255,255,.35); }
+.klok-voor .k-datum { text-shadow: 0 0 .5cqw var(--ks), 0 0 1.6cqw var(--ks); }
+.klok-laag .k-tijd { text-shadow: 0 0 .5cqw var(--ks), 0 0 2.4cqw var(--ks); }
+.klok-laag .k-tijd svg { overflow: visible; filter: drop-shadow(0 0 .7cqw var(--ks)); }
 .k-datum { font-size: max(2.5cqw, .8rem); font-weight: 600; }
 .k-tijd { font-size: 19cqw; font-weight: 750; line-height: .95; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
-[data-klok="wijzers"] .klok { translate: -50% -66%; }
-[data-klok="onder"] .klok { translate: -50% -60%; }
+[data-klok="wijzers"] .klok { top: max(calc(var(--ky, .5) * 100%), 21cqw); translate: -50% -58%; }
+[data-klok="onder"] .klok { top: max(calc(var(--ky, .5) * 100%), 21cqw); translate: -50% -58%; }
 [data-klok="onder"] .k-tijd { font-size: 17cqw; line-height: .8; padding-top: .06em; }
 [data-klok="woorden"] .k-tijd { font-size: 10cqw; line-height: 1; }
 .k-tijd > span { display: block; }
