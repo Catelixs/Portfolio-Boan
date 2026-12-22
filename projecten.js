@@ -14,9 +14,10 @@
     const gloed = [...document.querySelectorAll('.podium-gloed img')];
     const VLOEI = 1800;  // zo lang duurt het overvloeien
     const FOTO = 5000 + VLOEI;   // 5 seconden helemaal in beeld, plus het overvloeien
-    const DUUR = [FOTO * 2, FOTO * 2, 9000];   // na twee foto's komt het volgende project
     const verder = slides.map((s, i) => (i ? 0 : 1));   // met welke foto een project de volgende ronde begint
     const reeksen = slides.map((s) => [...s.querySelectorAll('.project-fotos img')]);
+    // Na twee foto's komt het volgende project. Zonder fotoreeks (posters, apps) 9 seconden.
+    const DUUR = reeksen.map((r) => (r.length > 1 ? FOTO * 2 : 9000));
     const lichtbak = document.getElementById('lightbox');
     let nu = 0, zelf = true, stop = false, zien = false, tijd = 0, laatst = 0;
     let foto = 0, fotoTijd = 0;
@@ -36,7 +37,7 @@
     // Haalt de volgende foto's alvast op en pakt ze uit, zodat het wisselen niet hapert.
     const maakKlaar = () => {
         const v = (nu + 1) % slides.length;
-        [reeksen[nu][verder[nu]], reeksen[v][verder[v]], ...slides[v].querySelectorAll('.project-posters img')].forEach((f) => {
+        [reeksen[nu][verder[nu]], reeksen[v][verder[v]], ...slides[v].querySelectorAll('.project-posters img, .app-ramen img')].forEach((f) => {
             if (!f) return;
             f.loading = 'eager';
             f.decode().catch(() => { /* dan laadt hij gewoon later */ });
