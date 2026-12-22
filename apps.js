@@ -46,13 +46,14 @@
             meta: 'macOS 14 of nieuwer · Apple Silicon en Intel · Gratis · Open source (MIT)',
             tekst: 'Curviko verandert de cursor van je Mac in iets van jezelf. Kies een thema of maak je eigen cursor, zet een effect erachter en laat een buddy je muis volgen. De app staat in de menubalk en werkt in het Nederlands en Engels.',
             kan: [
-                '<strong>35 thema’s</strong> voor de pijl, het handje, de tekstcursor en de effecten. De meeste bewegen.',
-                '<strong>Je eigen cursor</strong> van een emoji, foto of GIF, of zelfgetekende pixel art.',
+                '<strong>36 thema’s</strong> voor de pijl, het handje, de tekstcursor en de effecten. De meeste bewegen.',
+                '<strong>Je eigen cursor</strong> van een emoji, foto of GIF, of zelfgetekende pixel art. Windows-cursors werken ook.',
                 '<strong>Motion blur en trails:</strong> lint, komeet, sterren, bubbels en meer.',
                 '<strong>Klikeffecten:</strong> ringen, golven, confetti of een klikgeluid.',
-                '<strong>Cursor Buddy:</strong> een kat, spookje, robot of je eigen buddy die je muis volgt.',
+                '<strong>Buddy’s:</strong> tot zes vriendjes tegelijk die je muis volgen of zelf op ontdekking gaan. Kies uit 26 pixeldieren en meer, of maak je eigen buddy.',
                 '<strong>Automatische thema’s</strong> die meewisselen met licht en donker, de tijd of je app.',
                 '<strong>Licht voor je Mac:</strong> staat de muis stil, dan tekent Curviko niets.',
+                '<strong>Jouw stijl voor de app:</strong> negen kleurthema’s, je eigen accentkleur en sneeuw, sterren of regen in het venster.',
             ],
             beelden: [
                 { src: 'assets/apps/curviko-themas.jpg', alt: 'Het thema-overzicht van Curviko met tegels voor onder andere macOS, Motion, Neon en Zonsondergang' },
@@ -77,6 +78,7 @@
                 '<strong>Meerdere schermen,</strong> elk met een eigen wallpaper.',
                 '<strong>Kwaliteit of batterij:</strong> kies een stand of stel scherpte en beelden per seconde zelf in.',
                 '<strong>Jouw regels:</strong> pauzeer of demp bij een andere app, op batterij of als je weg bent.',
+                '<strong>Werkt samen met Widiko:</strong> verander de klok van Velieko zoals een widget, en je widgets blijven uit de buurt van de klok.',
             ],
             beelden: [
                 { src: 'assets/apps/velieko-venster.jpg', alt: 'Het venster van Velieko met een voorbeeld van de wallpaper Space en de sjablonen eronder' },
@@ -88,30 +90,49 @@
         },
         widiko: {
             naam: 'Widiko',
-            icoon: 'assets/apps/widiko-icoon.svg',
-            icoonAlt: 'Icoon van Widiko: drie paarse widgettegels op een donker vlak',
-            slogan: 'Widgets die meebewegen met je wallpaper.',
-            meta: 'In ontwikkeling · macOS · Nog geen download',
-            tekst: 'Widiko wordt een app waarmee je widgets aan je bureaublad toevoegt die samenwerken met je (live)wallpaper. Denk aan een diepte-effect, waarbij je widgets en je wallpaper achter elkaar lijken te liggen. En allerlei widgets die je helemaal zelf kunt aanpassen.',
-            kanTitel: 'Wat er komt',
+            icoon: 'assets/apps/widiko-icoon.png',
+            icoonAlt: 'Icoon van Widiko: een klok, een meter en een balk op een oranje-paars vlak',
+            slogan: 'Widgets die je zelf ontwerpt.',
+            meta: 'macOS 13 of nieuwer · Apple Silicon en Intel · Gratis · Open source (MIT)',
+            tekst: 'Widiko zet widgets op je bureaublad die je helemaal zelf vormgeeft. Zonder code en zonder abonnement. Je zet ze op hun plek in een voorbeeld van je eigen bureaublad, en ze kunnen zelfs achter de bergen of de persoon op je wallpaper staan. De app werkt in het Nederlands en Engels.',
             kan: [
-                '<strong>Widgets op je bureaublad</strong> die samenwerken met je (live)wallpaper.',
-                '<strong>Diepte-effect:</strong> je wallpaper en widgets lijken achter elkaar te liggen.',
-                '<strong>Allerlei widgets</strong> die je zelf kunt aanpassen.',
+                '<strong>54 kant-en-klare widgets:</strong> klokken, kalender en agenda, weer, aftellen, systeemmeters, tekst en foto’s.',
+                '<strong>Widgets om op te klikken:</strong> knoppen voor apps en websites, notities, een focustimer, gewoontes en een keuzewiel.',
+                '<strong>Diepte-effect:</strong> widgets kunnen achter de bergen of de persoon op je wallpaper staan.',
+                '<strong>Zeven stijlen met één klik,</strong> en alles zelf aanpassen: kleuren, letters, vormen, glas en lagen.',
+                '<strong>Zoek een match:</strong> Widiko haalt de kleuren uit je wallpaper. Of klik op Verras me.',
+                '<strong>Fotoalbums en GIF’s:</strong> sleep ze op het voorbeeld.',
+                '<strong>Werkt samen met Velieko:</strong> verander de klok van Velieko zoals een widget.',
             ],
-            beelden: [],
-            binnenkort: true,
-            noot: 'Widiko is nog in ontwikkeling. Zodra hij klaar is, komt de download hier te staan.',
+            beelden: [
+                { src: 'assets/projecten/app-widiko.jpg?v=2', alt: 'Het venster van Widiko met een grote klok, een kalender en systeemmeters op een foto van een bosweg' },
+            ],
+            download: 'https://github.com/Catelixs/Widiko/releases/latest/download/Widiko.dmg',
+            github: 'https://github.com/Catelixs/Widiko',
+            noot: 'Widiko is nog in bèta, dus er kan nog iets veranderen. Bij de eerste start zegt macOS dat hij de app niet kan controleren. Klik op Gereed en daarna bij Privacy en beveiliging op Toch openen. Dat komt omdat er geen betaald Apple-ontwikkelaarsaccount is; alle code staat openbaar.',
         },
-        mysterie: {
-            naam: 'Mystery',
-            mysterie: true,
-            slogan: 'Nog een geheim.',
-            meta: 'In de maak',
-            tekst: 'Er komt nog een app bij, maar wat het wordt is nog een verrassing. Ik weet het zelf ook nog niet. Zodra ik iets bedacht heb en het werkt, lees je het hier.',
-            kan: [],
-            beelden: [],
-            noot: 'Houd deze pagina in de gaten. Wie weet staat hier binnenkort de volgende app.',
+        ikooniko: {
+            naam: 'Ikooniko',
+            icoon: 'assets/apps/ikooniko-icoon.png',
+            icoonAlt: 'Icoon van Ikooniko: een witte map met een oranje vonk op een blauw-paars vlak',
+            slogan: 'Maak je iconen van jezelf.',
+            meta: 'Binnenkort · macOS 14 of nieuwer · Apple Silicon en Intel · Gratis',
+            tekst: 'Ikooniko geeft je apps en mappen andere iconen. Kleur je mappen, ontwerp zelf een icoon of geef je hele Mac in één klik een nieuwe stijl met een pakket. De app werkt in het Nederlands en Engels.',
+            kanTitel: 'Wat het kan',
+            kan: [
+                '<strong>Apps en mappen in één app,</strong> ook veel tegelijk.',
+                '<strong>Je eigen afbeeldingen:</strong> PNG, JPEG, HEIC, WebP, GIF, SVG, PDF en .icns.',
+                '<strong>Gekleurde mappen:</strong> twaalf vaste kleuren, elke kleur die je wilt, of een verloop.',
+                '<strong>Zelf ontwerpen</strong> met een afbeelding, symbool, emoji of tekst. Kies de vorm, rand, glans, schaduw en kleuren.',
+                '<strong>17 kant-en-klare stijlen,</strong> en Verras me als je niet kunt kiezen.',
+                '<strong>Pakketten:</strong> een stijl in één klik op je hele Mac. Deel je eigen pakket als één bestand.',
+                '<strong>Terug na updates:</strong> zet een update het oude icoon terug, dan zet Ikooniko het jouwe er weer op.',
+            ],
+            beelden: [
+                { src: 'assets/apps/ikooniko-iconen.jpg', alt: 'Het venster van Ikooniko met gekleurde mappen en de iconen van Curviko, Widiko en Velieko' },
+            ],
+            binnenkort: true,
+            noot: 'Ikooniko is bijna klaar. Zodra hij online staat, komt de download hier te staan.',
         },
     };
 
@@ -665,7 +686,7 @@
 
     function bouwInhoud(app) {
         const icoon = app.mysterie
-            ? '<span class="app-pagina-icoon app-pagina-icoon--mysterie" aria-hidden="true">?</span>'
+            ? `<span class="app-pagina-icoon app-pagina-icoon--mysterie" aria-hidden="true">${app.teken || '?'}</span>`
             : `<img class="app-pagina-icoon" src="${app.icoon}" width="256" height="256" decoding="async" alt="${app.icoonAlt}">`;
 
         const badge = app.binnenkort ? '<span class="app-binnenkort">Binnenkort</span>' : '';

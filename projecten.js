@@ -6,7 +6,7 @@
 (() => {
     const html = document.documentElement;
     const stil = () => html.classList.contains('is-idle') || html.classList.contains('is-stil') || matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // Podium: loopt rustig zelf door tot de bezoeker kiest. Wacht zolang de muis erop staat.
+    // Podium: loopt rustig zelf door, ook nadat de bezoeker een project koos.
     const podium = document.querySelector('.podium');
     if (!podium) return;
     const slides = [...podium.children];
@@ -19,7 +19,7 @@
     // Na twee foto's komt het volgende project. Zonder fotoreeks (posters, apps) 9 seconden.
     const DUUR = reeksen.map((r) => (r.length > 1 ? FOTO * 2 : 9000));
     const lichtbak = document.getElementById('lightbox');
-    let nu = 0, zelf = true, stop = false, zien = false, tijd = 0, laatst = 0;
+    let nu = 0, zien = false, tijd = 0, laatst = 0;
     let foto = 0, fotoTijd = 0;
     // Ease in-out: begint zacht tijdens het invloeien en komt zacht tot rust
     // terwijl de volgende foto eroverheen vloeit.
@@ -32,7 +32,7 @@
         if (uit) an.pause();
         else if (an.playState === 'paused') an.play();
     });
-    zoom(reeksen[0][0]);
+    if (reeksen[0][0]) zoom(reeksen[0][0]);
     zoomPauze(true);
     // Haalt de volgende foto's alvast op en pakt ze uit, zodat het wisselen niet hapert.
     const maakKlaar = () => {
@@ -70,16 +70,15 @@
         tijd = 0;
         [slides, keuzes].forEach((l) => l.forEach((x, k) => x.classList.toggle('actief', k === nu)));
         keuzes.forEach((t, k) => { t.setAttribute('aria-pressed', k === nu); balk(k, 0); });
-        if (!zelf) balk(nu, 1);
-        toonFoto(zelf ? verder[nu] : 0);
+        toonFoto(verder[nu]);
     };
     const balk = (i, x) => { keuzes[i].querySelector('.keuze-balk').style.transform = `scaleX(${x})`; };
-    const kiesZelf = (i) => { zelf = false; if (i === nu) balk(nu, 1); else toon(i); };
+    // Kiest de bezoeker zelf, dan begint dat project opnieuw en loopt het daarna gewoon door.
+    // Het balkje stopt niet meer als de muis erop staat: dat voelde alsof het vastliep.
+    // Alleen met het toetsenbord in het podium (en bij een open foto) wacht het.
+    const kiesZelf = (i) => { if (i === nu) { tijd = 0; balk(nu, 0); } else toon(i); };
     keuzes.forEach((t, i) => t.addEventListener('click', () => kiesZelf(i)));
-    podium.addEventListener('pointerenter', (e) => { stop = e.pointerType === 'mouse'; });
-    podium.addEventListener('pointerleave', () => { stop = false; });
-    podium.addEventListener('focusin', () => { if (podium.querySelector(':focus-visible')) { zelf = false; balk(nu, 1); } });
-    podium.addEventListener('click', () => { zelf = false; balk(nu, 1); });
+    const wacht = () => { const a = document.activeElement; return podium.contains(a) && a.matches(':focus-visible'); };
     let x0 = 0, y0 = 0;
     podium.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
     podium.addEventListener('touchend', (e) => {
@@ -95,7 +94,8 @@
         // In rust hoeft er niets getekend te worden: dan alleen af en toe kijken.
         if (stil()) { setTimeout(() => start(r), 400); return; }
         if (!lichtbak.classList.contains('active')) {
-            if (zelf && !stop) {
+            const pauze = wacht();
+            if (!pauze) {
                 tijd += dt;
                 if (tijd >= DUUR[nu]) toon(nu + 1);
                 else balk(nu, tijd / DUUR[nu]);
@@ -103,7 +103,7 @@
             const reeks = reeksen[nu];
             const volgende = (foto + 1) % (reeks.length || 1);
             fotoTijd += dt;
-            if (reeks.length > 1 && fotoTijd >= FOTO && reeks[volgende].complete && !(zelf && !stop && DUUR[nu] - tijd < 1500)) toonFoto(volgende, true);
+            if (reeks.length > 1 && fotoTijd >= FOTO && reeks[volgende].complete && !(!pauze && DUUR[nu] - tijd < 1500)) toonFoto(volgende, true);
         }
         requestAnimationFrame((n) => loop(n, r));
     };

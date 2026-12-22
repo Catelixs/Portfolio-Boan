@@ -86,7 +86,7 @@ html[data-theme="light"] .vel-paneel .speel-meer { color: var(--purple); }
 .kies-wp[aria-pressed="true"] :is(img, b) { box-shadow: 0 0 0 3px var(--purple-light); }
 
 /* De andere apps: het rooster vult zichzelf, dus een nieuwe app is alleen een kaartje erbij. */
-.speel-klein { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: 1.25rem; }
+.speel-klein { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: 1.25rem; }
 .klein { display: flex; align-items: center; gap: 1.2rem; padding: 1.3rem 1.4rem; color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: translate .4s var(--ease-out), border-color .3s; }
 .klein:hover { translate: 0 -4px; border-color: var(--purple-light); }
 .klein > img { width: 3.8rem; height: 3.8rem; border-radius: 16px; }
@@ -109,3 +109,98 @@ html[data-theme="light"] .vel-paneel .speel-meer { color: var(--purple); }
     .wps { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 7.2rem; gap: .6rem; overflow-x: auto; margin: 0 -1rem; padding: 4px 1rem; scrollbar-width: none; }
 }
 @media (prefers-reduced-motion: reduce) { .vraag { animation: none; } .klein:hover { translate: none; } }
+
+/* Widiko: zelf widgets op een bureaublad zetten. Gespiegeld ten opzichte van Velieko. */
+.speel-widiko { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(17rem, 1fr) minmax(0, 1.75fr); grid-template-rows: auto 1fr; gap: 1.2rem 2rem; padding: 1.6rem; }
+.speel-widiko .mac { grid-column: 2; grid-row: 1; }
+.wid-paneel { grid-column: 1; grid-row: 1 / 3; }
+.wid-paneel { display: flex; flex-direction: column; align-items: flex-start; gap: 1.1rem; }
+.wid-paneel h3 { font-size: 2.2rem; }
+.wid-paneel .kies-w { padding: .42rem .85rem; }
+.wid-voet { display: flex; align-items: center; flex-wrap: wrap; gap: .8rem 1.2rem; margin-top: auto; }
+.wid-voet .verras { margin: 0; }
+.wid-voet .speel-meer { color: var(--purple-light); }
+html[data-theme="light"] .wid-voet .speel-meer { color: var(--purple); }
+.wid-wps { grid-column: 2; grid-row: 2; align-self: start; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.wid-wp { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .5s ease; }
+.wid-laag { position: absolute; inset: 0; pointer-events: none; }
+.wid-achter { -webkit-mask: var(--masker, none) center / cover no-repeat; mask: var(--masker, none) center / cover no-repeat; }
+.wid-scherm.wissel .wid-laag { opacity: 0; transition: opacity .3s; }
+
+/* Een widget. Alle maten in cqw, zodat het hele bureaublad mee schaalt. */
+.wg { --tekst: var(--wt); position: absolute; left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); translate: -50% -50%; padding: 1.1cqw 1.3cqw; border-radius: 1.6cqw; color: var(--tekst); font-size: 1.25cqw; line-height: 1.25; white-space: nowrap; pointer-events: auto; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; transition: background .4s, color .4s, border-color .4s, box-shadow .4s; border: .15cqw solid transparent; }
+.wg.pakt { cursor: grabbing; }
+.wg.gekozen { outline: .22cqw solid #3a7bf6; outline-offset: .5cqw; }
+.wg b { font-weight: 700; }
+.wg small { display: block; opacity: .75; font-size: .85em; font-weight: 600; }
+
+/* Stijlen */
+.wid-scherm { --wt: #fff; }
+[data-stijl="glas"] .wg { background: linear-gradient(140deg, rgba(255,255,255,.26), rgba(255,255,255,.1)); border-color: rgba(255,255,255,.3); box-shadow: 0 .6cqw 2cqw rgba(0,0,0,.25); }
+[data-stijl="effen"] .wg { --tekst: var(--wtb); background: var(--wbg); box-shadow: 0 .6cqw 2cqw rgba(0,0,0,.3); }
+[data-stijl="licht"] .wg { --tekst: #1b1b22; background: #f7f6fb; box-shadow: 0 .6cqw 2cqw rgba(0,0,0,.25); }
+[data-stijl="donker"] .wg { background: rgba(16,15,24,.84); box-shadow: 0 .6cqw 2cqw rgba(0,0,0,.35); }
+[data-stijl="kleurrijk"] .wg { background: linear-gradient(130deg, var(--wa1), var(--wa2)); box-shadow: 0 .6cqw 2cqw rgba(0,0,0,.3); }
+[data-stijl="rand"] .wg { border: .25cqw solid #fff; background: rgba(255,255,255,.06); }
+[data-stijl="zwevend"] .wg, .wg-klok { text-shadow: 0 .2cqw 1.2cqw rgba(0,0,0,.45); }
+[data-stijl="licht"] .wg, [data-stijl="effen"][data-thema="papier"] .wg { text-shadow: none; }
+
+/* Kleuren */
+[data-thema="nacht"] { --wbg: #1b1d2a; --wtb: #fff; --wa1: #8ab4ff; --wa2: #f4a582; }
+[data-thema="papier"] { --wbg: #f6f1e7; --wtb: #2a2420; --wa1: #c8553d; --wa2: #3f7cac; }
+[data-thema="bos"] { --wbg: #1d2b22; --wtb: #f1f1e6; --wa1: #9bd18b; --wa2: #e9c46a; }
+[data-thema="zon"] { --wbg: #2a1626; --wtb: #fff; --wa1: #ffb199; --wa2: #ff7a9c; }
+[data-thema="oceaan"] { --wbg: #0f2533; --wtb: #e8f6fa; --wa1: #7fd6e0; --wa2: #ffd166; }
+[data-thema="aurora"] { --wbg: #16123a; --wtb: #fff; --wa1: #7be0a6; --wa2: #b39dff; }
+[data-stijl="kleurrijk"] .wg :is(.wk-nu, .wr-boog) { --wa1: #fff; }
+
+/* De klok is altijd zwevend: groot, zonder vlak. Zo past hij achter de bergen. */
+.wg.wg-klok { padding: 0 1cqw; background: none !important; border-color: transparent !important; box-shadow: none !important; --tekst: var(--kk, #fff); text-align: center; }
+.wg-klok .wk-tijd { display: block; font-family: "New York", "Iowan Old Style", Georgia, serif; font-size: 14cqw; font-weight: 600; line-height: .9; letter-spacing: -.02em; font-variant-numeric: lining-nums tabular-nums; }
+.wg-klok small { font-size: 2.2cqw; opacity: 1; margin-bottom: .4cqw; }
+
+/* Kalender */
+.wg-kalender { width: 15cqw; white-space: normal; }
+.wg-kalender b { display: block; margin-bottom: .5cqw; color: var(--wa1); font-size: 1.15cqw; }
+.wk-rooster { display: grid; grid-template-columns: repeat(7, 1fr); gap: .25cqw 0; text-align: center; font-size: .95cqw; font-weight: 700; }
+.wk-rooster i { font-style: normal; opacity: .55; font-size: .8cqw; }
+.wk-nu { display: grid; place-items: center; width: 1.6cqw; height: 1.6cqw; margin: auto; border-radius: 50%; background: var(--wa1); color: #111; }
+
+/* Systeem */
+.wg-systeem { display: flex; gap: 1.3cqw; }
+.wr { position: relative; display: grid; justify-items: center; gap: .4cqw; font-size: 1cqw; font-weight: 600; }
+.wr svg { width: 6cqw; height: 6cqw; rotate: -90deg; }
+.wr circle { fill: none; stroke-width: 8; }
+.wr-spoor { stroke: currentColor; opacity: .18; }
+.wr-boog { stroke: var(--wa1); stroke-linecap: round; transition: stroke-dashoffset 1.2s var(--ease-out); }
+.wr:nth-child(2) .wr-boog { stroke: var(--wa2); }
+.wr:nth-child(3) .wr-boog { stroke: currentColor; }
+.wr b { position: absolute; top: 3cqw; translate: 0 -50%; font-size: 1.3cqw; }
+
+/* Weer, notitie, aftellen */
+.wg-weer { display: flex; align-items: center; gap: 1cqw; }
+.wg-weer .ww-zon { width: 3.6cqw; height: 3.6cqw; border-radius: 50%; background: radial-gradient(circle, #ffe27a 45%, rgba(255,214,90,.0) 72%); box-shadow: 0 0 1.4cqw rgba(255,210,80,.6); }
+.wg-weer b { font-size: 3cqw; font-weight: 650; line-height: 1; }
+.wg-notitie { width: 15cqw; white-space: normal; font-size: 1.2cqw; }
+.wg-notitie b { color: var(--wa2); }
+.wg-aftellen { text-align: center; }
+.wg-aftellen b { display: block; font-size: 3.4cqw; line-height: 1; color: var(--wa1); }
+[data-stijl="kleurrijk"] .wg :is(.wg-notitie b, b) { color: inherit; }
+
+/* Er komen meer apps: een kaart die zachtjes fonkelt */
+.meer-komt { cursor: default; background: radial-gradient(circle at 12% 50%, rgba(123,47,247,.28), transparent 60%), var(--card); border-color: color-mix(in srgb, var(--purple-light) 45%, var(--line)); }
+.meer-komt:hover { translate: none; }
+.meer-titel { background: linear-gradient(100deg, #b79bff, #7b2ff7 45%, #4f8bff); -webkit-background-clip: text; background-clip: text; color: transparent; font-size: 1.6rem !important; }
+.meer-vonken { position: relative; flex: none; width: 3.8rem; height: 3.8rem; border-radius: 16px; background: linear-gradient(135deg, #5f0df2, #2d6bff); }
+.meer-vonken i { position: absolute; width: .9rem; height: .9rem; background: #fff; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: vonk 2.4s ease-in-out infinite; }
+.meer-vonken i:nth-child(1) { left: 22%; top: 24%; width: 1.4rem; height: 1.4rem; }
+.meer-vonken i:nth-child(2) { right: 16%; top: 16%; animation-delay: -.8s; }
+.meer-vonken i:nth-child(3) { right: 24%; bottom: 16%; width: .7rem; height: .7rem; animation-delay: -1.6s; }
+@keyframes vonk { 0%, 100% { opacity: .35; scale: .7; } 50% { opacity: 1; scale: 1; } }
+
+@media (max-width: 800px) {
+    .speel-widiko { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; padding: 1rem 1rem 1.4rem; }
+    .speel-widiko .mac, .wid-wps, .wid-paneel { grid-column: auto; grid-row: auto; } .speel-widiko .mac { order: 0; } .wid-wps { order: 1; } .wid-paneel { order: 3; }
+    .wid-wps { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 7.2rem; gap: .6rem; overflow-x: auto; margin: 0 -1rem; padding: 4px 1rem; scrollbar-width: none; }
+}
+@media (prefers-reduced-motion: reduce) { .meer-vonken i { animation: none; opacity: .9; } .wr-boog { transition: none; } }

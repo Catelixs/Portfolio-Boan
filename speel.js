@@ -306,4 +306,139 @@
     zetKlok(nu.x, nu.y); zetMasker(); zetKleur(nu.kleur);
     new IntersectionObserver(([m]) => { velZien = m.isIntersecting; speel(); }, { threshold: .2 }).observe(vel);
     new MutationObserver(() => { speel(); start(); }).observe(html, { attributes: true, attributeFilter: ['class'] });
+
+    // ── Widiko: zelf widgets op een bureaublad zetten ──────────
+    const wid = document.querySelector('.speel-widiko');
+    if (wid) {
+        const wsch = wid.querySelector('.wid-scherm'), wpBeeld = wsch.querySelector('.wid-wp');
+        const lagen = { achter: wsch.querySelector('.wid-achter'), voor: wsch.querySelector('.wid-voor') };
+        const aanUit = [...wid.querySelectorAll('[data-widget]')], stijlen = [...wid.querySelectorAll('[data-stijl]')].filter((k) => k.tagName === 'BUTTON');
+        const themas = [...wid.querySelectorAll('[data-thema]')].filter((k) => k.tagName === 'BUTTON'), wwps = [...wid.querySelectorAll('[data-wwp]')];
+        const diep = wid.querySelector('.schakel'), diepTekst = diep.querySelector('span');
+        const NAAM = { klok: 'Klok', kalender: 'Kalender', systeem: 'Systeem', weer: 'Weer', notitie: 'Notitie', aftellen: 'Aftellen' };
+        // Beginplek per widget; de klok staat per wallpaper op de mooiste plek achter de bergen.
+        const BEGIN = { kalender: [.13, .3], systeem: [.79, .83], weer: [.87, .2], notitie: [.17, .82], aftellen: [.5, .86] };
+        const KLOK = { matterhorn: [.5, .56, '#fff'], melkweg: [.5, .6, '#fff'], sneeuwberg: [.64, .3, '#fff'], 'sunrise-lake': [.56, .25, '#1d1535'] };
+        let wpNu = 'matterhorn';
+        const el = {};
+        const zet = (w, x, y) => { el[w].style.setProperty('--x', Math.min(.95, Math.max(.05, x)).toFixed(4)); el[w].style.setProperty('--y', Math.min(.94, Math.max(.1, y)).toFixed(4)); };
+        const MAANDEN = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
+        const kalender = () => {
+            const d = new Date(), j = d.getFullYear(), m = d.getMonth(), eerste = (new Date(j, m, 1).getDay() + 6) % 7, dagen = new Date(j, m + 1, 0).getDate();
+            let r = ['M', 'D', 'W', 'D', 'V', 'Z', 'Z'].map((x) => `<i>${x}</i>`).join('') + '<span></span>'.repeat(eerste);
+            for (let n = 1; n <= dagen; n++) r += n === d.getDate() ? `<span class="wk-nu">${n}</span>` : `<span>${n}</span>`;
+            return `<b>${MAANDEN[m][0].toUpperCase() + MAANDEN[m].slice(1)}</b><div class="wk-rooster">${r}</div>`;
+        };
+        const ring = (naam) => `<div class="wr"><svg viewBox="0 0 100 100"><circle class="wr-spoor" cx="50" cy="50" r="42"/><circle class="wr-boog" cx="50" cy="50" r="42" stroke-dasharray="264" stroke-dashoffset="264"/></svg><b>0%</b>${naam}</div>`;
+        const aftellen = () => {
+            const d = new Date(), kerst = new Date(d.getFullYear(), 11, 25);
+            if (d > kerst) kerst.setFullYear(d.getFullYear() + 1);
+            const n = Math.ceil((kerst - d) / 864e5);
+            return n <= 1 && d.getMonth() === 11 && d.getDate() >= 25 ? '<b>🎄</b>Fijne kerst' : `<b>${n}</b>${n === 1 ? 'dag' : 'dagen'} tot kerst`;
+        };
+        const INHOUD = {
+            klok: () => '<small class="wk-datum"></small><span class="wk-tijd"></span>',
+            kalender,
+            systeem: () => ring('Processor') + ring('Geheugen') + ring('Opslag'),
+            weer: () => '<span class="ww-zon"></span><span><b>14°</b><small>Zonnig</small></span>',
+            notitie: () => '<b>Niet vergeten</b><br>Je eigen widgets maken met Widiko ✦',
+            aftellen,
+        };
+        Object.keys(NAAM).forEach((w) => {
+            const d = document.createElement('div');
+            d.className = `wg wg-${w}`;
+            d.dataset.w = w;
+            d.innerHTML = INHOUD[w]();
+            d.setAttribute('aria-label', `Widget ${NAAM[w]}, sleep om te verplaatsen`);
+            el[w] = d;
+            if (BEGIN[w]) zet(w, ...BEGIN[w]);
+        });
+        const achterWg = new Set(['klok']);
+        let gekozen = 'klok';
+        const plaats = (w) => (achterWg.has(w) ? lagen.achter : lagen.voor).appendChild(el[w]);
+        const kiesWg = (w) => {
+            gekozen = w;
+            Object.values(el).forEach((d) => d.classList.toggle('gekozen', d.dataset.w === w));
+            diep.setAttribute('aria-checked', achterWg.has(w));
+            diepTekst.textContent = `${NAAM[w]} achter de bergen`;
+            diep.disabled = !el[w].isConnected;
+        };
+        const zetAan = (w, aan) => {
+            if (aan) { plaats(w); kiesWg(w); } else { el[w].remove(); if (gekozen === w) { const ander = Object.keys(el).find((k) => el[k].isConnected); if (ander) kiesWg(ander); else diep.disabled = true; } }
+            aanUit.find((k) => k.dataset.widget === w).setAttribute('aria-pressed', aan);
+        };
+        aanUit.forEach((k) => {
+            if (k.getAttribute('aria-pressed') === 'true') plaats(k.dataset.widget);
+            k.addEventListener('click', () => zetAan(k.dataset.widget, k.getAttribute('aria-pressed') !== 'true'));
+        });
+        kiesWg('klok');
+        diep.addEventListener('click', () => {
+            if (achterWg.has(gekozen)) achterWg.delete(gekozen); else achterWg.add(gekozen);
+            plaats(gekozen); kiesWg(gekozen);
+        });
+        const zetMaskerW = () => wsch.style.setProperty('--masker', `url("${new URL(`assets/apps/speel/masker-${wpNu}.webp?6`, location.href)}")`);
+        const zetKlokPlek = () => { const [x, y, kleur] = KLOK[wpNu]; zet('klok', x, y); el.klok.style.setProperty('--kk', kleur); };
+        zetMaskerW(); zetKlokPlek();
+
+        // Slepen, met de muis of een vinger
+        let sleep = null;
+        wsch.addEventListener('pointerdown', (e) => {
+            const d = e.target.closest('.wg');
+            if (!d) return;
+            const r = wsch.getBoundingClientRect(), b = d.getBoundingClientRect();
+            sleep = { d, r, dx: e.clientX - (b.left + b.width / 2), dy: e.clientY - (b.top + b.height / 2) };
+            d.setPointerCapture(e.pointerId);
+            d.classList.add('pakt');
+            kiesWg(d.dataset.w);
+            e.preventDefault();
+        });
+        wsch.addEventListener('pointermove', (e) => {
+            if (!sleep) return;
+            zet(sleep.d.dataset.w, (e.clientX - sleep.dx - sleep.r.left) / sleep.r.width, (e.clientY - sleep.dy - sleep.r.top) / sleep.r.height);
+        });
+        ['pointerup', 'pointercancel'].forEach((s) => wsch.addEventListener(s, () => { if (sleep) sleep.d.classList.remove('pakt'); sleep = null; }));
+
+        const zetStijl = (k) => { wsch.dataset.stijl = k.dataset.stijl; kies(stijlen, k); };
+        const zetThema = (k) => { wsch.dataset.thema = k.dataset.thema; kies(themas, k); };
+        stijlen.forEach((k) => k.addEventListener('click', () => zetStijl(k)));
+        themas.forEach((k) => k.addEventListener('click', () => zetThema(k)));
+        let wBeurt = 0;
+        wwps.forEach((k) => k.addEventListener('click', async () => {
+            if (k.dataset.wwp === wpNu) return;
+            const mijn = ++wBeurt;
+            kies(wwps, k);
+            const b = laad(`assets/apps/speel/${k.dataset.wwp}.jpg`), m = laad(`assets/apps/speel/masker-${k.dataset.wwp}.webp?6`);
+            wsch.classList.add('wissel');
+            await Promise.allSettled([b.decode(), m.decode(), new Promise((r) => setTimeout(r, 300))]);
+            if (mijn !== wBeurt) return;
+            wpNu = k.dataset.wwp;
+            wpBeeld.src = b.src;
+            zetMaskerW(); zetKlokPlek();
+            wsch.classList.remove('wissel');
+        }));
+        wid.querySelector('.verras').addEventListener('click', () => {
+            const ander = (l) => { const o = l.filter((k) => k.getAttribute('aria-pressed') !== 'true'); return o[Math.floor(Math.random() * o.length)]; };
+            zetStijl(ander(stijlen)); zetThema(ander(themas));
+        });
+
+        // Tijd en meters. Alleen bijwerken als het vak in beeld is.
+        let wZien = false, tik = 0;
+        const bij = () => {
+            const n = new Date();
+            el.klok.querySelector('.wk-tijd').textContent = `${String(n.getHours()).padStart(2, '0')}:${String(n.getMinutes()).padStart(2, '0')}`;
+            el.klok.querySelector('.wk-datum').textContent = n.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
+            wsch.querySelector('.mac-balk time').textContent = el.klok.querySelector('.wk-tijd').textContent;
+            el.systeem.querySelectorAll('.wr').forEach((r, i) => {
+                const oud = +r.dataset.v || [31, 58, 82][i];
+                const v = i === 2 ? oud : Math.round(Math.min(92, Math.max(8, oud + (Math.random() - .5) * 18)));
+                r.dataset.v = v;
+                r.querySelector('.wr-boog').style.strokeDashoffset = (264 * (1 - v / 100)).toFixed(1);
+                r.querySelector('b').textContent = `${v}%`;
+            });
+        };
+        bij();
+        const loop = () => { clearInterval(tik); if (wZien && !stil()) tik = setInterval(bij, 2500); };
+        new IntersectionObserver(([m]) => { wZien = m.isIntersecting; if (wZien) bij(); loop(); }, { threshold: .2 }).observe(wid);
+        new MutationObserver(loop).observe(html, { attributes: true, attributeFilter: ['class'] });
+    }
 })();
