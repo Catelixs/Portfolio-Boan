@@ -206,6 +206,8 @@
     const WP = {};
     Object.entries(plek).forEach(([k, [x, y, kleur = '#ffffff']]) => { WP[k] = { x, y, kleur, beeld: `assets/apps/speel/${k}.jpg`, film: `assets/apps/speel/${k}.mp4`, masker: `assets/apps/speel/masker-${k}.webp?6` }; });
     let zelfKleur = false, zetKleur;
+    // Werkt samen met Widiko: Velieko is de baas over de klok, Widiko volgt via deze haken.
+    const koppel = { positie() {}, uiterlijk() {}, wpStart() {}, wpKlaar() {}, losgelaten() {} };
     let velZien = false, nu = WP.matterhorn, doelWp = nu, beurt = 0, wachtFilm = false;
 
     const speel = () => {
@@ -217,6 +219,7 @@
     const zetKlok = (x, y) => {
         scherm.style.setProperty('--kx', Math.min(.96, Math.max(.04, x)).toFixed(4));
         scherm.style.setProperty('--ky', Math.min(.95, Math.max(.08, y)).toFixed(4));
+        koppel.positie();
     };
     const zetMasker = () => {
         scherm.style.setProperty('--masker', achter.getAttribute('aria-checked') === 'true' ? `url("${new URL(nu.masker, location.href)}")` : 'none');
@@ -227,6 +230,7 @@
         const mijn = ++beurt;
         doelWp = w;
         scherm.classList.add('klok-weg');
+        koppel.wpStart(w);
         const nieuw = new Image();
         nieuw.src = w.beeld;
         const m = laad(w.masker);
@@ -242,6 +246,7 @@
         zetKlok(w.x, w.y); zetMasker();
         if (!zelfKleur) zetKleur(w.kleur);
         scherm.classList.remove('klok-weg');
+        koppel.wpKlaar();
         video.pause();
         wachtFilm = true;
         if (weinig.matches) return; // dan blijft het een stilstaand beeld
@@ -279,6 +284,7 @@
         scherm.dataset.klok = klokSoort;
         scherm.querySelectorAll('.klok-laag, .klok-voor').forEach((x) => { x.hidden = klokSoort === 'uit'; });
         scherm.querySelector('time').textContent = t;
+        koppel.uiterlijk();
     };
     tijd(); setInterval(tijd, 5000);
     klokken.forEach((k) => k.addEventListener('click', () => { klokSoort = k.dataset.klok; kies(klokken, k); tijd(); }));
@@ -287,9 +293,10 @@
         scherm.style.setProperty('--kk', kleur);
         scherm.classList.toggle('klok-donker', kleur === '#1d1535');
         kies(kleuren, kleuren.find((k) => k.dataset.kleur === kleur));
+        koppel.uiterlijk();
     };
     kleuren.forEach((k) => k.addEventListener('click', () => { zelfKleur = true; zetKleur(k.dataset.kleur); }));
-    achter.addEventListener('click', () => { achter.setAttribute('aria-checked', achter.getAttribute('aria-checked') !== 'true'); zetMasker(); });
+    achter.addEventListener('click', () => { achter.setAttribute('aria-checked', achter.getAttribute('aria-checked') !== 'true'); zetMasker(); koppel.uiterlijk(); });
 
     // Slepen
     const klokje = scherm.querySelector('.klok-laag .klok');
@@ -301,9 +308,10 @@
         e.preventDefault();
     });
     klokje.addEventListener('pointermove', (e) => { if (pakt) zetKlok((e.clientX - pakt.dx - pakt.r.left) / pakt.r.width, (e.clientY - pakt.dy - pakt.r.top) / pakt.r.height); });
-    ['pointerup', 'pointercancel'].forEach((s) => klokje.addEventListener(s, () => { pakt = null; }));
+    ['pointerup', 'pointercancel'].forEach((s) => klokje.addEventListener(s, () => { if (pakt) koppel.losgelaten(); pakt = null; }));
 
     zetKlok(nu.x, nu.y); zetMasker(); zetKleur(nu.kleur);
+    const wpSleutel = (w) => Object.keys(WP).find((k) => WP[k] === w);
     new IntersectionObserver(([m]) => { velZien = m.isIntersecting; speel(); }, { threshold: .2 }).observe(vel);
     new MutationObserver(() => { speel(); start(); }).observe(html, { attributes: true, attributeFilter: ['class'] });
 
@@ -314,7 +322,10 @@
         const lagen = { achter: wsch.querySelector('.wid-achter'), voor: wsch.querySelector('.wid-voor') };
         const aanUit = [...wid.querySelectorAll('[data-widget]')], stijlen = [...wid.querySelectorAll('[data-stijl]')].filter((k) => k.tagName === 'BUTTON');
         const themas = [...wid.querySelectorAll('[data-thema]')].filter((k) => k.tagName === 'BUTTON'), wwps = [...wid.querySelectorAll('[data-wwp]')];
-        const diep = wid.querySelector('.schakel'), diepTekst = diep.querySelector('span');
+        const diep = wid.querySelector('.schakel:not(.samen)'), diepTekst = diep.querySelector('span');
+        const samenKnop = wid.querySelector('.schakel.samen'), balkNaam = wsch.querySelector('.mac-balk b');
+        // samen = de schakelaar; gekoppeld = de klok in beeld is echt die van Velieko (na het vervagen).
+        let samen = false, gekoppeld = false, samenBeurt = 0;
         const NAAM = { klok: 'Klok', kalender: 'Kalender', systeem: 'Systeem', weer: 'Weer', notitie: 'Notitie', aftellen: 'Aftellen' };
         // Beginplek per widget; de klok staat per wallpaper op de mooiste plek achter de bergen.
         const BEGIN = { kalender: [.13, .3], systeem: [.79, .83], weer: [.87, .2], notitie: [.17, .82], aftellen: [.5, .86] };
@@ -366,6 +377,7 @@
         const zetAan = (w, aan) => {
             if (aan) { plaats(w); kiesWg(w); } else { el[w].remove(); if (gekozen === w) { const ander = Object.keys(el).find((k) => el[k].isConnected); if (ander) kiesWg(ander); else diep.disabled = true; } }
             aanUit.find((k) => k.dataset.widget === w).setAttribute('aria-pressed', aan);
+            if (aan && gekoppeld) wijkStraks();
         };
         aanUit.forEach((k) => {
             if (k.getAttribute('aria-pressed') === 'true') plaats(k.dataset.widget);
@@ -373,11 +385,12 @@
         });
         kiesWg('klok');
         diep.addEventListener('click', () => {
+            if (gekoppeld && gekozen === 'klok') { achter.click(); return; } // Velieko beslist, en geeft het terug
             if (achterWg.has(gekozen)) achterWg.delete(gekozen); else achterWg.add(gekozen);
             plaats(gekozen); kiesWg(gekozen);
         });
         const zetMaskerW = () => wsch.style.setProperty('--masker', `url("${new URL(`assets/apps/speel/masker-${wpNu}.webp?6`, location.href)}")`);
-        const zetKlokPlek = () => { const [x, y, kleur] = KLOK[wpNu]; zet('klok', x, y); el.klok.style.setProperty('--kk', kleur); };
+        const zetKlokPlek = () => { if (gekoppeld) return; const [x, y, kleur] = KLOK[wpNu]; zet('klok', x, y); el.klok.style.setProperty('--kk', kleur); };
         zetMaskerW(); zetKlokPlek();
 
         // Slepen, met de muis of een vinger
@@ -394,27 +407,45 @@
         });
         wsch.addEventListener('pointermove', (e) => {
             if (!sleep) return;
-            zet(sleep.d.dataset.w, (e.clientX - sleep.dx - sleep.r.left) / sleep.r.width, (e.clientY - sleep.dy - sleep.r.top) / sleep.r.height);
+            const x = (e.clientX - sleep.dx - sleep.r.left) / sleep.r.width, y = (e.clientY - sleep.dy - sleep.r.top) / sleep.r.height;
+            if (gekoppeld && sleep.d === el.klok) zetKlok(x, y); // de klok van Velieko schuift in beide vakken mee
+            else zet(sleep.d.dataset.w, x, y);
         });
-        ['pointerup', 'pointercancel'].forEach((s) => wsch.addEventListener(s, () => { if (sleep) sleep.d.classList.remove('pakt'); sleep = null; }));
+        ['pointerup', 'pointercancel'].forEach((s) => wsch.addEventListener(s, () => { if (sleep) { sleep.d.classList.remove('pakt'); if (gekoppeld) wijk(); } sleep = null; }));
 
         const zetStijl = (k) => { wsch.dataset.stijl = k.dataset.stijl; kies(stijlen, k); };
         const zetThema = (k) => { wsch.dataset.thema = k.dataset.thema; kies(themas, k); };
         stijlen.forEach((k) => k.addEventListener('click', () => zetStijl(k)));
         themas.forEach((k) => k.addEventListener('click', () => zetThema(k)));
-        let wBeurt = 0;
-        wwps.forEach((k) => k.addEventListener('click', async () => {
-            if (k.dataset.wwp === wpNu) return;
+        // Het nieuwe beeld vloeit over het oude; de widgets doven even en komen terug.
+        let wBeurt = 0, wDoel = wpNu, wOver = null;
+        const wisselWp = async (sleutel) => {
+            if (sleutel === wDoel) return;
             const mijn = ++wBeurt;
-            kies(wwps, k);
-            const b = laad(`assets/apps/speel/${k.dataset.wwp}.jpg`), m = laad(`assets/apps/speel/masker-${k.dataset.wwp}.webp?6`);
+            wDoel = sleutel;
+            kies(wwps, wwps.find((k) => k.dataset.wwp === sleutel));
+            const b = laad(`assets/apps/speel/${sleutel}.jpg`), m = laad(`assets/apps/speel/masker-${sleutel}.webp?6`);
             wsch.classList.add('wissel');
             await Promise.allSettled([b.decode(), m.decode(), new Promise((r) => setTimeout(r, 300))]);
             if (mijn !== wBeurt) return;
-            wpNu = k.dataset.wwp;
+            if (wOver) wOver.remove();
+            wOver = Object.assign(wpBeeld.cloneNode(), { src: b.src, alt: '' });
+            wOver.setAttribute('aria-hidden', 'true');
+            wpBeeld.after(wOver);
+            await wOver.animate([{ opacity: 0 }, { opacity: 1 }], { duration: weinig.matches ? 1 : 550, easing: 'ease-in-out', fill: 'forwards' }).finished.catch(() => {});
+            if (mijn !== wBeurt) return;
+            wpNu = sleutel;
             wpBeeld.src = b.src;
+            await wpBeeld.decode().catch(() => {});
+            if (mijn !== wBeurt) return;
+            wOver.remove(); wOver = null;
             zetMaskerW(); zetKlokPlek();
             wsch.classList.remove('wissel');
+        };
+        wwps.forEach((k) => k.addEventListener('click', () => {
+            // Samen beslist Velieko; die zegt het via koppel.wpStart weer terug, zodat beide vakken tegelijk wisselen.
+            if (samen) vel.querySelector(`[data-wp="${k.dataset.wwp}"]`).click();
+            else wisselWp(k.dataset.wwp);
         }));
         wid.querySelector('.verras').addEventListener('click', () => {
             const ander = (l) => { const o = l.filter((k) => k.getAttribute('aria-pressed') !== 'true'); return o[Math.floor(Math.random() * o.length)]; };
@@ -425,9 +456,9 @@
         let wZien = false, tik = 0;
         const bij = () => {
             const n = new Date();
-            el.klok.querySelector('.wk-tijd').textContent = `${String(n.getHours()).padStart(2, '0')}:${String(n.getMinutes()).padStart(2, '0')}`;
+            if (!gekoppeld) el.klok.querySelector('.wk-tijd').textContent = `${String(n.getHours()).padStart(2, '0')}:${String(n.getMinutes()).padStart(2, '0')}`;
             el.klok.querySelector('.wk-datum').textContent = n.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
-            wsch.querySelector('.mac-balk time').textContent = el.klok.querySelector('.wk-tijd').textContent;
+            wsch.querySelector('.mac-balk time').textContent = `${String(n.getHours()).padStart(2, '0')}:${String(n.getMinutes()).padStart(2, '0')}`;
             el.systeem.querySelectorAll('.wr').forEach((r, i) => {
                 const oud = +r.dataset.v || [31, 58, 82][i];
                 const v = i === 2 ? oud : Math.round(Math.min(92, Math.max(8, oud + (Math.random() - .5) * 18)));
@@ -437,6 +468,100 @@
             });
         };
         bij();
+
+        // Samen met Velieko: de klok van Velieko wordt je klok-widget, en je widgets gaan opzij.
+        const wijk = () => {
+            if (!gekoppeld || !el.klok.isConnected || el.klok.hidden) return;
+            const r = wsch.getBoundingClientRect(), k = el.klok.getBoundingClientRect(), m = r.width * .015;
+            Object.entries(el).forEach(([w, d]) => {
+                if (w === 'klok' || !d.isConnected || (sleep && sleep.d === d)) return;
+                const b = d.getBoundingClientRect();
+                if (b.right < k.left - m || b.left > k.right + m || b.bottom < k.top - m || b.top > k.bottom + m) return;
+                const cx = (b.left + b.right) / 2 - r.left, cy = (b.top + b.bottom) / 2 - r.top, bw = b.width / 2, bh = b.height / 2;
+                const plekken = [
+                    [cx, k.top - m - bh - r.top], [cx, k.bottom + m + bh - r.top],
+                    [k.left - m - bw - r.left, cy], [k.right + m + bw - r.left, cy],
+                ].filter(([x, y]) => x - bw >= 0 && x + bw <= r.width && y - bh >= r.height * .07 && y + bh <= r.height)
+                    .sort((p, q) => Math.hypot(p[0] - cx, p[1] - cy) - Math.hypot(q[0] - cx, q[1] - cy));
+                if (!plekken.length) return;
+                d.classList.add('wijkt');
+                zet(w, plekken[0][0] / r.width, plekken[0][1] / r.height);
+                clearTimeout(d.wijkTimer);
+                d.wijkTimer = setTimeout(() => d.classList.remove('wijkt'), 700);
+            });
+        };
+        let wijkTimer = 0;
+        const wijkStraks = () => { clearTimeout(wijkTimer); wijkTimer = setTimeout(wijk, 120); };
+
+        // Alleen de twee getallen over; de plek zelf rekent CSS uit, net als bij Velieko.
+        koppel.positie = () => {
+            if (!gekoppeld) return;
+            wsch.style.setProperty('--kx', scherm.style.getPropertyValue('--kx'));
+            wsch.style.setProperty('--ky', scherm.style.getPropertyValue('--ky'));
+        };
+        let vorigeTijd = '';
+        koppel.uiterlijk = () => {
+            if (!gekoppeld) return;
+            const html2 = tijden[0].innerHTML, nieuweVorm = el.klok.dataset.vklok !== klokSoort;
+            if (html2 !== vorigeTijd || nieuweVorm) {
+                vorigeTijd = html2;
+                el.klok.dataset.vklok = klokSoort;
+                el.klok.querySelector('.wk-tijd').innerHTML = html2;
+            }
+            el.klok.hidden = klokSoort === 'uit';
+            el.klok.style.setProperty('--kk', scherm.style.getPropertyValue('--kk'));
+            const velAchter = achter.getAttribute('aria-checked') === 'true';
+            if (velAchter !== achterWg.has('klok')) {
+                if (velAchter) achterWg.add('klok'); else achterWg.delete('klok');
+                if (el.klok.isConnected) plaats('klok');
+                if (gekozen === 'klok') kiesWg('klok');
+            }
+            if (nieuweVorm) wijkStraks(); // een andere klok is groter of kleiner
+        };
+        koppel.wpStart = (w) => {
+            if (!gekoppeld) return;
+            wsch.classList.add('klok-weg');
+            wisselWp(wpSleutel(w));
+        };
+        koppel.wpKlaar = () => {
+            if (!gekoppeld) return;
+            koppel.positie();
+            wsch.classList.remove('klok-weg');
+            wijkStraks();
+        };
+        koppel.losgelaten = () => { if (gekoppeld) wijk(); };
+
+        // Aan of uit: de klok dooft, wisselt van eigenaar en komt rustig terug. Snel klikken kan geen kwaad.
+        const DOOF = weinig.matches ? 0 : 320;
+        samenKnop.addEventListener('click', () => {
+            samen = !samen;
+            const mijn = ++samenBeurt;
+            samenKnop.setAttribute('aria-checked', samen);
+            wsch.classList.add('klok-weg');
+            setTimeout(() => {
+                if (mijn !== samenBeurt) return;
+                gekoppeld = samen;
+                wsch.classList.toggle('samen', samen);
+                balkNaam.textContent = samen ? 'Widiko + Velieko' : 'Widiko';
+                if (samen) {
+                    if (!el.klok.isConnected) zetAan('klok', true);
+                    vorigeTijd = '';
+                    koppel.positie(); koppel.uiterlijk();
+                    const velWp = wpSleutel(doelWp);
+                    if (velWp !== wDoel) wisselWp(velWp);
+                } else {
+                    el.klok.hidden = false;
+                    delete el.klok.dataset.vklok;
+                    el.klok.innerHTML = INHOUD.klok();
+                    if (!achterWg.has('klok')) { achterWg.add('klok'); if (el.klok.isConnected) plaats('klok'); }
+                    if (gekozen === 'klok') kiesWg('klok');
+                    zetKlokPlek(); bij();
+                }
+                // Pas terug in beeld als Velieko niet zelf nog aan het wisselen is.
+                if (!scherm.classList.contains('klok-weg') || !samen) wsch.classList.remove('klok-weg');
+                if (samen) wijkStraks();
+            }, DOOF);
+        });
         const loop = () => { clearInterval(tik); if (wZien && !stil()) tik = setInterval(bij, 2500); };
         new IntersectionObserver(([m]) => { wZien = m.isIntersecting; if (wZien) bij(); loop(); }, { threshold: .2 }).observe(wid);
         new MutationObserver(loop).observe(html, { attributes: true, attributeFilter: ['class'] });
