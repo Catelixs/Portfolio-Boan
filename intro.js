@@ -224,6 +224,27 @@
         }
     }
 
+    // Terwijl de intro wacht op een klik, laadt de rest van de site alvast in de
+    // achtergrond: alle plaatjes die anders pas laden als je erheen scrolt. Zo is
+    // na "Doorgaan" alles er meteen. Een paar tegelijk, zodat de intro soepel blijft.
+    // Met databesparing aan slaan we dit over.
+    function laadAlvast() {
+        const zuinig = navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType || ''));
+        if (zuinig) return;
+        const rij = Array.from(document.querySelectorAll('img[loading="lazy"]'));
+        const volgende = () => {
+            const img = rij.shift();
+            if (!img) return;
+            if (img.complete && img.naturalWidth) { volgende(); return; }
+            img.addEventListener('load', volgende, { once: true });
+            img.addEventListener('error', volgende, { once: true });
+            img.loading = 'eager';
+        };
+        for (let i = 0; i < 4; i++) volgende();
+    }
+    if (document.readyState === 'complete') window.setTimeout(laadAlvast, 300);
+    else window.addEventListener('load', () => window.setTimeout(laadAlvast, 300), { once: true });
+
     // Laat het vangnet in de head-script weten dat dit script draait.
     html.dataset.introActief = '1';
 

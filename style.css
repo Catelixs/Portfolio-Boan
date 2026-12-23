@@ -448,6 +448,10 @@ body {
     /* Boven de subpagina van een app (10005), zodat hij daar zichtbaar blijft. */
     z-index: 10006;
     opacity: 0;
+    /* Plek via 'translate' (grafische kaart) in plaats van left/top. */
+    left: 0;
+    top: 0;
+    will-change: translate;
     transition: transform 0.15s ease, background 0.15s ease, border-color 0.3s ease, opacity 0.25s ease;
     transform: translate(-50%, -50%);
 }
@@ -475,6 +479,9 @@ body {
     pointer-events: none;
     z-index: 10006;
     opacity: 0;
+    left: 0;
+    top: 0;
+    will-change: translate;
     transform: translate(-50%, -50%);
     transition: background 0.3s ease, opacity 0.25s ease;
 }
@@ -511,13 +518,16 @@ html.cursor-actief:not(.is-idle):not(.is-stil):not(.cursor-buiten) .cursor-dot {
     position: fixed;
     top: 0;
     left: 0;
-    width: 0%;
+    width: 100%;
     height: 4px;
     background: var(--gradient-flow);
-    background-size: 300% 100%;
-    animation: gradientLoop 18s linear infinite;
+    /* Schalen in plaats van de breedte veranderen: dat doet de grafische kaart,
+       zonder dat de pagina opnieuw ingedeeld of getekend hoeft te worden. */
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    will-change: transform;
     z-index: 1001;
-    transition: width 0.1s ease-out;
+    transition: transform 0.1s ease-out;
     box-shadow: 0 2px 10px rgba(95, 13, 242, 0.4);
 }
 
@@ -788,16 +798,34 @@ html.cursor-actief:not(.is-idle):not(.is-stil):not(.cursor-buiten) .cursor-dot {
    Animated Banner
 ══════════════════════════════════════════ */
 .animated-banner {
-    background: var(--gradient-flow);
-    background-size: 300% 100%;
-    animation: gradientLoop 18s linear infinite;
     padding: 1.2rem 0;
     overflow: hidden;
     position: relative;
+    isolation: isolate;
     /* Horizontaal vegen is van het script, verticaal blijft de pagina scrollen */
     touch-action: pan-y;
     user-select: none;
     -webkit-user-select: none;
+}
+
+/* Het kleurverloop schuift als eigen laag (alleen transform). Eerder schoof de
+   achtergrond zelf, en dan moest de hele balk elk beeld opnieuw getekend worden. */
+.animated-banner::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: -1;
+    width: 300%;
+    background: var(--gradient-flow);
+    animation: bannerVerloop 18s linear infinite;
+    will-change: transform;
+}
+
+@keyframes bannerVerloop {
+    from { transform: translateX(0); }
+    to { transform: translateX(-66.6667%); }
 }
 
 .banner-track {
@@ -1540,10 +1568,12 @@ html[data-theme="dark"] .about-stack::before {
 
 .gallery-progress-bar {
     width: 100%;
-    height: 0%;
+    height: 100%;
     background: linear-gradient(180deg, var(--purple-light), var(--purple));
     border-radius: 2px;
-    transition: height 0.3s ease-out;
+    transform: scaleY(0);
+    transform-origin: 50% 0;
+    transition: transform 0.3s ease-out;
 }
 
 .gallery-grid {
@@ -1598,6 +1628,44 @@ html[data-theme="dark"] .about-stack::before {
 
 .gallery-item:hover {
     box-shadow: 0 12px 30px rgba(95, 13, 242, 0.15);
+}
+
+/* Bij hover een subtiele gloed in de kleur van de foto zelf (--gloed komt uit script.js). */
+/* Sfeerlicht (zoals bij YouTube): een vervaagde kopie van de foto erachter.
+   Het script zet hem op de plek van de foto waar je muis op staat. */
+.gallery.met-sfeer .gallery-grid {
+    position: relative;
+    z-index: 1;
+}
+
+.gallery-sfeer {
+    position: absolute;
+    z-index: 0;
+    object-fit: cover;
+    border-radius: 12px;
+    filter: blur(34px) saturate(1.4);
+    transform: scale(1.06) translateZ(0);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s ease;
+}
+
+.gallery-sfeer.aan {
+    opacity: 0.5;
+}
+
+html[data-theme="dark"] .gallery-sfeer.aan {
+    opacity: 0.8;
+}
+
+/* Met sfeerlicht geen paars waas en geen paarse schaduw: dan kloppen de kleuren. */
+.gallery.met-sfeer .gallery-item:hover::before,
+.gallery.met-sfeer .gallery-item:focus-visible::before {
+    background: transparent;
+}
+
+.gallery.met-sfeer .gallery-item:hover {
+    box-shadow: var(--card-shadow);
 }
 
 /* Het beeld komt bij hover heel rustig een stukje naar voren. Bij
@@ -3043,3 +3111,153 @@ html.naam-wacht .letter {
         display: none;
     }
 }
+
+/* ── Socials: één grote kaart voor GitHub (daar staan mijn apps), vier kleinere ernaast ── */
+.soc-intro { max-width: 640px; margin: -1.75rem 0 2.75rem; color: var(--text-soft); font-size: 1.05rem; }
+.soc-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(11rem, auto); gap: 1.25rem; max-width: 1040px; margin: 0 auto; }
+.soc-kaart { --merk: var(--purple-light); position: relative; display: flex; flex-direction: column; gap: .9rem; padding: 1.5rem; overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: var(--card); box-shadow: var(--card-shadow); color: var(--text); text-decoration: none; isolation: isolate; transition: translate .45s var(--ease-out), border-color .35s ease, box-shadow .45s var(--ease-out); }
+/* Een zachte gloed in de kleur van het merk, alleen bij aanwijzen. */
+.soc-kaart::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--merk) 22%, transparent), transparent 65%); opacity: 0; transition: opacity .45s ease; }
+.soc-kaart:hover, .soc-kaart:focus-within { translate: 0 -4px; border-color: color-mix(in srgb, var(--merk) 55%, var(--line)); box-shadow: 0 18px 40px -16px color-mix(in srgb, var(--merk) 55%, transparent); }
+.soc-kaart:hover::before, .soc-kaart:focus-within::before { opacity: 1; }
+.soc-kaart:has(.soc-link:focus-visible) { outline: 3px solid var(--purple-light); outline-offset: 3px; }
+.soc-link { color: inherit; text-decoration: none; outline: none; }
+/* De hele kaart is klikbaar via de naam; de kopieerknop ligt erboven. */
+.soc-link::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.soc-icoon { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 14px; background: linear-gradient(135deg, #5f0df2, #7b2ff7 55%, #2d6bff); color: #fff; box-shadow: 0 8px 20px -8px rgba(95, 13, 242, .6); transition: background .45s ease; }
+.soc-icoon svg { width: 1.45rem; height: 1.45rem; }
+.soc-kaart:hover .soc-icoon, .soc-kaart:focus-within .soc-icoon { background: var(--merk); }
+.soc-tekst strong { display: block; font-size: 1.2rem; letter-spacing: -.01em; }
+.soc-tekst small { color: var(--text-muted); font-size: .92rem; }
+.soc-wat { margin-top: auto; color: var(--text-soft); font-size: .95rem; }
+.soc-pijl { position: absolute; top: 1.35rem; right: 1.35rem; width: 1.3rem; height: 1.3rem; color: var(--text-muted); transition: translate .45s var(--ease-out), color .3s ease; }
+.soc-kaart:hover .soc-pijl, .soc-kaart:focus-within .soc-pijl { translate: 2px -2px; color: var(--merk); }
+.soc-youtube { --merk: #ff3b30; }
+.soc-instagram { --merk: #e1306c; }
+.soc-behance { --merk: #1769ff; }
+.soc-linkedin { --merk: #0a66c2; }
+.soc-github { --merk: #8b5cf6; }
+.soc-apps { display: flex; gap: .4rem; }
+.soc-apps img { width: 1.9rem; height: 1.9rem; border-radius: 8px; box-shadow: 0 4px 10px rgba(0, 0, 0, .2); transition: translate .45s var(--ease-out); }
+.soc-github:hover .soc-apps img, .soc-github:focus-within .soc-apps img { translate: 0 -2px; }
+.soc-github:hover .soc-apps img:nth-child(2) { transition-delay: .04s; }
+.soc-github:hover .soc-apps img:nth-child(3) { transition-delay: .08s; }
+.soc-github:hover .soc-apps img:nth-child(4) { transition-delay: .12s; }
+
+/* Instagram is de grote kaart: met een raster van mijn werk, zoals een profiel. */
+.soc-groot { grid-column: span 2; grid-row: span 2; gap: 1.1rem; padding: 1.6rem; color: #fff; border-color: rgba(225, 48, 108, .35); background: radial-gradient(circle at 100% 0%, rgba(214, 41, 118, .35), transparent 55%), radial-gradient(circle at 0% 100%, rgba(79, 91, 213, .35), transparent 55%), linear-gradient(150deg, #1a1024, #0c0b14); }
+.soc-groot::before { background: radial-gradient(circle at 50% 0%, rgba(250, 126, 30, .22), transparent 60%); }
+.soc-kop { display: flex; align-items: center; gap: .9rem; }
+.soc-groot .soc-icoon { background: linear-gradient(45deg, #feda75, #fa7e1e 25%, #d62976 55%, #962fbf 78%, #4f5bd5); box-shadow: 0 8px 22px -8px rgba(214, 41, 118, .8); }
+.soc-groot:hover .soc-icoon, .soc-groot:focus-within .soc-icoon { background: linear-gradient(45deg, #feda75, #fa7e1e 25%, #d62976 55%, #962fbf 78%, #4f5bd5); }
+.soc-groot .soc-tekst { flex: 1; min-width: 0; }
+.soc-groot .soc-tekst strong { font-size: 1.45rem; }
+.soc-groot .soc-tekst small { color: rgba(255, 255, 255, .6); }
+.soc-volg { flex: none; padding: .55rem 1.1rem; border-radius: 99px; background: #fff; color: #111; font-size: .92rem; font-weight: 700; transition: background .35s ease, color .35s ease; }
+.soc-groot:hover .soc-volg, .soc-groot:focus-within .soc-volg { background: linear-gradient(45deg, #fa7e1e, #d62976 50%, #962fbf); color: #fff; }
+.soc-feed { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; overflow: hidden; border-radius: 14px; }
+.soc-feed img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; transition: filter .5s ease; filter: saturate(.92); }
+.soc-groot:hover .soc-feed img, .soc-groot:focus-within .soc-feed img { filter: saturate(1.1) brightness(1.06); }
+.soc-groot .soc-wat { margin-top: 0; color: rgba(255, 255, 255, .78); }
+@media (max-width: 900px) {
+    .soc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; gap: 1rem; }
+    .soc-groot { grid-row: auto; }
+    .soc-kaart { padding: 1.2rem; min-height: 9.5rem; }
+    .soc-groot { padding: 1.2rem; }
+    .soc-volg { padding: .45rem .9rem; font-size: .85rem; }
+    .soc-intro { margin: -.8rem 0 1.8rem; font-size: 1rem; }
+}
+@media (max-width: 420px) {
+    .soc-tekst strong { font-size: 1.05rem; }
+    .soc-wat { font-size: .88rem; }
+    .soc-pijl { top: 1rem; right: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .soc-kaart, .soc-pijl, .soc-apps img, .soc-feed img, .soc-melding { transition: none; }
+
+    .soc-kaart:hover, .soc-kaart:focus-within { translate: none; }
+}
+
+/* Kopiëren: een klein knopje naast je naam, met een melding onderin. */
+.soc-kopieer { position: relative; z-index: 2; display: inline-grid; place-items: center; width: 1.7rem; height: 1.7rem; margin: -.2rem 0 -.2rem .3rem; padding: 0; vertical-align: middle; border: 0; border-radius: 8px; background: none; color: inherit; opacity: .6; cursor: pointer; transition: opacity .2s ease, background-color .2s ease; }
+.soc-kopieer svg { width: 1rem; height: 1rem; }
+.soc-kopieer:hover, .soc-kopieer:focus-visible { opacity: 1; background: color-mix(in srgb, var(--merk) 18%, transparent); }
+.soc-kopieer:focus-visible { outline: 2px solid var(--purple-light); outline-offset: 1px; }
+.soc-kopieer.gekopieerd { opacity: 1; color: #34c759; }
+.soc-melding { position: fixed; left: 50%; bottom: 1.5rem; z-index: 50; translate: -50% 1rem; margin: 0; padding: .7rem 1.2rem; border-radius: 99px; background: #15121f; color: #fff; font-size: .95rem; font-weight: 600; box-shadow: 0 12px 30px rgba(0, 0, 0, .35); opacity: 0; pointer-events: none; transition: opacity .25s ease, translate .35s var(--ease-out); }
+.soc-melding.is-zichtbaar { opacity: 1; translate: -50% 0; }
+.soc-tekst small { white-space: nowrap; }
+@media (max-width: 420px) {
+    .soc-kaart:not(.soc-groot) { padding: 1.1rem 1rem; }
+    .soc-kaart:not(.soc-groot) .soc-tekst small { font-size: .8rem; }
+    .soc-kopieer { width: 1.5rem; height: 1.5rem; margin-left: .15rem; }
+}
+@media (max-width: 350px) { .soc-grid { grid-template-columns: 1fr; } .soc-groot { grid-column: auto; } }
+@media (max-width: 420px) { .soc-volg { display: none; } }
+
+/* Reels: de korte video's van Instagram, als telefoonschermpjes naast elkaar. */
+.soc-reels { max-width: 1040px; margin: 4.5rem auto 0; }
+.soc-reels-kop { position: relative; z-index: 5; display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1.1rem; } /* boven het sfeerlicht */
+.soc-reels-kop h3 { font-size: 1.5rem; letter-spacing: -.02em; }
+.soc-reels-kop a { color: var(--purple); font-weight: 600; text-decoration: none; }
+html[data-theme="dark"] .soc-reels-kop a { color: var(--purple-light); }
+.soc-reels-kop a:hover { text-decoration: underline; }
+.soc-reels-rij { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; }
+/* De gloed neemt de kleur van de video over (--gloed wordt bijgewerkt in script.js). */
+.soc-reel { position: relative; z-index: 1; display: block; overflow: hidden; aspect-ratio: var(--vorm, 9 / 16); border-radius: 22px; background: #111; border: 1px solid var(--line); box-shadow: 0 10px 30px -18px rgb(0 0 0 / .45); transition: translate .45s var(--ease-out); }
+/* De omslag op een eigen laag onder de video: zo lekt er geen licht randje langs de ronde hoek. */
+.soc-reel::before { content: ''; position: absolute; inset: 0; background: var(--poster, none) center / cover no-repeat; }
+.soc-reel canvas { position: relative; display: block; width: 100%; height: 100%; background: center / cover no-repeat; }
+.soc-reel:hover, .soc-reel:focus-visible { translate: 0 -4px; }
+/* Sfeerlicht zoals bij YouTube: achter de kaart een uitvergrote, vervaagde kopie
+   van het beeld. Twee doekjes vloeien om en om in elkaar over. */
+.soc-reel-vak { position: relative; flex: none; }
+.soc-reel-sfeer { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; border-radius: 30px; filter: blur(28px) saturate(1.35); opacity: 0; transform: scale(1.08) translateZ(0); pointer-events: none; transition: opacity .25s linear; }
+.soc-reel-vak:not(:has(.speelt)) .soc-reel-sfeer { transition-duration: .7s; transition-timing-function: ease; } /* terug naar de omslag: even rustig als de kaart */
+.soc-reel-sfeer.aan { opacity: .28; }
+html[data-theme="dark"] .soc-reel-sfeer.aan { opacity: .75; }
+.soc-reel:focus-visible { outline: 3px solid var(--purple-light); outline-offset: 3px; }
+.soc-reel-naam { position: absolute; left: .7rem; bottom: .7rem; display: inline-flex; align-items: center; gap: .45rem; padding: .35rem .75rem .35rem .4rem; border-radius: 99px; background: rgba(12, 10, 22, .74); color: #fff; font-size: .85rem; font-weight: 600; }
+.soc-reel-naam img { width: 1.4rem; height: 1.4rem; border-radius: 6px; }
+.soc-reel.is-liggend { grid-column: span 2; align-self: center; }
+@media (max-width: 900px) {
+    .soc-reels { margin-top: 2.2rem; }
+    /* Op een telefoon schuif je er met je duim langs. */
+    .soc-reels-rij { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 42%; gap: .8rem; overflow-x: auto; margin: 0 -1.5rem; padding: 4px 1.5rem 8px; scroll-snap-type: x mandatory; scroll-padding: 0 1.5rem; scrollbar-width: none; }
+    .soc-reels-rij::-webkit-scrollbar { display: none; }
+    .soc-reel { scroll-snap-align: start; border-radius: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .soc-reel { transition: none; } .soc-reel:hover { translate: none; } }
+/* Als band: de reels schuiven rustig opzij en lopen rond. Randen lopen zacht uit. */
+.soc-reels-rij.is-band { display: block; overflow: hidden; overflow: clip; margin: -100px -12px -120px; padding: 100px 12px 120px; scroll-snap-type: none; touch-action: pan-y; cursor: grab; -webkit-user-select: none; user-select: none; position: relative; }
+/* Zacht in- en uitlopen aan de randen met twee vaste kleurverlopen (een masker over
+   de bewegende band moest de browser elk beeld opnieuw rekenen). */
+.soc-reels-rij.is-band::before, .soc-reels-rij.is-band::after { content: ''; position: absolute; top: 0; bottom: 0; z-index: 3; width: 9%; pointer-events: none; }
+.soc-reels-rij.is-band::before { left: 0; background: linear-gradient(90deg, var(--bg), transparent); }
+.soc-reels-rij.is-band::after { right: 0; background: linear-gradient(270deg, var(--bg), transparent); }
+.soc-reels-rij.is-band.is-slepen { cursor: grabbing; }
+.soc-reels-band { position: relative; display: flex; align-items: center; gap: 2rem; width: max-content; will-change: transform; padding: 100px 0 120px; margin: -100px 0 -120px; }
+/* Allemaal even hoog; de breedte volgt uit de vorm van de video. */
+.is-band .soc-reel { flex: none; height: 462px; width: auto; -webkit-user-drag: none; }
+.is-band .soc-reel img { -webkit-user-drag: none; pointer-events: none; }
+.is-slepen .soc-reel { pointer-events: none; }
+/* Alleen de reel die speelt toont de video; de rest laat zijn omslag zien. */
+.is-band .soc-reel canvas { opacity: 0; transition: opacity .7s ease; }
+.is-band .soc-reel.speelt canvas { opacity: 1; }
+@media (max-width: 900px) {
+    .soc-reels-rij.is-band { margin: -80px -1.5rem -100px; padding: 80px 0 100px; overflow: hidden; overflow: clip; }
+    .soc-reels-band { gap: .8rem; }
+    .is-band .soc-reel { height: min(74.7vw, 391px); }
+}
+
+/* ── Zuinige stand: een klein bericht onderaan ── */
+.zuinig-melding { position: fixed; left: 50%; bottom: max(1.2rem, env(safe-area-inset-bottom)); z-index: 10020; display: flex; align-items: center; gap: .9rem; width: max-content; max-width: min(92vw, 560px); box-sizing: border-box; padding: .65rem .7rem .65rem 1.1rem; border-radius: 16px; background: rgba(18, 14, 30, .92); color: #f3f0ff; font-size: .9rem; line-height: 1.35; box-shadow: 0 14px 40px -14px rgba(0, 0, 0, .6), 0 0 0 1px rgba(139, 92, 246, .35); opacity: 0; transform: translate(-50%, 14px); transition: opacity .45s ease, transform .45s var(--ease-out); pointer-events: none; }
+.zuinig-melding.is-zichtbaar { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.zuinig-melding button { flex: none; padding: .45rem .8rem; border: 0; border-radius: 10px; background: rgba(139, 92, 246, .25); color: #fff; font: inherit; font-weight: 600; cursor: pointer; transition: background-color .25s; }
+.zuinig-melding button:hover, .zuinig-melding button:focus-visible { background: rgba(139, 92, 246, .45); }
+.zuinig-melding button:focus-visible { outline: 2px solid var(--purple-light); outline-offset: 2px; }
+@media (max-width: 480px) { .zuinig-melding { font-size: .82rem; gap: .6rem; } }
+.animated-banner.buiten-beeld::before { animation-play-state: paused; }
+html.is-zuinig .zuinig-stil,
+html.is-zuinig .zuinig-stil::before,
+html.is-zuinig .zuinig-stil::after { animation-play-state: paused !important; }

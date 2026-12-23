@@ -340,7 +340,19 @@ html[data-theme="light"] .app-kaart::after {
     color: var(--white);
     background: linear-gradient(135deg, #5f0df2, #7b2ff7 55%, #2d6bff);
     border-radius: 999px;
-    box-shadow: 0 0 0 0 rgba(123, 47, 247, 0.5);
+    position: relative;
+}
+
+/* De zachte ademring: een eigen laag die groeit en vervaagt (alleen transform en
+   opacity), in plaats van een schaduw die elk beeld opnieuw getekend wordt. */
+.app-binnenkort::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 0 0 2px rgba(123, 47, 247, 0.55);
+    opacity: 0;
+    pointer-events: none;
     animation: appBinnenkortAdem 2.8s ease-in-out infinite;
 }
 
@@ -354,8 +366,8 @@ html[data-theme="light"] .app-kaart::after {
 }
 
 @keyframes appBinnenkortAdem {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(123, 47, 247, 0.45); }
-    50%      { box-shadow: 0 0 0 6px rgba(123, 47, 247, 0); }
+    0%   { opacity: 0.9; transform: scale(1); }
+    60%, 100% { opacity: 0; transform: scale(1.12, 1.45); }
 }
 
 @keyframes appBinnenkortPink {
@@ -947,3 +959,77 @@ html[data-theme="light"] .app-kaart:not(.app-kaart--mysterie):not(:hover) {
 html[data-theme="light"] .app-pagina-los a { color: var(--purple); }
 .apps-intro a { color: var(--purple-light); font-weight: 650; text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--purple-light) 45%, transparent); }
 html[data-theme="light"] .apps-intro a { color: var(--purple); }
+
+/* ── De app-pagina als productpagina: groot beeld, hoogtepunten, en onderaan nog een keer de knop ── */
+.app-pagina-paneel { width: min(1040px, 100%); }
+.app-pagina-inhoud { padding: 2.5rem 3rem 3rem; }
+
+/* Het grote beeld bovenaan */
+.ap-held { position: relative; margin: 0 0 2rem; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--media-bg); box-shadow: 0 24px 60px -18px rgba(95, 13, 242, .45); }
+.ap-held .ap-beeld { border: 0; border-radius: 0; box-shadow: none; }
+.ap-held--film canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: center / cover no-repeat; }
+.ap-held figcaption { position: absolute; left: 1rem; bottom: 1rem; display: inline-flex; align-items: center; gap: .5rem; padding: .4rem .85rem; border-radius: 99px; background: rgba(10, 8, 20, .55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #fff; font-size: .85rem; font-weight: 600; }
+.ap-held figcaption i { width: .5rem; height: .5rem; border-radius: 50%; background: #ff5a5f; box-shadow: 0 0 0 3px rgba(255, 90, 95, .25); }
+
+/* Een screenshot die je kunt vergroten */
+.ap-beeld { display: block; width: 100%; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--media-bg); box-shadow: var(--card-shadow); cursor: zoom-in; font: inherit; transition: transform .45s var(--ease-out), box-shadow .45s var(--ease-out); }
+.ap-beeld img { display: block; width: 100%; height: auto; }
+.ap-hoog .ap-beeld:hover { transform: translateY(-3px); box-shadow: 0 18px 40px -14px rgba(95, 13, 242, .4); }
+.ap-beeld:focus-visible { outline: 3px solid var(--purple-light); outline-offset: 3px; }
+.ap-staand { width: auto; max-width: 17rem; margin-inline: auto; }
+
+/* Knop naar het speelvak */
+.ap-probeer { display: inline-flex; align-items: center; gap: .45rem; padding: .95rem 1.5rem; border: 2px solid var(--chip-line); border-radius: 999px; background: var(--card); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; transition: border-color .25s ease, color .25s ease, transform .25s var(--ease-out); }
+.ap-probeer:hover, .ap-probeer:focus-visible { border-color: var(--purple); color: var(--purple); transform: translateY(-2px); }
+html[data-theme="dark"] .ap-probeer:hover, html[data-theme="dark"] .ap-probeer:focus-visible { color: var(--purple-light); border-color: var(--purple-light); }
+
+/* Hoogtepunten: beeld en tekst om en om */
+.ap-hoogtepunten { display: grid; gap: 3.2rem; margin: 3rem 0 3.2rem; padding-top: 3rem; border-top: 1px solid var(--line); }
+.ap-hoog { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: center; gap: 2.4rem; }
+.ap-hoog:nth-child(even) .ap-hoog-beeld { order: 2; }
+.app-pagina-inhoud .ap-hoog h4 { margin-bottom: .6rem; font-size: 1.5rem; line-height: 1.2; letter-spacing: -.02em; }
+.ap-hoog p { color: var(--text-soft); font-size: 1.02rem; line-height: 1.6; }
+
+/* Zelfgemaakte beelden */
+.ap-maak { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--card-shadow); }
+.ap-klok { container-type: inline-size; aspect-ratio: 16 / 9; background: #000; }
+.ap-klok img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ap-klok-laag { position: absolute; inset: 0; -webkit-mask: url("assets/apps/speel/masker-matterhorn.webp?6") center / cover no-repeat; mask: url("assets/apps/speel/masker-matterhorn.webp?6") center / cover no-repeat; }
+.ap-klok b { position: absolute; left: 50%; top: 64%; translate: -50% -50%; color: #fff; font-size: 19cqw; font-weight: 750; line-height: .95; letter-spacing: -.045em; font-variant-numeric: tabular-nums; white-space: nowrap; text-shadow: 0 0 .5cqw rgba(10, 6, 30, .55), 0 0 2.4cqw rgba(10, 6, 30, .55); }
+.ap-klok small { position: absolute; left: 50%; top: 39%; translate: -50% 0; color: #fff; font-size: max(2.5cqw, .75rem); font-weight: 600; white-space: nowrap; text-shadow: 0 0 1.6cqw rgba(10, 6, 30, .6); }
+.ap-cursors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; padding: 1.6rem; aspect-ratio: 16 / 10; align-content: center; background: radial-gradient(circle at 30% 20%, rgba(139, 92, 246, .35), transparent 60%), linear-gradient(140deg, #1a1030, #0d0b18); }
+.ap-cursors img { width: 100%; max-width: 7rem; margin: auto; aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 8px 16px rgba(0, 0, 0, .45)); }
+
+/* De lijst: alles wat het kan, in twee kolommen */
+.app-pagina-lijst { grid-template-columns: 1fr 1fr; gap: .8rem 2rem; }
+
+/* Onderaan nog een keer de knop */
+.ap-slot { display: flex; align-items: center; gap: 1.2rem; margin: 2.4rem 0 1.4rem; padding: 1.3rem 1.4rem; border: 1px solid color-mix(in srgb, var(--purple-light) 40%, var(--line)); border-radius: 20px; background: radial-gradient(circle at 0% 50%, rgba(123, 47, 247, .2), transparent 55%), var(--card); }
+.ap-slot > img { flex: none; width: 3.6rem; height: 3.6rem; border-radius: 14px; }
+.ap-slot > div { flex: 1; min-width: 0; }
+.ap-slot strong { display: block; font-size: 1.25rem; letter-spacing: -.01em; }
+.ap-slot span { color: var(--text-muted); font-size: .95rem; }
+.ap-slot .app-download { flex: none; }
+
+/* Groot bekijken */
+.ap-zoom { position: fixed; inset: 0; z-index: 3; display: grid; place-items: center; padding: 2.5rem; background: rgba(4, 4, 10, .88); cursor: zoom-out; opacity: 0; transition: opacity .22s ease; }
+.ap-zoom.is-open { opacity: 1; }
+.ap-zoom[hidden] { display: none; }
+.ap-zoom img { max-width: 100%; max-height: 100%; border-radius: 12px; box-shadow: 0 30px 80px rgba(0, 0, 0, .6); scale: .97; transition: scale .3s var(--ease-out); }
+.ap-zoom.is-open img { scale: 1; }
+
+@media (max-width: 800px) {
+    .app-pagina-inhoud { padding: 1.75rem 1.25rem 2rem; }
+    .ap-held { margin-bottom: 1.5rem; border-radius: 14px; }
+    .ap-hoogtepunten { gap: 2.4rem; margin: 2.2rem 0; padding-top: 2.2rem; }
+    .ap-hoog { grid-template-columns: 1fr; gap: 1.1rem; }
+    .ap-hoog:nth-child(even) .ap-hoog-beeld { order: 0; }
+    .app-pagina-inhoud .ap-hoog h4 { font-size: 1.3rem; }
+    .app-pagina-lijst { grid-template-columns: 1fr; }
+    .ap-slot { flex-wrap: wrap; }
+    .ap-slot .app-download { width: 100%; justify-content: center; }
+    .ap-zoom { padding: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ap-beeld, .ap-probeer, .ap-zoom, .ap-zoom img { transition: none; }
+}

@@ -65,7 +65,7 @@ function updateScrollProgress() {
     const scrollTop = window.scrollY;
     const docHeight = document.documentElement.scrollHeight - window.innerHeight;
     const scrollPercent = (scrollTop / docHeight) * 100;
-    scrollProgress.style.width = scrollPercent + '%';
+    scrollProgress.style.transform = `scaleX(${Math.min(1, Math.max(0, scrollPercent / 100))})`;
 }
 
 // ═══════════════════════════════════════════
@@ -97,7 +97,7 @@ function updateGalleryProgress() {
         const range = startProgress - endProgress;
         const current = galleryTop;
         const progress = Math.min(100, Math.max(0, ((startProgress - current) / range) * 100));
-        galleryProgressBar.style.height = progress + '%';
+        galleryProgressBar.style.transform = `scaleY(${progress / 100})`;
     } else {
         galleryProgressContainer.classList.remove('visible');
     }
@@ -143,15 +143,13 @@ function animateCursor() {
     if (Math.abs(dx) < 0.15 && Math.abs(dy) < 0.15) {
         cursorX = mouseX;
         cursorY = mouseY;
-        cursor.style.left = cursorX + 'px';
-        cursor.style.top = cursorY + 'px';
+        cursor.style.translate = `${cursorX}px ${cursorY}px`;
         return;
     }
 
     cursorX += dx * 0.15;
     cursorY += dy * 0.15;
-    cursor.style.left = cursorX + 'px';
-    cursor.style.top = cursorY + 'px';
+    cursor.style.translate = `${cursorX}px ${cursorY}px`;
     cursorLoop = requestAnimationFrame(animateCursor);
 }
 
@@ -190,15 +188,13 @@ document.addEventListener('mousemove', (e) => {
     document.documentElement.classList.add('cursor-actief');
 
     // Small dot follows instantly
-    cursorDot.style.left = mouseX + 'px';
-    cursorDot.style.top = mouseY + 'px';
+    cursorDot.style.translate = `${mouseX}px ${mouseY}px`;
 
     if (!cursorGeplaatst) {
         cursorGeplaatst = true;
         cursorX = mouseX;
         cursorY = mouseY;
-        cursor.style.left = cursorX + 'px';
-        cursor.style.top = cursorY + 'px';
+        cursor.style.translate = `${cursorX}px ${cursorY}px`;
     }
     startCursorLoop();
 });
@@ -252,7 +248,7 @@ if ('IntersectionObserver' in window) {
     const beeldKijker = new IntersectionObserver((meldingen) => {
         meldingen.forEach((m) => m.target.classList.toggle('buiten-beeld', !m.isIntersecting));
     }, { rootMargin: '300px 0px' });
-    document.querySelectorAll('main section').forEach((deel) => beeldKijker.observe(deel));
+    document.querySelectorAll('main section, .animated-banner').forEach((deel) => beeldKijker.observe(deel));
 }
 
 // ═══════════════════════════════════════════
@@ -1862,4 +1858,560 @@ if (banner && bannerTrack && bannerTrack.getAnimations) {
     });
 
     layout();
+})();
+// ── Socials: je naam op een platform kopiëren met één tik ──
+(() => {
+    const melding = document.querySelector('.soc-melding');
+    const knoppen = document.querySelectorAll('.soc-kopieer');
+    if (!melding || !knoppen.length) return;
+    const VINK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    let weg = 0;
+
+    // Werkt de klembordfunctie niet (oude browser), dan via een verborgen tekstvak.
+    const kopieer = async (tekst) => {
+        try { await navigator.clipboard.writeText(tekst); return true; } catch { /* hieronder verder */ }
+        const vak = Object.assign(document.createElement('textarea'), { value: tekst });
+        vak.setAttribute('readonly', '');
+        vak.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+        document.body.appendChild(vak);
+        vak.select();
+        let gelukt = false;
+        try { gelukt = document.execCommand('copy'); } catch { gelukt = false; }
+        vak.remove();
+        return gelukt;
+    };
+
+    knoppen.forEach((knop) => {
+        const icoon = knop.innerHTML;
+        knop.addEventListener('click', async () => {
+            const tekst = knop.dataset.kopieer;
+            const gelukt = await kopieer(tekst);
+            melding.textContent = gelukt ? `Gekopieerd: ${tekst.replace(/^https:\/\/(www\.)?/, '')}` : 'Kopiëren lukte niet';
+            melding.classList.add('is-zichtbaar');
+            if (gelukt) {
+                knop.classList.add('gekopieerd');
+                knop.innerHTML = VINK;
+                window.setTimeout(() => { knop.classList.remove('gekopieerd'); knop.innerHTML = icoon; }, 1600);
+            }
+            window.clearTimeout(weg);
+            weg = window.setTimeout(() => melding.classList.remove('is-zichtbaar'), 2000);
+        });
+    });
+})();
+
+// ── Reels: een band die rustig opzij schuift en rondloopt ──
+// De video's spelen alleen als ze in beeld zijn, zonder geluid, op een canvas
+// (zodat browsers als Opera er geen eigen knoppen overheen zetten).
+// Muis erop of toetsenbord: de band remt zacht af. Slepen of vegen mag ook.
+(() => {
+    const rij = document.querySelector('.soc-reels-rij');
+    if (!rij) return;
+    const html = document.documentElement;
+    const rustig = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (navigator.connection && navigator.connection.saveData) return; // dan blijven de stille beelden staan
+
+    const origineel = [...rij.querySelectorAll('.soc-reel')];
+    const films = new Map(); // bron -> { video, doeken: [{ doek, pen, kloon }] }
+    const doekVan = (doek, kloon) => {
+        const bron = doek.dataset.film;
+        if (!films.has(bron)) films.set(bron, { bron, video: null, doeken: [] });
+        films.get(bron).doeken.push({ doek, pen: null, kloon, x: 0, w: 0 });
+    };
+    origineel.forEach((r) => r.querySelectorAll('canvas[data-film]').forEach((d) => doekVan(d, false)));
+    // Elke kaart krijgt de vorm van zijn video: staand (9:16) of liggend (16:9).
+    origineel.forEach((r) => {
+        const d = r.querySelector('canvas');
+        if (!d) return;
+        r.style.setProperty('--vorm', `${d.width} / ${d.height}`);
+        // De omslag hoort op de kaart zelf, zodat hij blijft staan als de video wegvaagt.
+        r.style.setProperty('--poster', d.style.backgroundImage);
+        r.classList.toggle('is-liggend', d.width > d.height);
+    });
+
+    let zien = false;
+    const mag = () => zien && !html.classList.contains('is-stil') && !html.classList.contains('is-idle') && !html.classList.contains('is-zuinig') && !document.hidden;
+    const beweegt = () => mag() && !rustig.matches;
+
+    // ── De band (alleen als bewegen mag) ──
+    const SNELHEID = 15; // px per seconde: rustig
+    let band = null, setBreedte = 0, pos = 0, snel = 0, raf = 0, laatst = 0;
+    let boven = false, focus = false, focusDoel = null, sleep = null, verbergKlik = false;
+    const wrap = (p) => (setBreedte > 0 ? ((p % setBreedte) + setBreedte) % setBreedte : p);
+    const inBeeld = (d) => !band || (d.x - pos + d.w > 0 && d.x - pos < rij.clientWidth);
+    const zet = () => {
+        if (!band) return;
+        if (!focus && !sleep) pos = wrap(pos);
+        band.style.transform = `translate3d(${(-pos).toFixed(2)}px,0,0)`;
+    };
+    // Elke kaart krijgt een eigen vak met een eigen gloedlaag erachter. Die laag
+    // beweegt niet; alleen zijn kleur verandert rustig als de video speelt.
+    const inVak = (kaart) => {
+        const vak = document.createElement('div');
+        vak.className = 'soc-reel-vak';
+        const d = kaart.querySelector('canvas');
+        const liggend = d && d.width > d.height;
+        vak.sfeer = [0, 1].map(() => {
+            const c = document.createElement('canvas');
+            c.className = 'soc-reel-sfeer';
+            c.width = liggend ? 48 : 27;
+            c.height = liggend ? 27 : 48;
+            c.setAttribute('aria-hidden', 'true');
+            return c;
+        });
+        vak.beurt = 0;
+        vak.append(...vak.sfeer, kaart);
+        const f = d && films.get(d.dataset.film);
+        if (f && f.poster && f.poster.complete && f.poster.naturalWidth) sfeerTeken(vak, f.poster);
+        return vak;
+    };
+    const maakKloon = (r) => {
+        const k = r.cloneNode(true);
+        k.classList.add('is-kloon');
+        k.setAttribute('aria-hidden', 'true');
+        k.tabIndex = -1;
+        k.querySelectorAll('canvas[data-film]').forEach((d) => doekVan(d, true));
+        return k;
+    };
+    const meet = () => {
+        const oud = setBreedte;
+        const kaarten = band.querySelectorAll('.soc-reel');
+        const a = kaarten[0].getBoundingClientRect().left;
+        setBreedte = kaarten[origineel.length].getBoundingClientRect().left - a;
+        // genoeg kopieën zodat er nooit een gat valt
+        while (band.scrollWidth < rij.clientWidth + setBreedte * 2) origineel.forEach((r) => band.appendChild(inVak(maakKloon(r))));
+        films.forEach((f) => f.doeken.forEach((d) => { d.x = d.doek.getBoundingClientRect().left - a; d.w = d.doek.offsetWidth; }));
+        if (oud > 0 && setBreedte > 0) pos = pos / oud * setBreedte;
+        zet();
+    };
+    const bouwBand = () => {
+        band = document.createElement('div');
+        band.className = 'soc-reels-band';
+        origineel.forEach((r) => { band.appendChild(inVak(r)); r.draggable = false; });
+        origineel.forEach((r) => band.appendChild(inVak(maakKloon(r))));
+        rij.appendChild(band);
+        rij.classList.add('is-band');
+        meet();
+    };
+
+    const stap = (t) => {
+        raf = 0;
+        const dt = laatst ? Math.min(0.05, (t - laatst) / 1000) : 0;
+        laatst = t;
+        if (!sleep) {
+            if (focusDoel !== null) {
+                pos += (focusDoel - pos) * (1 - Math.exp(-dt * 9));
+                snel = 0;
+            } else {
+                if (boven && !rij.matches(':hover')) boven = false; // muis weg zonder 'leave' (bv. na een sprong in de pagina)
+                const doel = boven || focus ? 0 : SNELHEID;
+                snel += (doel - snel) * (1 - Math.exp(-dt * 2.6));
+                pos += snel * dt;
+            }
+            zet();
+        }
+        if (t - laatstGekozen > 250) kies(); // vier keer per seconde is genoeg
+        if (beweegt()) raf = requestAnimationFrame(stap);
+        else laatst = 0;
+    };
+    const start = () => { if (band && !raf && beweegt()) raf = requestAnimationFrame(stap); };
+
+    // ── Sfeerlicht (zoals 'ambient' bij YouTube) ──
+    // Achter elke kaart ligt een piepkleine kopie van het beeld (27×48), flink
+    // uitvergroot en vervaagd. Zo straalt de video zijn eigen kleuren uit: links
+    // andere dan rechts. Het licht is vooraf gemaakt: per video een strookje
+    // met vier piepkleine beeldjes per seconde (X-sfeer.jpg). Tijdens het spelen
+    // pakken we het beeldje dat bij dit moment hoort, een tikje vooruit, zodat
+    // de zachte overgang precies tegelijk met de video klaar is. Geen vertraging
+    // en niets wordt uit de video teruggelezen.
+    const SFEER_PER_SEC = 4, SFEER_KOL = 10, SFEER_VOORUIT = 0.12;
+    const sfeerTeken = (vak, bron, vlak) => {
+        if (!vak || !vak.sfeer) return;
+        const volgende = vak.sfeer[vak.beurt ^ 1];
+        try {
+            const pen = volgende.getContext('2d');
+            pen.imageSmoothingQuality = 'high';
+            if (vlak) pen.drawImage(bron, vlak[0], vlak[1], vlak[2], vlak[3], 0, 0, volgende.width, volgende.height);
+            else pen.drawImage(bron, 0, 0, volgende.width, volgende.height);
+        } catch { return; }
+        vak.beurt ^= 1;
+        vak.sfeer[vak.beurt].classList.add('aan');
+        vak.sfeer[vak.beurt ^ 1].classList.remove('aan');
+    };
+    const vakVan = (d) => d.vak || (d.vak = d.doek.closest('.soc-reel-vak'));
+    const sfeerVolg = (f) => {
+        const v = f.video, st = f.strook;
+        if (!st || !st.naturalWidth || !v.duration) return false;
+        const cw = st.naturalWidth / SFEER_KOL;
+        const ch = cw * f.doeken[0].doek.height / f.doeken[0].doek.width;
+        const max = Math.min(Math.floor(v.duration * SFEER_PER_SEC), SFEER_KOL * Math.round(st.naturalHeight / ch) - 1);
+        const i = Math.max(0, Math.min(max, Math.round((v.currentTime + SFEER_VOORUIT) * SFEER_PER_SEC)));
+        if (i === f.sfeerIdx) return true;
+        f.sfeerIdx = i;
+        const vlak = [(i % SFEER_KOL) * cw, Math.floor(i / SFEER_KOL) * ch, cw, ch];
+        f.doeken.forEach((d) => { if (inBeeld(d)) sfeerTeken(vakVan(d), st, vlak); });
+        return true;
+    };
+    const sfeerRust = (f) => { // video stopt: het licht gaat mee terug naar de omslag
+        f.sfeerIdx = -1;
+        if (f.poster && f.poster.naturalWidth) f.doeken.forEach((d) => sfeerTeken(vakVan(d), f.poster));
+    };
+    // Meteen sfeerlicht uit de omslag, ook als de video (nog) niet speelt.
+    films.forEach((f) => {
+        const bron = (f.doeken[0].doek.style.backgroundImage.match(/url\(["']?([^"')]+)/) || [])[1];
+        if (!bron) return;
+        f.poster = new Image();
+        f.poster.onload = () => f.doeken.forEach((d) => { const vak = vakVan(d); if (vak && !vak.sfeer.some((c) => c.classList.contains('aan'))) sfeerTeken(vak, f.poster); });
+        f.poster.src = bron;
+    });
+
+    // ── Video's ──
+    const tekenOp = (f, alles) => {
+        const v = f.video;
+        if (!v || v.readyState < 2) return;
+        f.doeken.forEach((d) => {
+            if (!alles && !inBeeld(d)) return;
+            if (!d.pen) d.pen = d.doek.getContext('2d', { alpha: false }); // pas nu: een leeg doek blijft doorzichtig, dan zie je de poster
+            d.pen.drawImage(v, 0, 0, d.doek.width, d.doek.height);
+        });
+    };
+    // Per video precies één tekenlus. (Eerder kwam er bij elke herstart een lus
+    // bij, waardoor het na een tijdje steeds zwaarder werd en ging haperen.)
+    // Elke start krijgt een nieuw volgnummer; een oude lus ziet dat en stopt.
+    const teken = (f) => {
+        const v = f.video;
+        const mijn = f.beurt = (f.beurt || 0) + 1;
+        if (f.rvfc && v.cancelVideoFrameCallback) v.cancelVideoFrameCallback(f.rvfc);
+        const stap = () => {
+            if (f.beurt !== mijn || v.paused || v.ended) return;
+            tekenOp(f, false);
+            const nu = performance.now();
+            if (!sfeerVolg(f) && (!f.sfeerTijd || nu - f.sfeerTijd > 1000)) { // geen strookje: dan uit de video zelf
+                f.sfeerTijd = nu;
+                f.doeken.forEach((d) => { if (inBeeld(d)) sfeerTeken(vakVan(d), v); });
+            }
+            if (f.nieuw) { // pas tonen als het eerste beeld er echt staat
+                f.nieuw = false;
+                f.doeken.forEach((d) => d.doek.parentElement.classList.add('speelt'));
+            }
+            f.rvfc = v.requestVideoFrameCallback ? v.requestVideoFrameCallback(stap) : 0;
+            if (!v.requestVideoFrameCallback) requestAnimationFrame(stap);
+        };
+        stap();
+    };
+    // Niet alles tegelijk: alleen de reel in het midden speelt, plus die waar je
+    // muis op staat. De rest blijft rustig op zijn laatste beeld staan, en een
+    // video die nooit aan de beurt komt, wordt ook niet gedownload.
+    let laatstGekozen = 0;
+    let midden_film = null;
+    const spelersHover = (f) => boven && f.doeken.some((d) => d.doek.parentElement.matches(':hover'));
+    const kies = () => {
+        laatstGekozen = performance.now();
+        const spelers = new Set();
+        if (mag() && !rustig.matches) {
+            // Posities rekenen we uit de meting (geen dure opmeting van de pagina).
+            const breed = rij.clientWidth;
+            const plek = (d) => (band ? d.x - pos : d.doek.getBoundingClientRect().left - rij.getBoundingClientRect().left);
+            const zichtbaar = (d) => { const x = plek(d); return x + d.w > 0 && x < breed; };
+            const afstandTot = (d) => Math.abs(plek(d) + d.w / 2 - breed / 2);
+            let beste = null, afstand = Infinity, huidig = Infinity;
+            films.forEach((f) => f.doeken.forEach((d) => {
+                if (!zichtbaar(d)) return;
+                const a = afstandTot(d);
+                if (a < afstand) { afstand = a; beste = f; }
+                if (f === midden_film) huidig = 0; // nog in beeld
+                if (boven && d.doek.parentElement.matches(':hover')) spelers.add(f);
+            }));
+            // Om de beurt: de huidige speelt helemaal af (zolang hij in beeld is).
+            // Daarna gaat de beurt naar de reel die nu het dichtst bij het midden staat,
+            // maar niet meteen weer dezelfde.
+            const bezig = midden_film && huidig === 0 && midden_film.video && !midden_film.video.ended && !midden_film.klaar;
+            if (!bezig) {
+                let nieuw = null, nieuwAfstand = Infinity;
+                films.forEach((f) => f.doeken.forEach((d) => {
+                    if (f.klaar && performance.now() - f.klaar < 12000) return;
+                    if (!zichtbaar(d)) return;
+                    const a = afstandTot(d);
+                    if (a < nieuwAfstand) { nieuwAfstand = a; nieuw = f; }
+                }));
+                beste = nieuw || beste;
+                if (beste) beste.klaar = 0;
+            } else beste = midden_film;
+            midden_film = beste;
+            if (beste) spelers.add(beste);
+        }
+        films.forEach((f) => {
+            if (spelers.has(f)) {
+                if (!f.video) {
+                    f.video = Object.assign(document.createElement('video'), { muted: true, loop: false, playsInline: true, preload: 'auto', src: f.bron });
+                    // Eén keer helemaal afgespeeld: de beurt gaat naar de volgende.
+                    // Stopt hij, dan vaagt hij zacht terug naar de nette omslag (geen half beeld).
+                    const rust = () => { f.doeken.forEach((d) => d.doek.parentElement.classList.remove('speelt')); sfeerRust(f); };
+                    const strook = f.doeken[0].doek.dataset.sfeer;
+                    if (strook) { f.strook = new Image(); f.strook.src = strook; f.sfeerIdx = -1; }
+                    f.video.addEventListener('ended', () => { rust(); f.klaar = performance.now(); kies(); });
+                    f.video.addEventListener('playing', () => { f.nieuw = true; teken(f); });
+                    f.video.addEventListener('pause', rust);
+                } else if (f.video.paused && !spelersHover(f)) {
+                    f.video.currentTime = 0; // weer aan de beurt: netjes vanaf het begin
+                }
+                if (f.video.paused) f.video.play().catch(() => { /* dan blijft het stille beeld staan */ });
+            } else if (f.video && !f.video.paused) f.video.pause();
+        });
+    };
+    const regel = () => {
+        if (!band && !rustig.matches) bouwBand();
+        kies();
+        start();
+    };
+
+    // ── Muis, vinger, toetsenbord ──
+    rij.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') boven = true; });
+    rij.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse' && e.target.closest('.soc-reel')) kies(); });
+    rij.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') boven = false; });
+    rij.addEventListener('pointerdown', (e) => {
+        if (!band || e.button !== 0) return;
+        focusDoel = null;
+        sleep = { id: e.pointerId, x: e.clientX, begin: pos, lx: e.clientX, lt: e.timeStamp, vx: 0, bewogen: false };
+    });
+    rij.addEventListener('pointermove', (e) => {
+        if (!sleep || e.pointerId !== sleep.id) return;
+        const dx = e.clientX - sleep.x;
+        if (!sleep.bewogen) {
+            if (Math.abs(dx) < 6) return;
+            sleep.bewogen = true;
+            try { rij.setPointerCapture(e.pointerId); } catch { /* niet erg */ }
+            rij.classList.add('is-slepen');
+        }
+        pos = sleep.begin - dx;
+        const dt = e.timeStamp - sleep.lt;
+        if (dt > 0) sleep.vx = 0.7 * (-(e.clientX - sleep.lx) / dt * 1000) + 0.3 * sleep.vx;
+        sleep.lx = e.clientX;
+        sleep.lt = e.timeStamp;
+        band.style.transform = `translate3d(${(-pos).toFixed(2)}px,0,0)`;
+    });
+    const laatLos = (e) => {
+        if (!sleep || e.pointerId !== sleep.id) return;
+        if (sleep.bewogen) {
+            // zachte uitloop in de richting van de veeg
+            snel = e.timeStamp - sleep.lt > 120 ? 0 : Math.max(-900, Math.min(900, sleep.vx));
+            verbergKlik = true;
+            window.setTimeout(() => { verbergKlik = false; }, 300);
+        }
+        sleep = null;
+        rij.classList.remove('is-slepen');
+        zet();
+        start();
+    };
+    rij.addEventListener('pointerup', laatLos);
+    rij.addEventListener('pointercancel', laatLos);
+    rij.addEventListener('click', (e) => { if (verbergKlik) { e.preventDefault(); e.stopPropagation(); verbergKlik = false; } }, true);
+    rij.addEventListener('dragstart', (e) => e.preventDefault());
+    rij.addEventListener('wheel', (e) => {
+        if (!band || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+        e.preventDefault();
+        focusDoel = null;
+        pos += e.deltaX;
+        snel = 0;
+        zet();
+        start();
+    }, { passive: false });
+    rij.addEventListener('focusin', (e) => {
+        const r = e.target.closest('.soc-reel');
+        if (!band || !r) return;
+        // Alleen bij het toetsenbord stoppen; na een muisklik loopt de band gewoon door.
+        let toets = true;
+        try { toets = r.matches(':focus-visible'); } catch { /* oude browser: wel stoppen */ }
+        if (!toets) return;
+        focus = true;
+        rij.scrollLeft = 0;
+        // schuif de reel met focus netjes in beeld
+        const kaart = r.getBoundingClientRect(), vak = rij.getBoundingClientRect();
+        const rand = 16;
+        let doel = pos;
+        if (kaart.left < vak.left + rand) doel -= vak.left + rand - kaart.left;
+        else if (kaart.right > vak.right - rand) doel += kaart.right - (vak.right - rand);
+        focusDoel = doel;
+        start();
+    });
+    rij.addEventListener('focusout', (e) => {
+        if (rij.contains(e.relatedTarget)) return;
+        focus = false;
+        focusDoel = null;
+        pos = wrap(pos);
+        zet();
+    });
+    rij.addEventListener('scroll', () => { if (band) rij.scrollLeft = 0; });
+
+    if (!rustig.matches) bouwBand(); // meteen, zodat er later niets verspringt
+
+    let wacht = 0;
+    window.addEventListener('resize', () => {
+        window.clearTimeout(wacht);
+        wacht = window.setTimeout(() => { if (band) meet(); }, 150);
+    });
+
+    new IntersectionObserver(([m]) => { zien = m.isIntersecting; regel(); }, { threshold: 0.2 }).observe(rij);
+    new MutationObserver(regel).observe(html, { attributes: true, attributeFilter: ['class'] });
+    document.addEventListener('visibilitychange', regel);
+    rustig.addEventListener('change', regel);
+})();
+
+// ── Al mijn werk: sfeerlicht achter de foto waar je muis op staat ──
+// Net als bij de video's: een uitvergrote, vervaagde kopie van de foto zelf
+// ligt erachter, dus de gloed heeft precies de kleuren van die foto. Twee lagen
+// vloeien zacht in elkaar over als je van foto naar foto gaat.
+(() => {
+    const galerij = document.querySelector('.gallery');
+    const raster = galerij && galerij.querySelector('.gallery-grid');
+    if (!raster || !window.matchMedia('(hover: hover)').matches) return;
+    galerij.classList.add('met-sfeer');
+    const lagen = [0, 1].map(() => {
+        const img = document.createElement('img');
+        img.className = 'gallery-sfeer';
+        img.alt = '';
+        img.setAttribute('aria-hidden', 'true');
+        img.decoding = 'async';
+        galerij.insertBefore(img, raster);
+        return img;
+    });
+    let beurt = 0, huidig = null, weg = 0;
+    const toon = (item) => {
+        window.clearTimeout(weg);
+        if (item === huidig) return;
+        huidig = item;
+        const foto = item.querySelector('img');
+        if (!foto) return;
+        const laag = lagen[beurt ^ 1];
+        const r = item.getBoundingClientRect(), g = galerij.getBoundingClientRect();
+        laag.style.left = `${r.left - g.left}px`;
+        laag.style.top = `${r.top - g.top}px`;
+        laag.style.width = `${r.width}px`;
+        laag.style.height = `${r.height}px`;
+        laag.src = foto.currentSrc || foto.src;
+        const zet = () => {
+            if (huidig !== item) return;
+            beurt ^= 1;
+            lagen[beurt].classList.add('aan');
+            lagen[beurt ^ 1].classList.remove('aan');
+        };
+        (laag.decode ? laag.decode() : Promise.resolve()).then(zet, zet);
+    };
+    const verberg = () => {
+        weg = window.setTimeout(() => { huidig = null; lagen.forEach((l) => l.classList.remove('aan')); }, 60);
+    };
+    raster.querySelectorAll('.gallery-item').forEach((item) => {
+        item.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') toon(item); });
+        item.addEventListener('pointerleave', verberg);
+        item.addEventListener('focus', () => { if (item.matches(':focus-visible')) toon(item); });
+        item.addEventListener('blur', verberg);
+    });
+    // Verandert de indeling (filter, venstergrootte), dan gaat het licht netjes uit.
+    window.addEventListener('resize', verberg);
+    galerij.querySelectorAll('.filter-chip').forEach((k) => k.addEventListener('click', verberg));
+})();
+
+// ═══════════════════════════════════════════
+// Zuinige stand
+// ═══════════════════════════════════════════
+// Een website kan niet zien of 'energiebesparing' aan staat. Wel merken we het
+// gevolg: de browser tekent dan maar 30 beelden per seconde (iPhone, Safari en
+// Chrome doen dat). Ook een bijna lege batterij die niet laadt telt mee (alleen
+// Chrome vertelt dat). Dan wordt de site vanzelf rustiger: doorlopende
+// versieringen staan stil en video's spelen niet vanzelf. Eén keer per bezoek
+// zie je daar een klein bericht over, met een knop om toch alles aan te zetten.
+(() => {
+    const html = document.documentElement;
+    const lees = (k) => { try { return sessionStorage.getItem(k); } catch { return null; } };
+    const bewaar = (k, w) => { try { sessionStorage.setItem(k, w); } catch { /* privémodus: niet erg */ } };
+    if (lees('zuinig-keus') === 'uit') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; // dan is alles al rustig
+
+    // We merken elk element met een eindeloze animatie; de CSS zet die stil zolang
+    // html.is-zuinig aan staat. Zo blijft het pauzeren buiten beeld gewoon werken.
+    const pauzeerVersiering = () => {
+        if (!document.getAnimations) return;
+        document.getAnimations().forEach((a) => {
+            const t = a.effect && a.effect.getTiming ? a.effect.getTiming() : null;
+            const el = a.effect && a.effect.target;
+            if (t && t.iterations === Infinity && el && el.classList) el.classList.add('zuinig-stil');
+        });
+    };
+
+    let melding = null, weg = 0;
+    const toon = (tekst) => {
+        if (lees('zuinig-gemeld')) return;
+        const laat = () => {
+            if (html.dataset.intro === '1') { window.setTimeout(laat, 800); return; } // eerst de intro
+            bewaar('zuinig-gemeld', '1');
+            melding = document.createElement('div');
+            melding.className = 'zuinig-melding';
+            melding.setAttribute('role', 'status');
+            melding.innerHTML = `<span>${tekst}</span><button type="button">Toch alles aan</button>`;
+            melding.querySelector('button').addEventListener('click', zetUit);
+            document.body.appendChild(melding);
+            requestAnimationFrame(() => requestAnimationFrame(() => melding.classList.add('is-zichtbaar')));
+            weg = window.setTimeout(verberg, 8000);
+            melding.addEventListener('pointerenter', () => window.clearTimeout(weg));
+            melding.addEventListener('pointerleave', () => { weg = window.setTimeout(verberg, 3000); });
+        };
+        laat();
+    };
+    const verberg = () => {
+        if (!melding) return;
+        const m = melding;
+        melding = null;
+        m.classList.remove('is-zichtbaar');
+        window.setTimeout(() => m.remove(), 500);
+    };
+    const zetAan = (tekst) => {
+        if (html.classList.contains('is-zuinig') || lees('zuinig-keus') === 'uit') return;
+        html.classList.add('is-zuinig');
+        pauzeerVersiering();
+        toon(tekst);
+    };
+    function zetUit() {
+        bewaar('zuinig-keus', 'uit');
+        html.classList.remove('is-zuinig');
+        verberg();
+    }
+    // Komen er later nieuwe versieringen in beeld, dan staan die ook stil.
+    let nakijk = 0;
+    window.addEventListener('scroll', () => {
+        if (!html.classList.contains('is-zuinig')) return;
+        window.clearTimeout(nakijk);
+        nakijk = window.setTimeout(pauzeerVersiering, 400);
+    }, { passive: true });
+
+    // 1. Beeldsnelheid meten, twee keer, en alleen als je echt kijkt.
+    const meet = () => new Promise((klaar) => {
+        const tijden = [];
+        let vorige = 0;
+        const stap = (t) => {
+            if (document.hidden || html.classList.contains('is-stil')) { klaar(null); return; }
+            if (vorige) tijden.push(t - vorige);
+            vorige = t;
+            if (tijden.length < 60) requestAnimationFrame(stap);
+            else { tijden.sort((a, b) => a - b); klaar(tijden[30]); }
+        };
+        requestAnimationFrame(stap);
+    });
+    const controleer = async () => {
+        const eerste = await meet();
+        if (!eerste || eerste < 27) return; // vlot genoeg (of niet te meten)
+        await new Promise((r) => window.setTimeout(r, 3000));
+        const tweede = await meet();
+        if (tweede && tweede >= 27) zetAan('Je apparaat bespaart energie. Daarom beweegt de site wat rustiger.');
+    };
+    const begin = () => window.setTimeout(controleer, 2500);
+    if (document.readyState === 'complete') begin(); else window.addEventListener('load', begin, { once: true });
+
+    // 2. Batterij bijna leeg en niet aan de lader (alleen in Chrome en Edge).
+    if (navigator.getBattery) {
+        navigator.getBattery().then((b) => {
+            const kijk = () => { if (!b.charging && b.level <= 0.2) zetAan('Je batterij is bijna leeg. Daarom beweegt de site wat rustiger.'); };
+            kijk();
+            b.addEventListener('levelchange', kijk);
+            b.addEventListener('chargingchange', kijk);
+        }).catch(() => { /* niet beschikbaar */ });
+    }
 })();

@@ -192,13 +192,19 @@
     const doek = scherm.querySelector('.mac-film'), film = doek.getContext('2d', { alpha: false });
     const video = Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true, preload: 'none' });
     let tekent = false;
+    // Samen met Widiko tekent dezelfde film ook in het Widiko-vak: één video, twee doeken.
+    let widPen = null, widKijkt = () => false;
     const volgend = (f) => (video.requestVideoFrameCallback ? video.requestVideoFrameCallback(f) : requestAnimationFrame(f));
     const beeldje = () => {
-        if (video.readyState > 1) film.drawImage(video, 0, 0, doek.width, doek.height);
+        if (video.readyState > 1) {
+            film.drawImage(video, 0, 0, doek.width, doek.height);
+            if (widPen) widPen.drawImage(video, 0, 0, widPen.canvas.width, widPen.canvas.height);
+        }
         if (video.paused) { tekent = false; return; }
         volgend(beeldje);
     };
-    video.addEventListener('playing', () => { if (!tekent) { tekent = true; beeldje(); } });
+    video.addEventListener('playing', () => { if (!tekent) { tekent = true; beeldje(); } koppel.film(); });
+    video.addEventListener('timeupdate', () => koppel.film());
     const over = scherm.querySelector('.mac-over');
     const wps = [...vel.querySelectorAll('[data-wp]')], achter = vel.querySelector('.schakel');
     // Waar de klok het mooist staat, en waar een masker bij hoort (gemaakt met de luchtzoeker van Velieko).
@@ -207,11 +213,11 @@
     Object.entries(plek).forEach(([k, [x, y, kleur = '#ffffff']]) => { WP[k] = { x, y, kleur, beeld: `assets/apps/speel/${k}.jpg`, film: `assets/apps/speel/${k}.mp4`, masker: `assets/apps/speel/masker-${k}.webp?6` }; });
     let zelfKleur = false, zetKleur;
     // Werkt samen met Widiko: Velieko is de baas over de klok, Widiko volgt via deze haken.
-    const koppel = { positie() {}, uiterlijk() {}, wpStart() {}, wpKlaar() {}, losgelaten() {} };
+    const koppel = { positie() {}, uiterlijk() {}, wpStart() {}, wpKlaar() {}, losgelaten() {}, film() {} };
     let velZien = false, nu = WP.matterhorn, doelWp = nu, beurt = 0, wachtFilm = false;
 
     const speel = () => {
-        if (velZien && !stil() && !weinig.matches) {
+        if ((velZien || widKijkt()) && !stil() && !weinig.matches && !html.classList.contains('is-zuinig')) {
             if (wachtFilm || !video.src) { video.src = nu.film; wachtFilm = false; }
             video.play().catch(() => { /* dan blijft het stilstaande beeld */ });
         } else video.pause();
@@ -441,6 +447,7 @@
             wOver.remove(); wOver = null;
             zetMaskerW(); zetKlokPlek();
             wsch.classList.remove('wissel');
+            koppel.film();
         };
         wwps.forEach((k) => k.addEventListener('click', () => {
             // Samen beslist Velieko; die zegt het via koppel.wpStart weer terug, zodat beide vakken tegelijk wisselen.
@@ -518,8 +525,18 @@
             }
             if (nieuweVorm) wijkStraks(); // een andere klok is groter of kleiner
         };
+        // De bewegende wallpaper van Velieko komt pas in beeld als hij dezelfde is
+        // als het beeld eronder, en echt speelt. Anders blijft het stille beeld staan.
+        let widDoek = null;
+        koppel.film = () => {
+            const mag = gekoppeld && widPen && !video.paused && video.readyState > 1 && nu === doelWp
+                && wpSleutel(nu) === wpNu && !wsch.classList.contains('wissel');
+            if (mag) wsch.classList.add('film-aan');
+        };
+        widKijkt = () => gekoppeld && wZien;
         koppel.wpStart = (w) => {
             if (!gekoppeld) return;
+            wsch.classList.remove('film-aan');
             wsch.classList.add('klok-weg');
             wisselWp(wpSleutel(w));
         };
@@ -542,6 +559,18 @@
                 if (mijn !== samenBeurt) return;
                 gekoppeld = samen;
                 wsch.classList.toggle('samen', samen);
+                if (samen) {
+                    if (!widDoek) {
+                        widDoek = Object.assign(document.createElement('canvas'), { width: 1280, height: 720, className: 'wid-film' });
+                        widDoek.setAttribute('aria-hidden', 'true');
+                        wpBeeld.after(widDoek);
+                    }
+                    widPen = widDoek.getContext('2d', { alpha: false });
+                } else {
+                    widPen = null;
+                    wsch.classList.remove('film-aan');
+                }
+                speel();
                 balkNaam.textContent = samen ? 'Widiko + Velieko' : 'Widiko';
                 if (samen) {
                     if (!el.klok.isConnected) zetAan('klok', true);
@@ -563,7 +592,7 @@
             }, DOOF);
         });
         const loop = () => { clearInterval(tik); if (wZien && !stil()) tik = setInterval(bij, 2500); };
-        new IntersectionObserver(([m]) => { wZien = m.isIntersecting; if (wZien) bij(); loop(); }, { threshold: .2 }).observe(wid);
+        new IntersectionObserver(([m]) => { wZien = m.isIntersecting; if (wZien) bij(); loop(); speel(); }, { threshold: .2 }).observe(wid);
         new MutationObserver(loop).observe(html, { attributes: true, attributeFilter: ['class'] });
     }
 })();

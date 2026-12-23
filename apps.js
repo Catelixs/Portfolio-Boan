@@ -60,10 +60,13 @@
                 '<strong>Licht voor je Mac:</strong> staat de muis stil, dan tekent Curviko niets.',
                 '<strong>Jouw stijl voor de app:</strong> negen kleurthema’s, je eigen accentkleur en sneeuw, sterren of regen in het venster.',
             ],
-            beelden: [
-                { src: 'assets/apps/curviko-themas.jpg', alt: 'Het thema-overzicht van Curviko met tegels voor onder andere macOS, Motion, Neon en Zonsondergang' },
-                { src: 'assets/apps/curviko-buddy.jpg', alt: 'Het venster van Curviko waar je een cursor-buddy kiest' },
+            held: { src: 'assets/projecten/groot/app-curviko.jpg?v=2', alt: 'Curviko met het thema Curviko in gebruik: een paarse cursor met een sleep, en de thema’s eronder' },
+            hoog: [
+                { titel: '39 thema’s, de meeste bewegen', tekst: 'Rustig zoals macOS, of vol kleur zoals Neon, Snoep en Regenboog. Ze wisselen vanzelf mee met licht en donker, de tijd of de seizoenen.', src: 'assets/apps/curviko-themas.jpg', alt: 'Het thema-overzicht van Curviko met Rustig en Kleur, zoals Motion, Chroom, Neon en Zonsondergang' },
+                { titel: 'Een vriendje dat je muis volgt', tekst: 'Een kat, een spookje, een robot of een van de 26 pixeldieren. Tot zes tegelijk, en ze gaan zelf op ontdekking als je even niets doet.', src: 'assets/apps/curviko-buddy.jpg', alt: 'Het venster van Curviko waar je een cursor-buddy kiest, met getekende vriendjes en pixeldieren' },
+                { titel: 'Maak je eigen cursor', tekst: 'Van een emoji, een foto of een GIF, of teken hem zelf in pixel art. Zet er een spoor en een klikeffect achter, en deel hem als bestand.', maak: 'cursors' },
             ],
+            probeer: '.speel-curviko',
             download: 'https://github.com/Catelixs/Curviko/releases/latest/download/Curviko.dmg',
             github: 'https://github.com/Catelixs/Curviko',
             noot: 'De eerste keer vraagt macOS om toestemming: klik op Gereed en daarna bij Privacy en beveiliging op Toch openen. Met Nuviko hoeft dat maar één keer, voor al mijn apps.',
@@ -87,10 +90,13 @@
                 '<strong>Jouw regels:</strong> pauzeer of demp bij een andere app, op batterij of als je weg bent.',
                 '<strong>Werkt samen met Widiko:</strong> verander de klok van Velieko zoals een widget, en je widgets blijven uit de buurt van de klok.',
             ],
-            beelden: [
-                { src: 'assets/apps/velieko-venster.jpg', alt: 'Het venster van Velieko met een voorbeeld van de wallpaper Space en de sjablonen eronder' },
-                { src: 'assets/apps/velieko-sjablonen.jpg?v=2', alt: 'Overzicht van de zestien live landschappen van Velieko, van Bosweg en Kalme zee tot Lavameer en De zon' },
+            held: { film: 'assets/apps/speel/sunrise-lake.mp4', src: 'assets/apps/speel/sunrise-lake.jpg', alt: 'Velieko speelt het live landschap Bergmeer: een rode berg die weerspiegelt in stil water', label: 'Live · Bergmeer' },
+            hoog: [
+                { titel: 'Een klok die in het landschap staat', tekst: 'De cijfers staan achter de bergen, bomen of stad. Klopt het niet precies? Dan teken je zelf wat vooraan staat. Het weer en je batterij kunnen erbij.', maak: 'klok' },
+                { titel: 'Zestien live landschappen', tekst: 'Van Bosweg en Poollicht tot Onweer, Lavameer en De zon. Vier ervan volgen je klok, van zonsopkomst tot sterrennacht. Allemaal gratis te gebruiken.', src: 'assets/apps/velieko-sjablonen.jpg?v=2', alt: 'Overzicht van de zestien live landschappen van Velieko, van Bosweg en Kalme zee tot Lavameer en De zon' },
+                { titel: 'Ook je eigen video’s en foto’s', tekst: 'Sleep ze in het venster. Kies wat je bureaublad, lockscreen en screensaver laten zien, of laat ze wisselen op vaste tijden.', src: 'assets/projecten/groot/app-velieko.jpg?v=2', alt: 'Het venster van Velieko met de wallpaper Bergmeer op het bureaublad en de sjablonen eronder' },
             ],
+            probeer: '.speel-velieko',
             download: 'https://github.com/Catelixs/Velieko/releases/latest/download/Velieko.dmg',
             github: 'https://github.com/Catelixs/Velieko',
             noot: 'De eerste keer vraagt macOS om toestemming: klik op Gereed en daarna bij Privacy en beveiliging op Toch openen. Met Nuviko hoeft dat maar één keer, voor al mijn apps.',
@@ -113,9 +119,12 @@
                 '<strong>Meerdere schermen,</strong> elk met eigen widgets.',
                 '<strong>Werkt samen met Velieko:</strong> verander de klok van Velieko zoals een widget.',
             ],
-            beelden: [
-                { src: 'assets/projecten/app-widiko.jpg?v=2', alt: 'Het venster van Widiko met een grote klok, een kalender en systeemmeters op een foto van een bosweg' },
+            held: { src: 'assets/projecten/groot/app-widiko.jpg?v=2', alt: 'Het venster van Widiko met een grote klok, een kalender en systeemmeters op een foto van een bosweg' },
+            hoog: [
+                { titel: 'Widgets die je zelf ontwerpt', tekst: 'Kies een van de zeven stijlen met één klik, of pas alles zelf aan: kleuren, letters, vormen en glas. Zoek een match haalt de kleuren uit je wallpaper.', src: 'assets/apps/widiko-stijl.webp', alt: 'Het stijlpaneel van Widiko met Glas, Effen, Licht, Donker, Kleurrijk, Rand en Zwevend', staand: true },
+                { titel: '54 kant-en-klare widgets', tekst: 'Klokken, een kalender, het weer, systeemmeters, notities en een focustimer. Sleep ze waar je wilt, zelfs achter de bergen op je wallpaper.', src: 'assets/apps/widiko-widgets.webp', alt: 'Een grote klok, een maandkalender en drie systeemmeters van Widiko op een bosweg' },
             ],
+            probeer: '.speel-widiko',
             download: 'https://github.com/Catelixs/Widiko/releases/latest/download/Widiko.dmg',
             github: 'https://github.com/Catelixs/Widiko',
             noot: 'Widiko is nog in bèta, dus er kan nog iets veranderen. De eerste keer vraagt macOS om toestemming: klik op Gereed en daarna bij Privacy en beveiliging op Toch openen. Met Nuviko hoeft dat maar één keer, voor al mijn apps.',
@@ -125,7 +134,7 @@
             icoon: 'assets/apps/ikooniko-icoon.png?v=2',
             icoonAlt: 'Icoon van Ikooniko: een witte map met een oranje icoon met een omgekrulde hoek op een blauw-paars vlak',
             slogan: 'Maak je iconen van jezelf.',
-            meta: 'Binnenkort · macOS 14 of nieuwer · Apple Silicon en Intel · Gratis',
+            meta: 'macOS 14 of nieuwer · Apple Silicon en Intel · Gratis',
             tekst: 'Ikooniko geeft je apps en mappen andere iconen. Kleur je mappen, maak zelf een icoon of geef je hele Mac in één klik een nieuwe stijl met een thema. Er verandert niets tot je op Pas toe klikt. De app werkt in het Nederlands en Engels.',
             kanTitel: 'Wat het kan',
             kan: [
@@ -138,8 +147,10 @@
                 '<strong>Thema’s:</strong> een stijl in één klik op je hele Mac. Deel je eigen thema als één bestand.',
                 '<strong>Vanuit de Finder:</strong> klik rechts op een app of map en kies Icoon veranderen met Ikooniko.',
             ],
-            beelden: [
-                { src: 'assets/apps/ikooniko-iconen.jpg?v=2', alt: 'Het venster van Ikooniko met gekleurde map-iconen en de kleuren om een map te kiezen' },
+            held: { src: 'assets/apps/ikooniko-iconen.jpg?v=2', alt: 'Het venster van Ikooniko met gekleurde map-iconen en de kleuren om een map te kiezen' },
+            hoog: [
+                { titel: 'Maak zelf een icoon', tekst: 'Begin met een afbeelding, symbool, emoji of tekst. Kies de kleur, vorm en schaduw, en bewaar het in je eigen bibliotheek.', src: 'assets/apps/ikooniko-maker.webp', alt: 'De Icoonmaker van Ikooniko met een paars icoon met een blad, en schuifjes voor grootte, draaien en schaduw' },
+                { titel: 'Je hele Mac in één stijl', tekst: 'Een thema geeft al je apps en mappen in één klik een nieuwe look. Met Probeer eerst zie je alles voordat er iets verandert.', src: 'assets/apps/ikooniko-themas.webp', alt: 'De thema’s van Ikooniko, zoals Tweekleurig, Vloeiend en Zonsondergang' },
             ],
             binnenkort: true,
             noot: 'Ikooniko is nog niet klaar. Zodra hij online staat, kun je hem installeren met Nuviko.',
@@ -161,9 +172,11 @@
                 '<strong>In de menubalk:</strong> zie hoeveel updates er zijn en open elke app met één klik.',
                 '<strong>Van jezelf:</strong> negen thema’s, grote of kleine kaarten en je eigen voortgangsbalk.',
             ],
-            beelden: [
-                { src: 'assets/apps/nuviko-bibliotheek.webp', alt: 'De app-bibliotheek van Nuviko met Velieko, Curviko, Widiko en Ikooniko' },
+            held: { src: 'assets/apps/nuviko-bibliotheek.webp', alt: 'De app-bibliotheek van Nuviko met Velieko, Curviko, Widiko en Ikooniko' },
+            hoog: [
+                { titel: 'Altijd up-to-date', tekst: 'Nuviko kijkt elke dag of er iets nieuws is. Met Werk alles bij heb je alles in één klik nieuw, met je instellingen erbij. Gaat er iets mis, dan zet je de vorige versie terug.', src: 'assets/apps/nuviko-home.webp', alt: 'Het welkomstscherm van Nuviko: al je apps zijn bijgewerkt, met Widiko en Curviko onder Je apps' },
             ],
+            probeer: '.speel-nuviko',
             download: NUVIKO,
             github: 'https://github.com/Catelixs/Nuviko',
             noot: 'Nuviko is nog in bèta. Bij de eerste start zegt macOS dat hij de app niet kan controleren. Klik op Gereed en daarna bij Privacy en beveiliging op Toch openen. Dat hoeft maar één keer, en alleen voor Nuviko. Er is geen betaald Apple-ontwikkelaarsaccount; alle code staat openbaar.',
@@ -526,6 +539,7 @@
         return !rustig()
             && !document.hidden
             && !document.documentElement.classList.contains('is-stil')
+            && !document.documentElement.classList.contains('is-zuinig')
             && document.documentElement.classList.contains('is-idle')
             && !pagina.classList.contains('is-open')
             && spoor.scrollWidth > spoor.clientWidth
@@ -730,10 +744,36 @@
             ? `<h4>${app.kanTitel || 'Wat kan het?'}</h4><ul class="app-pagina-lijst">${app.kan.map((punt) => `<li>${punt}</li>`).join('')}</ul>`
             : '';
 
-        const beelden = app.beelden && app.beelden.length
-            ? `<div class="app-pagina-beelden">${app.beelden.map((beeld) => (
-                `<figure><img src="${beeld.src}" alt="${beeld.alt}" loading="lazy" decoding="async"></figure>`
-            )).join('')}</div>`
+        // Een beeld dat je kunt vergroten. Zelfgemaakte beelden (maak) bouwen we hier op.
+        const tijdNu = () => new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
+        const MAAK = {
+            klok: () => `<div class="ap-maak ap-klok" role="img" aria-label="De klok van Velieko staat achter de Matterhorn: de berg staat voor de cijfers">
+                <img src="assets/apps/speel/matterhorn.jpg" alt="" loading="lazy" decoding="async">
+                <span class="ap-klok-laag"><b>${tijdNu()}</b></span>
+                <small>${new Date().toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' })}</small></div>`,
+            cursors: () => `<div class="ap-maak ap-cursors" role="img" aria-label="Zes cursors van Curviko: Galaxy, Curviko, Neon, Zonsondergang, Snoep en Regenboog">
+                ${['galaxy', 'curviko', 'neon', 'zonsondergang', 'snoep', 'regenboog'].map((c) => `<img src="assets/apps/speel/cursor-${c}.png" alt="" loading="lazy" decoding="async">`).join('')}</div>`,
+        };
+        const beeld = (b) => (b.maak ? MAAK[b.maak]()
+            : `<button type="button" class="ap-beeld${b.staand ? ' ap-staand' : ''}" aria-label="Vergroot: ${b.alt}"><img src="${b.src}" alt="${b.alt}" loading="lazy" decoding="async"></button>`);
+
+        let held = '';
+        if (app.held) {
+            held = app.held.film
+                ? `<figure class="ap-held ap-held--film"><canvas width="1280" height="720" role="img" aria-label="${app.held.alt}" style="background-image:url('${app.held.src}')"></canvas>${app.held.label ? `<figcaption><i aria-hidden="true"></i>${app.held.label}</figcaption>` : ''}</figure>`
+                : `<figure class="ap-held">${beeld(app.held)}</figure>`;
+        }
+
+        const hoog = app.hoog && app.hoog.length
+            ? `<div class="ap-hoogtepunten">${app.hoog.map((h) => `
+                <div class="ap-hoog">
+                    <div class="ap-hoog-beeld">${beeld(h)}</div>
+                    <div class="ap-hoog-tekst"><h4>${h.titel}</h4><p>${h.tekst}</p></div>
+                </div>`).join('')}</div>`
+            : '';
+
+        const probeer = app.probeer && document.querySelector(app.probeer)
+            ? `<button type="button" class="ap-probeer" data-probeer="${app.probeer}">Probeer het hier <span aria-hidden="true">&rarr;</span></button>`
             : '';
 
         let acties = '';
@@ -741,6 +781,7 @@
             acties = `
             <div class="app-pagina-acties">
                 <a class="app-download" href="${app.download}">Download Nuviko voor Mac</a>
+                ${probeer}
             </div>
             <p class="app-pagina-los">Alle code staat op <a href="${app.github}" target="_blank" rel="noopener">GitHub</a>.</p>`;
         } else if (app.download) {
@@ -748,6 +789,7 @@
             acties = `
             <div class="app-pagina-acties">
                 <a class="app-download app-download--nuviko" href="${NUVIKO}"><img src="assets/apps/nuviko-icoon.png" width="28" height="28" alt="">Installeer met Nuviko</a>
+                ${probeer}
             </div>
             <p class="app-pagina-los">Nuviko is mijn gratis app die al mijn apps installeert en bijwerkt. Liever alleen ${app.naam}? <a href="${app.download}">Download hem los</a></p>`;
         } else if (app.binnenkort) {
@@ -755,6 +797,11 @@
         }
 
         const noot = app.noot ? `<p class="app-pagina-noot">${app.noot}</p>` : '';
+
+        // Onderaan nog een keer de knop, voor wie alles gelezen heeft.
+        const slot = app.download
+            ? `<div class="ap-slot"><img src="${app.icoon}" width="64" height="64" alt=""><div><strong>Zin in ${app.naam}?</strong><span>Gratis, voor macOS. ${app.hub ? 'Daarna installeer je al mijn apps met één klik.' : 'Met Nuviko installeer je hem met één klik.'}</span></div><a class="app-download${app.hub ? '' : ' app-download--nuviko'}" href="${app.hub ? app.download : NUVIKO}">${app.hub ? 'Download Nuviko' : '<img src="assets/apps/nuviko-icoon.png" width="28" height="28" alt="">Installeer met Nuviko'}</a></div>`
+            : '';
 
         inhoud.innerHTML = `
             <div class="app-pagina-kop">
@@ -765,15 +812,92 @@
                 </div>
             </div>
             <p class="app-pagina-meta">${app.meta}${badge}</p>
+            ${held}
             <p class="app-pagina-tekst">${app.tekst}</p>
-            ${lijst}
-            ${beelden}
             ${acties}
+            ${hoog}
+            ${lijst}
+            ${slot}
             ${noot}
         `;
+        startFilm(app);
         inhoud.scrollTop = 0;
     }
 
+    // De film bovenaan (Velieko) tekenen we op een canvas, net als in het speelvak:
+    // zo zet geen enkele browser er eigen knoppen overheen.
+    let film = null;
+    function stopFilm() {
+        if (!film) return;
+        film.video.pause();
+        film.video.removeAttribute('src');
+        film.video.load();
+        film = null;
+    }
+    function startFilm(app) {
+        stopFilm();
+        const doek = inhoud.querySelector('.ap-held--film canvas');
+        if (!doek || rustig()) return;
+        const video = Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true, src: app.held.film });
+        const pen = doek.getContext('2d', { alpha: false });
+        const mijn = film = { video };
+        const volgend = (f) => (video.requestVideoFrameCallback ? video.requestVideoFrameCallback(f) : requestAnimationFrame(f));
+        let lus = false; // één tekenlus, ook als 'playing' vaker komt
+        const teken = () => {
+            if (film !== mijn || video.paused) { lus = false; return; }
+            if (video.readyState > 1) { pen.drawImage(video, 0, 0, doek.width, doek.height); doek.classList.add('speelt'); }
+            volgend(teken);
+        };
+        video.addEventListener('playing', () => { if (!lus) { lus = true; teken(); } });
+        video.play().catch(() => { /* dan blijft het stilstaande beeld staan */ });
+    }
+
+    // Vergroten: een tik op een screenshot laat hem groot zien.
+    const zoom = document.createElement('div');
+    zoom.className = 'ap-zoom';
+    zoom.hidden = true;
+    zoom.innerHTML = '<img alt=""><button type="button" class="app-pagina-sluit" aria-label="Verkleinen">&times;</button>';
+    pagina.appendChild(zoom);
+    let zoomTerug = null;
+    let zoomBeeld = 0;
+    let zoomOpen = false; // los van het wegvagen: dicht is meteen dicht
+    function sluitZoom() {
+        if (!zoomOpen) return;
+        zoomOpen = false;
+        cancelAnimationFrame(zoomBeeld); // ging hij net open? Dan niet alsnog openen
+        zoom.classList.remove('is-open');
+        window.setTimeout(() => { if (!zoom.classList.contains('is-open')) zoom.hidden = true; }, rustig() ? 0 : 220);
+        if (zoomTerug) zoomTerug.focus({ preventScroll: true });
+        zoomTerug = null;
+    }
+    zoom.addEventListener('click', sluitZoom);
+    inhoud.addEventListener('click', (e) => {
+        const knop = e.target.closest('.ap-beeld');
+        if (knop) {
+            const img = knop.querySelector('img');
+            zoom.querySelector('img').src = img.currentSrc || img.src;
+            zoom.querySelector('img').alt = img.alt;
+            zoomTerug = knop;
+            zoom.hidden = false;
+            zoomOpen = true;
+            zoomBeeld = requestAnimationFrame(() => zoom.classList.add('is-open'));
+            zoom.querySelector('button').focus({ preventScroll: true });
+            return;
+        }
+        // Probeer het hier: sluit de pagina en ga naar het speelvak van deze app.
+        const probeer = e.target.closest('[data-probeer]');
+        if (probeer) {
+            const doel = document.querySelector(probeer.dataset.probeer);
+            sluitApp();
+            window.setTimeout(() => {
+                doel.scrollIntoView({ behavior: rustig() ? 'auto' : 'smooth', block: 'center' });
+                const eerste = doel.querySelector('button, a[href]');
+                if (eerste) eerste.focus({ preventScroll: true });
+            }, rustig() ? 0 : 300);
+        }
+    });
+
+    let openBeeld = 0;
     function openApp(kaart) {
         const app = APPS[kaart.dataset.app];
         if (!app) return;
@@ -794,15 +918,19 @@
         pagina.hidden = false;
         document.body.style.overflow = 'hidden';
         // Eerst tonen, dan in het volgende beeld de overgang laten lopen.
-        requestAnimationFrame(() => pagina.classList.add('is-open'));
+        cancelAnimationFrame(openBeeld);
+        openBeeld = requestAnimationFrame(() => pagina.classList.add('is-open'));
         sluitKnop.focus();
     }
 
     function sluitApp() {
         if (pagina.hidden) return;
+        cancelAnimationFrame(openBeeld); // net geopend? Dan niet alsnog openen
         pagina.classList.remove('is-open');
         document.body.style.overflow = '';
 
+        stopFilm();
+        sluitZoom();
         const klaar = () => {
             pagina.hidden = true;
             inhoud.innerHTML = '';
@@ -829,7 +957,7 @@
         if (pagina.hidden) return;
 
         if (e.key === 'Escape') {
-            sluitApp();
+            if (zoomOpen) sluitZoom(); else sluitApp();
             return;
         }
 
