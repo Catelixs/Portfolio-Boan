@@ -241,7 +241,8 @@ html[data-theme="light"] .wid-voet .speel-meer { color: var(--purple); }
 .nuv-alles, .nuv-knop { white-space: nowrap; }
 .nuv-dock:not(:has(img[data-app])) .nuv-streep { display: none; }
 .nuv-alles { padding: .4rem .85rem; border: 0; border-radius: 8px; background: rgba(255,255,255,.1); color: #fff; font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; transition: background-color .2s; }
-.nuv-alles:hover { background: rgba(255,255,255,.17); }
+.nuv-alles:hover:not(:disabled) { background: rgba(255,255,255,.17); }
+.nuv-alles:disabled { opacity: .45; cursor: default; }
 .nuv-lijst { display: grid; gap: .55rem; margin: 0; padding: 0; list-style: none; }
 .nuv-app { position: relative; display: flex; align-items: center; gap: .85rem; padding: .65rem .8rem; border-radius: 12px; background: #2f2f35; border: 1px solid rgba(255,255,255,.06); overflow: hidden; }
 .nuv-app > img { flex: none; width: 2.7rem; height: 2.7rem; }
@@ -250,18 +251,18 @@ html[data-theme="light"] .wid-voet .speel-meer { color: var(--purple); }
 .nuv-naam small { display: block; color: #a9a9b5; font-size: .82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nuv-app.later { opacity: .6; }
 /* De knop: Installeer → voortgang → Open */
-.nuv-knop { position: relative; flex: none; display: grid; place-items: center; min-width: 6.4rem; height: 2rem; padding: 0 .9rem; overflow: hidden; border: 0; border-radius: 8px; background: var(--blauw); color: #fff; font: inherit; font-size: .85rem; font-weight: 650; cursor: pointer; transition: min-width .35s var(--ease-out), background-color .3s, border-radius .35s; }
-.nuv-knop > * { grid-area: 1 / 1; }
-.nk-tekst { position: relative; font-variant-numeric: tabular-nums; }
-.nk-vul { position: absolute; inset: 0; width: calc(var(--p, 0) * 100%); background: rgba(255,255,255,.28); }
-.nk-ring { width: 1.5rem; height: 1.5rem; opacity: 0; rotate: -90deg; }
+.nuv-knop { position: relative; flex: none; display: grid; place-items: center; width: 6.4rem; height: 2rem; padding: 0; overflow: hidden; border: 0; border-radius: 8px; background: var(--blauw); color: #fff; font: inherit; font-size: .85rem; font-weight: 650; cursor: pointer; transition: background-color .3s; }
+.nuv-knop > :is(.nk-tekst, .nk-ring) { grid-area: 1 / 1; }
+.nk-tekst { position: relative; font-variant-numeric: tabular-nums; transition: opacity .2s; }
+.nk-vul { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--p, 0) * 100%); background: rgba(255,255,255,.28); }
+.nk-ring { width: 1.5rem; height: 1.5rem; opacity: 0; rotate: -90deg; transition: opacity .2s; }
 .nk-ring circle { fill: none; stroke: rgba(255,255,255,.25); stroke-width: 4; }
 .nk-ring .nk-boog { stroke: #fff; stroke-linecap: round; stroke-dasharray: 88; stroke-dashoffset: calc(88 - var(--p, 0) * 88); }
-.nuv-app::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; transform-origin: left; transform: scaleX(var(--p, 0)); background: linear-gradient(90deg, #7b2ff7, var(--blauw)); opacity: 0; transition: opacity .3s; }
+.nuv-app::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; pointer-events: none; transform-origin: left; transform: scaleX(var(--p, 0)); background: linear-gradient(90deg, #7b2ff7, var(--blauw)); opacity: 0; transition: opacity .3s; }
 .nuv-app.bezig .nuv-knop { background: color-mix(in srgb, var(--blauw) 55%, #2f2f35); cursor: default; }
 [data-voortgang="lijn"] .nuv-app.bezig::after { opacity: 1; }
 [data-voortgang="lijn"] .nk-vul, [data-voortgang="ring"] .nk-vul { display: none; }
-[data-voortgang="ring"] .nuv-app.bezig .nuv-knop { min-width: 2rem; padding: 0; border-radius: 50%; background: transparent; }
+[data-voortgang="ring"] .nuv-app.bezig .nuv-knop { background: rgba(255,255,255,.07); }
 [data-voortgang="ring"] .nuv-app.bezig .nk-ring { opacity: 1; }
 [data-voortgang="ring"] .nuv-app.bezig .nk-tekst { opacity: 0; }
 .nuv-app.klaar .nuv-knop { background: rgba(255,255,255,.12); }
@@ -290,7 +291,7 @@ html[data-theme="light"] .wid-voet .speel-meer { color: var(--purple); }
     .nuv-hoofd { padding: .8rem; }
     .nuv-app { gap: .65rem; padding: .55rem .6rem; }
     .nuv-app > img { width: 2.3rem; height: 2.3rem; }
-    .nuv-knop { min-width: 5.6rem; }
+    .nuv-knop { width: 5.6rem; }
     .nuv-dock img { width: 2.5rem; height: 2.5rem; }
     .nuv-titel strong { font-size: 1.05rem; }
     .nuv-alles { padding: .38rem .65rem; font-size: .8rem; }

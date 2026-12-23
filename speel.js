@@ -468,10 +468,12 @@
 
     function zetAlles() {
         const bezig = rijen.some((r) => is(r, 'bezig'));
-        if (rijen.some((r) => is(r, 'update'))) alles.textContent = 'Werk alles bij';
-        else if (rijen.every((r) => is(r, 'klaar'))) alles.textContent = 'Opnieuw';
-        else alles.textContent = 'Installeer alles';
-        alles.disabled = bezig && !rijen.some((r) => !is(r, 'bezig') && !is(r, 'klaar'));
+        const nieuw = rijen.some((r) => !is(r, 'bezig') && !is(r, 'klaar') && !is(r, 'update'));
+        if (nieuw) alles.textContent = 'Installeer alles';
+        else if (rijen.some((r) => is(r, 'update'))) alles.textContent = 'Werk alles bij';
+        else alles.textContent = bezig ? 'Bezig…' : 'Opnieuw';
+        // Tijdens het laden valt er niets op nieuw te beginnen.
+        alles.disabled = alles.textContent === 'Bezig…';
     }
 
     // Installeren of bijwerken: allebei met de voortgang die je koos.
@@ -527,13 +529,15 @@
     }
 
     // Open: het icoon in het Dock wipt op, en daarna ga je naar die app op de site.
+    let openTimer = 0;
     function open(rij) {
+        clearTimeout(openTimer);
         const icoon = dock.querySelector(`img[data-app="${rij.dataset.app}"]`);
         if (icoon) { icoon.classList.remove('nieuw', 'wip'); void icoon.offsetWidth; icoon.classList.add('wip'); }
         status.textContent = `${naam(rij)} gaat open`;
         const doel = document.querySelector(`.speel-${rij.dataset.app}`);
         if (!doel) return;
-        setTimeout(() => {
+        openTimer = setTimeout(() => {
             doel.scrollIntoView({ behavior: weinig.matches ? 'auto' : 'smooth', block: 'center' });
             const k = doel.querySelector('button, a');
             if (k) k.focus({ preventScroll: true });
@@ -546,7 +550,9 @@
     }));
 
     alles.addEventListener('click', () => {
+        if (alles.disabled) return;
         if (rijen.every((r) => is(r, 'klaar'))) {
+            clearTimeout(openTimer);
             rijen.forEach((rij) => { clearTimeout(timers.get(rij)); rij.classList.remove('klaar'); zet(rij, 'Installeer', `Installeer ${naam(rij)}`); });
             dock.querySelectorAll('img[data-app]').forEach((i) => i.remove());
             status.textContent = '3 apps klaar om te installeren';
@@ -554,9 +560,10 @@
             return;
         }
         // Eén voor één, net na elkaar: zo zie je ze een voor een binnenkomen.
-        const update = rijen.some((r) => is(r, 'update'));
-        rijen.filter((r) => update ? is(r, 'update') : !is(r, 'klaar') && !is(r, 'bezig'))
-            .forEach((rij, i) => laad(rij, i * 500));
-        status.textContent = update ? 'Alles wordt bijgewerkt…' : 'Alles wordt geïnstalleerd…';
+        // Alles wat nog niet staat of een update heeft; wat al laadt, laadt gewoon door.
+        const nieuw = alles.textContent === 'Installeer alles';
+        const doen = rijen.filter((r) => !is(r, 'bezig') && !is(r, 'klaar'));
+        doen.forEach((rij, i) => laad(rij, i * 500));
+        if (doen.length) status.textContent = nieuw ? 'Alles wordt geïnstalleerd…' : 'Alles wordt bijgewerkt…';
     });
 })();
