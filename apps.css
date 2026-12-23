@@ -939,3 +939,11 @@ html[data-theme="light"] .app-kaart:not(.app-kaart--mysterie):not(:hover) {
         grid-template-columns: 1fr;
     }
 }
+
+/* In de app-pagina: eerst Nuviko, de losse download staat er klein onder. */
+.app-download--nuviko img { width: 1.75rem; height: 1.75rem; margin: -.4rem .1rem -.4rem -.6rem; border-radius: 7px; }
+.app-pagina-los { margin: -.2rem 0 1rem; font-size: .92rem; color: var(--text-muted); }
+.app-pagina-los a { color: var(--purple-light); font-weight: 600; }
+html[data-theme="light"] .app-pagina-los a { color: var(--purple); }
+.apps-intro a { color: var(--purple-light); font-weight: 650; text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--purple-light) 45%, transparent); }
+html[data-theme="light"] .apps-intro a { color: var(--purple); }

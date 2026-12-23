@@ -442,3 +442,121 @@
         new MutationObserver(loop).observe(html, { attributes: true, attributeFilter: ['class'] });
     }
 })();
+
+// ── Nuviko: zelf apps installeren in een nagebouwd venster ──
+(() => {
+    const kaart = document.querySelector('.speel-nuviko');
+    if (!kaart) return;
+    const venster = kaart.querySelector('.nuv-venster');
+    const dock = kaart.querySelector('.nuv-dock');
+    const status = kaart.querySelector('.nuv-status');
+    const alles = kaart.querySelector('.nuv-alles');
+    const rijen = [...kaart.querySelectorAll('.nuv-app:not(.later)')];
+    const stijlKnoppen = [...kaart.querySelectorAll('[data-voortgang]')];
+    const weinig = matchMedia('(prefers-reduced-motion: reduce)');
+    const UPDATE_NA = 5000;   // zo lang na het installeren komt er een update
+    const naam = (rij) => rij.querySelector('.nuv-naam b').textContent.trim();
+    const knop = (rij) => rij.querySelector('.nuv-knop');
+    const zet = (rij, tekst, label) => { rij.querySelector('.nk-tekst').textContent = tekst; knop(rij).setAttribute('aria-label', label); };
+    const is = (rij, k) => rij.classList.contains(k);
+    const timers = new Map();
+
+    stijlKnoppen.forEach((k) => k.addEventListener('click', () => {
+        stijlKnoppen.forEach((x) => x.setAttribute('aria-pressed', x === k));
+        venster.dataset.voortgang = k.dataset.voortgang;
+    }));
+
+    function zetAlles() {
+        const bezig = rijen.some((r) => is(r, 'bezig'));
+        if (rijen.some((r) => is(r, 'update'))) alles.textContent = 'Werk alles bij';
+        else if (rijen.every((r) => is(r, 'klaar'))) alles.textContent = 'Opnieuw';
+        else alles.textContent = 'Installeer alles';
+        alles.disabled = bezig && !rijen.some((r) => !is(r, 'bezig') && !is(r, 'klaar'));
+    }
+
+    // Installeren of bijwerken: allebei met de voortgang die je koos.
+    function laad(rij, wacht = 0) {
+        if (is(rij, 'bezig')) return;
+        const update = is(rij, 'update');
+        clearTimeout(timers.get(rij));
+        rij.classList.remove('update', 'klaar');
+        rij.classList.add('bezig');
+        zet(rij, '0%', `${naam(rij)} wordt ${update ? 'bijgewerkt' : 'geïnstalleerd'}`);
+        status.textContent = `${naam(rij)} wordt ${update ? 'bijgewerkt' : 'geïnstalleerd'}…`;
+        zetAlles();
+        // Een zachte curve met een paar kleine adempauzes, zoals een echte download.
+        const duur = weinig.matches ? 400 : (update ? 2600 : 3600) + Math.random() * 700;
+        let begin = 0;
+        const stap = (t) => {
+            if (!begin) begin = t + wacht;
+            const x = Math.min(1, Math.max(0, (t - begin) / duur));
+            const glad = x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+            const p = Math.min(1, glad - Math.sin(x * Math.PI * 3) * .025 * (1 - x));
+            rij.style.setProperty('--p', Math.max(0, p).toFixed(3));
+            rij.querySelector('.nk-tekst').textContent = `${Math.round(Math.max(0, p) * 100)}%`;
+            if (x < 1) requestAnimationFrame(stap); else klaar(rij, update);
+        };
+        requestAnimationFrame(stap);
+    }
+
+    function klaar(rij, update) {
+        rij.classList.remove('bezig');
+        rij.classList.add('klaar');
+        rij.style.removeProperty('--p');
+        zet(rij, 'Open', `Open ${naam(rij)}`);
+        if (!update) {
+            const icoon = rij.querySelector('img').cloneNode();
+            icoon.alt = naam(rij);
+            icoon.dataset.app = rij.dataset.app;
+            icoon.classList.add('nieuw');
+            dock.appendChild(icoon);
+            // Even later is er een update, zodat je de voortgang nog eens ziet.
+            timers.set(rij, setTimeout(() => {
+                if (!is(rij, 'klaar')) return;
+                rij.classList.remove('klaar');
+                rij.classList.add('update');
+                zet(rij, 'Update', `Werk ${naam(rij)} bij`);
+                status.textContent = `Er is een update voor ${naam(rij)}`;
+                zetAlles();
+            }, UPDATE_NA));
+        }
+        const nog = rijen.some((r) => !is(r, 'klaar'));
+        status.textContent = update ? `${naam(rij)} is bijgewerkt`
+            : nog ? `${naam(rij)} staat in je Apps-map` : 'Alles is geïnstalleerd. Updates gaan vanzelf.';
+        zetAlles();
+    }
+
+    // Open: het icoon in het Dock wipt op, en daarna ga je naar die app op de site.
+    function open(rij) {
+        const icoon = dock.querySelector(`img[data-app="${rij.dataset.app}"]`);
+        if (icoon) { icoon.classList.remove('nieuw', 'wip'); void icoon.offsetWidth; icoon.classList.add('wip'); }
+        status.textContent = `${naam(rij)} gaat open`;
+        const doel = document.querySelector(`.speel-${rij.dataset.app}`);
+        if (!doel) return;
+        setTimeout(() => {
+            doel.scrollIntoView({ behavior: weinig.matches ? 'auto' : 'smooth', block: 'center' });
+            const k = doel.querySelector('button, a');
+            if (k) k.focus({ preventScroll: true });
+        }, weinig.matches ? 0 : 550);
+    }
+
+    rijen.forEach((rij) => knop(rij).addEventListener('click', () => {
+        if (is(rij, 'bezig')) return;
+        if (is(rij, 'klaar')) open(rij); else laad(rij);
+    }));
+
+    alles.addEventListener('click', () => {
+        if (rijen.every((r) => is(r, 'klaar'))) {
+            rijen.forEach((rij) => { clearTimeout(timers.get(rij)); rij.classList.remove('klaar'); zet(rij, 'Installeer', `Installeer ${naam(rij)}`); });
+            dock.querySelectorAll('img[data-app]').forEach((i) => i.remove());
+            status.textContent = '3 apps klaar om te installeren';
+            zetAlles();
+            return;
+        }
+        // Eén voor één, net na elkaar: zo zie je ze een voor een binnenkomen.
+        const update = rijen.some((r) => is(r, 'update'));
+        rijen.filter((r) => update ? is(r, 'update') : !is(r, 'klaar') && !is(r, 'bezig'))
+            .forEach((rij, i) => laad(rij, i * 500));
+        status.textContent = update ? 'Alles wordt bijgewerkt…' : 'Alles wordt geïnstalleerd…';
+    });
+})();

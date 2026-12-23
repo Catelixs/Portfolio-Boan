@@ -204,3 +204,95 @@ html[data-theme="light"] .wid-voet .speel-meer { color: var(--purple); }
     .wid-wps { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 7.2rem; gap: .6rem; overflow-x: auto; margin: 0 -1rem; padding: 4px 1rem; scrollbar-width: none; }
 }
 @media (prefers-reduced-motion: reduce) { .meer-vonken i { animation: none; opacity: .9; } .wr-boog { transition: none; } }
+
+/* Nuviko: de centrale app, als eerste en het grootst. Je installeert hier
+   zelf de apps in een nagebouwd venster, en ze springen in je Dock. */
+.speel-nuviko { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(17rem, .78fr) minmax(0, 1.5fr); align-items: center; gap: 2rem 3rem; padding: 2.6rem 2.8rem; color: #fff; scroll-margin-top: 6rem; background: radial-gradient(circle at 70% 45%, #3d17a0, #1c0b52 46%, #0c0820 82%); border-color: color-mix(in srgb, var(--purple-light) 35%, var(--line)); }
+.nuv-tekst { display: grid; gap: 1.15rem; justify-items: start; }
+.speel-nuviko h3 { color: #fff; font-size: clamp(2.4rem, 4.4vw, 3.6rem); letter-spacing: -.045em; line-height: 1; }
+.speel-nuviko .speel-kop img { width: 4.6rem; height: 4.6rem; border-radius: 19px; }
+.speel-nuviko :is(.speel-uitleg, .speel-kop p) { color: #ddd6f5; }
+.speel-nuviko .vel-groep > span { color: #cfc6ea; }
+.speel-nuviko .kies-w { color: #fff; border-color: rgba(255,255,255,.2); transition: background-color .25s, border-color .25s; }
+.speel-nuviko .kies-w:hover { border-color: rgba(255,255,255,.45); }
+.speel-nuviko .kies-w[aria-pressed="true"] { border-color: #b79bff; background: rgba(139,92,246,.45); }
+.speel-nuviko .vel-groep { display: grid; gap: .5rem; }
+.speel-nuviko .speel-meer { color: #c9b3ff; }
+.nuv-knoppen { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1.5rem; margin-top: .2rem; }
+.nuv-download { display: inline-flex; align-items: center; gap: .55rem; padding: .95rem 1.6rem; border-radius: 999px; color: #fff; font-size: 1.05rem; font-weight: 650; text-decoration: none; background: linear-gradient(135deg, #5f0df2, #7b2ff7 55%, #2d6bff); box-shadow: 0 10px 30px rgba(95,13,242,.45); transition: translate .35s var(--ease-out), box-shadow .35s; }
+.nuv-download:hover { translate: 0 -2px; box-shadow: 0 14px 40px rgba(123,47,247,.65); }
+.nuv-download:focus-visible { outline: 3px solid var(--purple-light); outline-offset: 3px; }
+.speel .nuv-meta { margin-top: -.3rem; color: #b9addf; font-size: .92rem; }
+
+/* Het venster, in de stijl van de echte app */
+.nuv-demo { display: grid; justify-items: center; gap: 1.1rem; }
+.nuv-venster { --blauw: #2f6bff; display: grid; grid-template-columns: 10.5rem minmax(0, 1fr); width: 100%; overflow: hidden; border-radius: 14px; background: #26262b; border: 1px solid rgba(255,255,255,.1); box-shadow: 0 30px 70px rgba(5,2,20,.55); color: #ececf1; font-size: .95rem; }
+.nuv-zij { display: grid; align-content: start; gap: .2rem; padding: .9rem .6rem; background: #1f1f24; border-right: 1px solid rgba(255,255,255,.06); }
+.nuv-lampjes { display: flex; gap: .4rem; margin: 0 0 .9rem .3rem; }
+.nuv-lampjes i { width: .7rem; height: .7rem; border-radius: 50%; background: #ff5f57; } .nuv-lampjes i:nth-child(2) { background: #febc2e; } .nuv-lampjes i:nth-child(3) { background: #28c840; }
+.nuv-zij b { margin: 0 0 .7rem .4rem; font-size: 1rem; }
+.nuv-zij em, .nuv-naam em { margin-left: .3rem; padding: .05rem .4rem; border-radius: 5px; font-size: .68rem; font-style: normal; font-weight: 700; vertical-align: middle; background: rgba(47,107,255,.25); color: #9dbbff; }
+.nuv-naam em { background: rgba(160,90,255,.25); color: #d3b5ff; }
+.nuv-zij span:not(.nuv-lampjes) { padding: .45rem .6rem; border-radius: 8px; color: #c9c9d2; font-size: .9rem; }
+.nuv-zij .aan { background: rgba(47,107,255,.28); color: #fff; font-weight: 600; }
+.nuv-hoofd { display: grid; gap: .8rem; padding: 1rem 1.1rem 1rem; }
+.nuv-titel { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.nuv-titel strong { font-size: 1.25rem; letter-spacing: -.01em; white-space: nowrap; }
+.nuv-alles, .nuv-knop { white-space: nowrap; }
+.nuv-dock:not(:has(img[data-app])) .nuv-streep { display: none; }
+.nuv-alles { padding: .4rem .85rem; border: 0; border-radius: 8px; background: rgba(255,255,255,.1); color: #fff; font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; transition: background-color .2s; }
+.nuv-alles:hover { background: rgba(255,255,255,.17); }
+.nuv-lijst { display: grid; gap: .55rem; margin: 0; padding: 0; list-style: none; }
+.nuv-app { position: relative; display: flex; align-items: center; gap: .85rem; padding: .65rem .8rem; border-radius: 12px; background: #2f2f35; border: 1px solid rgba(255,255,255,.06); overflow: hidden; }
+.nuv-app > img { flex: none; width: 2.7rem; height: 2.7rem; }
+.nuv-naam { flex: 1; min-width: 0; }
+.nuv-naam b { display: block; font-size: 1rem; }
+.nuv-naam small { display: block; color: #a9a9b5; font-size: .82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nuv-app.later { opacity: .6; }
+/* De knop: Installeer → voortgang → Open */
+.nuv-knop { position: relative; flex: none; display: grid; place-items: center; min-width: 6.4rem; height: 2rem; padding: 0 .9rem; overflow: hidden; border: 0; border-radius: 8px; background: var(--blauw); color: #fff; font: inherit; font-size: .85rem; font-weight: 650; cursor: pointer; transition: min-width .35s var(--ease-out), background-color .3s, border-radius .35s; }
+.nuv-knop > * { grid-area: 1 / 1; }
+.nk-tekst { position: relative; font-variant-numeric: tabular-nums; }
+.nk-vul { position: absolute; inset: 0; width: calc(var(--p, 0) * 100%); background: rgba(255,255,255,.28); }
+.nk-ring { width: 1.5rem; height: 1.5rem; opacity: 0; rotate: -90deg; }
+.nk-ring circle { fill: none; stroke: rgba(255,255,255,.25); stroke-width: 4; }
+.nk-ring .nk-boog { stroke: #fff; stroke-linecap: round; stroke-dasharray: 88; stroke-dashoffset: calc(88 - var(--p, 0) * 88); }
+.nuv-app::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; transform-origin: left; transform: scaleX(var(--p, 0)); background: linear-gradient(90deg, #7b2ff7, var(--blauw)); opacity: 0; transition: opacity .3s; }
+.nuv-app.bezig .nuv-knop { background: color-mix(in srgb, var(--blauw) 55%, #2f2f35); cursor: default; }
+[data-voortgang="lijn"] .nuv-app.bezig::after { opacity: 1; }
+[data-voortgang="lijn"] .nk-vul, [data-voortgang="ring"] .nk-vul { display: none; }
+[data-voortgang="ring"] .nuv-app.bezig .nuv-knop { min-width: 2rem; padding: 0; border-radius: 50%; background: transparent; }
+[data-voortgang="ring"] .nuv-app.bezig .nk-ring { opacity: 1; }
+[data-voortgang="ring"] .nuv-app.bezig .nk-tekst { opacity: 0; }
+.nuv-app.klaar .nuv-knop { background: rgba(255,255,255,.12); }
+.nuv-app.update .nuv-knop { background: #34c759; }
+.nuv-app.update .nuv-knop { animation: updTik 2s ease-out infinite; }
+@keyframes updTik { from { box-shadow: 0 0 0 0 rgba(52,199,89,.6); } to { box-shadow: 0 0 0 8px rgba(52,199,89,0); } }
+.nuv-app.klaar .nk-vul { display: none; }
+.nuv-status { min-height: 1.4em; color: #a9a9b5; font-size: .85rem; text-align: center; }
+
+/* Het Dock: geïnstalleerde apps springen erin */
+.nuv-dock { display: flex; align-items: center; gap: .55rem; padding: .5rem .7rem; border-radius: 20px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16); box-shadow: 0 14px 34px rgba(5,2,20,.4); }
+.nuv-dock img { display: block; width: 3rem; height: 3rem; }
+.nuv-streep { width: 1px; height: 2.4rem; margin: 0 .1rem; background: rgba(255,255,255,.22); }
+.nuv-dock .nieuw { animation: dockIn .7s var(--ease-out) both; }
+.nuv-dock .wip { animation: dockWip .6s var(--ease-out); }
+@keyframes dockIn { from { opacity: 0; transform: translateY(14px) scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes dockWip { 0%, 100% { transform: none; } 40% { transform: translateY(-14px); } 70% { transform: translateY(-3px); } }
+
+@media (max-width: 1100px) { .speel-nuviko { grid-template-columns: minmax(0, 1fr); } .nuv-tekst { max-width: 40rem; } }
+@media (max-width: 800px) {
+    .speel-nuviko { gap: 1.4rem; padding: 1.4rem 1rem 1.6rem; }
+    .nuv-tekst { padding: 0 .4rem; }
+    .nuv-demo { order: -1; }
+    .nuv-venster { grid-template-columns: minmax(0, 1fr); }
+    .nuv-zij { display: none; }
+    .nuv-hoofd { padding: .8rem; }
+    .nuv-app { gap: .65rem; padding: .55rem .6rem; }
+    .nuv-app > img { width: 2.3rem; height: 2.3rem; }
+    .nuv-knop { min-width: 5.6rem; }
+    .nuv-dock img { width: 2.5rem; height: 2.5rem; }
+    .nuv-titel strong { font-size: 1.05rem; }
+    .nuv-alles { padding: .38rem .65rem; font-size: .8rem; }
+}
+@media (prefers-reduced-motion: reduce) { .nuv-dock :is(.nieuw, .wip), .nuv-app.update .nuv-knop { animation: none; } .nuv-download:hover { translate: none; } }

@@ -37,6 +37,10 @@
 
     // Alle teksten per app staan hier bij elkaar. De kaart in de pagina is
     // alleen de voorkant; dit is wat je ziet als je erop klikt.
+    // Mensen installeren mijn apps het liefst via Nuviko: één download, en daarna
+    // alles met één klik en zonder melding van macOS.
+    const NUVIKO = 'https://github.com/Catelixs/Nuviko/releases/latest/download/Nuviko.dmg';
+
     const APPS = {
         curviko: {
             naam: 'Curviko',
@@ -46,12 +50,13 @@
             meta: 'macOS 14 of nieuwer · Apple Silicon en Intel · Gratis · Open source (MIT)',
             tekst: 'Curviko verandert de cursor van je Mac in iets van jezelf. Kies een thema of maak je eigen cursor, zet een effect erachter en laat een buddy je muis volgen. De app staat in de menubalk en werkt in het Nederlands en Engels.',
             kan: [
-                '<strong>36 thema’s</strong> voor de pijl, het handje, de tekstcursor en de effecten. De meeste bewegen.',
+                '<strong>39 thema’s</strong> voor de pijl, het handje, de tekstcursor en de effecten. De meeste bewegen. Nieuw: Kerst, Vuurwerk en Zomer.',
                 '<strong>Je eigen cursor</strong> van een emoji, foto of GIF, of zelfgetekende pixel art. Windows-cursors werken ook.',
                 '<strong>Motion blur en trails:</strong> lint, komeet, sterren, bubbels en meer.',
                 '<strong>Klikeffecten:</strong> ringen, golven, confetti of een klikgeluid.',
                 '<strong>Buddy’s:</strong> tot zes vriendjes tegelijk die je muis volgen of zelf op ontdekking gaan. Kies uit 26 pixeldieren en meer, of maak je eigen buddy.',
-                '<strong>Automatische thema’s</strong> die meewisselen met licht en donker, de tijd of je app.',
+                '<strong>Automatische thema’s</strong> die meewisselen met licht en donker, de tijd, je app of de seizoenen en feestdagen.',
+                '<strong>Deel een thema</strong> als bestand. Je vriend klikt erop en heeft hem ook.',
                 '<strong>Licht voor je Mac:</strong> staat de muis stil, dan tekent Curviko niets.',
                 '<strong>Jouw stijl voor de app:</strong> negen kleurthema’s, je eigen accentkleur en sneeuw, sterren of regen in het venster.',
             ],
@@ -61,7 +66,7 @@
             ],
             download: 'https://github.com/Catelixs/Curviko/releases/latest/download/Curviko.dmg',
             github: 'https://github.com/Catelixs/Curviko',
-            noot: 'Bij de eerste start zegt macOS dat hij de app niet kan controleren. Klik op Gereed en daarna bij Privacy en beveiliging op Toch openen. Dat komt omdat er geen betaald Apple-ontwikkelaarsaccount is; alle code staat openbaar.',
+            noot: 'De eerste keer vraagt macOS om toestemming: klik op Gereed en daarna bij Privacy en beveiliging op Toch openen. Met Nuviko hoeft dat maar één keer, voor al mijn apps.',
         },
         velieko: {
             naam: 'Velieko',
@@ -73,7 +78,8 @@
             kan: [
                 '<strong>Eigen video’s en GIF’s</strong> als wallpaper. Stel per video het volume, de snelheid en het begin en einde in.',
                 '<strong>Eigen foto’s</strong> met sneeuw, regen, lichtstralen, mist of fonkelende sterren.',
-                '<strong>Acht live landschappen,</strong> van Bosweg en Poollicht tot de Blauwe planeet.',
+                '<strong>Live landschappen,</strong> van Bosweg en Poollicht tot een Zwart gat van NASA.',
+                '<strong>Klok achter je landschap:</strong> de cijfers staan achter de bergen, bomen of stad. Klopt het niet, dan teken je zelf wat vooraan staat.',
                 '<strong>Bureaublad, lockscreen en screensaver,</strong> elk met een eigen wallpaper.',
                 '<strong>Meerdere schermen,</strong> elk met een eigen wallpaper.',
                 '<strong>Kwaliteit of batterij:</strong> kies een stand of stel scherpte en beelden per seconde zelf in.',
@@ -86,7 +92,7 @@
             ],
             download: 'https://github.com/Catelixs/Velieko/releases/latest/download/Velieko.dmg',
             github: 'https://github.com/Catelixs/Velieko',
-            noot: 'Bij de eerste start zegt macOS dat hij de app niet kan controleren. Klik op Gereed en daarna bij Privacy en beveiliging op Toch openen. Dat komt omdat er geen betaald Apple-ontwikkelaarsaccount is; alle code staat openbaar.',
+            noot: 'De eerste keer vraagt macOS om toestemming: klik op Gereed en daarna bij Privacy en beveiliging op Toch openen. Met Nuviko hoeft dat maar één keer, voor al mijn apps.',
         },
         widiko: {
             naam: 'Widiko',
@@ -96,12 +102,14 @@
             meta: 'macOS 13 of nieuwer · Apple Silicon en Intel · Gratis · Open source (MIT)',
             tekst: 'Widiko zet widgets op je bureaublad die je helemaal zelf vormgeeft. Zonder code en zonder abonnement. Je zet ze op hun plek in een voorbeeld van je eigen bureaublad, en ze kunnen zelfs achter de bergen of de persoon op je wallpaper staan. De app werkt in het Nederlands en Engels.',
             kan: [
+                '<strong>Laat Widiko je bureaublad inrichten:</strong> zeg waarvoor je je Mac gebruikt, en Widiko zet de widgets op de rustigste plekken van je wallpaper.',
                 '<strong>54 kant-en-klare widgets:</strong> klokken, kalender en agenda, weer, aftellen, systeemmeters, tekst en foto’s.',
                 '<strong>Widgets om op te klikken:</strong> knoppen voor apps en websites, notities, een focustimer, gewoontes en een keuzewiel.',
                 '<strong>Diepte-effect:</strong> widgets kunnen achter de bergen of de persoon op je wallpaper staan.',
                 '<strong>Zeven stijlen met één klik,</strong> en alles zelf aanpassen: kleuren, letters, vormen, glas en lagen.',
                 '<strong>Zoek een match:</strong> Widiko haalt de kleuren uit je wallpaper. Of klik op Verras me.',
                 '<strong>Fotoalbums en GIF’s:</strong> sleep ze op het voorbeeld.',
+                '<strong>Meerdere schermen,</strong> elk met eigen widgets.',
                 '<strong>Werkt samen met Velieko:</strong> verander de klok van Velieko zoals een widget.',
             ],
             beelden: [
@@ -109,30 +117,55 @@
             ],
             download: 'https://github.com/Catelixs/Widiko/releases/latest/download/Widiko.dmg',
             github: 'https://github.com/Catelixs/Widiko',
-            noot: 'Widiko is nog in bèta, dus er kan nog iets veranderen. Bij de eerste start zegt macOS dat hij de app niet kan controleren. Klik op Gereed en daarna bij Privacy en beveiliging op Toch openen. Dat komt omdat er geen betaald Apple-ontwikkelaarsaccount is; alle code staat openbaar.',
+            noot: 'Widiko is nog in bèta, dus er kan nog iets veranderen. De eerste keer vraagt macOS om toestemming: klik op Gereed en daarna bij Privacy en beveiliging op Toch openen. Met Nuviko hoeft dat maar één keer, voor al mijn apps.',
         },
         ikooniko: {
             naam: 'Ikooniko',
-            icoon: 'assets/apps/ikooniko-icoon.png',
-            icoonAlt: 'Icoon van Ikooniko: een witte map met een oranje vonk op een blauw-paars vlak',
+            icoon: 'assets/apps/ikooniko-icoon.png?v=2',
+            icoonAlt: 'Icoon van Ikooniko: een witte map met een oranje icoon met een omgekrulde hoek op een blauw-paars vlak',
             slogan: 'Maak je iconen van jezelf.',
             meta: 'Binnenkort · macOS 14 of nieuwer · Apple Silicon en Intel · Gratis',
-            tekst: 'Ikooniko geeft je apps en mappen andere iconen. Kleur je mappen, ontwerp zelf een icoon of geef je hele Mac in één klik een nieuwe stijl met een pakket. De app werkt in het Nederlands en Engels.',
+            tekst: 'Ikooniko geeft je apps en mappen andere iconen. Kleur je mappen, maak zelf een icoon of geef je hele Mac in één klik een nieuwe stijl met een thema. Er verandert niets tot je op Pas toe klikt. De app werkt in het Nederlands en Engels.',
             kanTitel: 'Wat het kan',
             kan: [
-                '<strong>Apps en mappen in één app,</strong> ook veel tegelijk.',
+                '<strong>Apps en mappen in één app,</strong> ook veel tegelijk, en ook apps buiten de map Apps.',
                 '<strong>Je eigen afbeeldingen:</strong> PNG, JPEG, HEIC, WebP, GIF, SVG, PDF en .icns.',
                 '<strong>Gekleurde mappen:</strong> twaalf vaste kleuren, elke kleur die je wilt, of een verloop.',
-                '<strong>Zelf ontwerpen</strong> met een afbeelding, symbool, emoji of tekst. Kies de vorm, rand, glans, schaduw en kleuren.',
-                '<strong>17 kant-en-klare stijlen,</strong> en Verras me als je niet kunt kiezen.',
-                '<strong>Pakketten:</strong> een stijl in één klik op je hele Mac. Deel je eigen pakket als één bestand.',
-                '<strong>Terug na updates:</strong> zet een update het oude icoon terug, dan zet Ikooniko het jouwe er weer op.',
+                '<strong>Icoonmaker en bibliotheek:</strong> ontwerp zelf een icoon met een afbeelding, symbool, emoji of tekst, en bewaar het voor later.',
+                '<strong>21 kant-en-klare stijlen,</strong> en Verras me als je niet kunt kiezen.',
+                '<strong>Zoek een match:</strong> iconen in de kleuren van je achtergrond, ook van een bewegende uit Velieko.',
+                '<strong>Thema’s:</strong> een stijl in één klik op je hele Mac. Deel je eigen thema als één bestand.',
+                '<strong>Vanuit de Finder:</strong> klik rechts op een app of map en kies Icoon veranderen met Ikooniko.',
             ],
             beelden: [
-                { src: 'assets/apps/ikooniko-iconen.jpg', alt: 'Het venster van Ikooniko met gekleurde mappen en de iconen van Curviko, Widiko en Velieko' },
+                { src: 'assets/apps/ikooniko-iconen.jpg?v=2', alt: 'Het venster van Ikooniko met gekleurde map-iconen en de kleuren om een map te kiezen' },
             ],
             binnenkort: true,
-            noot: 'Ikooniko is bijna klaar. Zodra hij online staat, komt de download hier te staan.',
+            noot: 'Ikooniko is nog niet klaar. Zodra hij online staat, kun je hem installeren met Nuviko.',
+        },
+        nuviko: {
+            naam: 'Nuviko',
+            icoon: 'assets/apps/nuviko-icoon.png',
+            icoonAlt: 'Icoon van Nuviko: een stapel kleurige app-blokjes op een donkerpaars vlak',
+            slogan: 'Al mijn apps op één plek.',
+            meta: 'macOS 13 of nieuwer · Apple Silicon en Intel · Gratis · Open source (GPL-3.0)',
+            tekst: 'Met Nuviko installeer, open en update je al mijn apps vanuit één venster: Velieko, Curviko en Widiko, en straks ook Ikooniko. Komt er een nieuwe app uit, dan staat die meteen in Nuviko. De app werkt in het Nederlands en Engels.',
+            kan: [
+                '<strong>Installeren met één klik.</strong> Nuviko haalt de app van GitHub en controleert eerst of het bestand klopt.',
+                '<strong>Geen melding meer van macOS:</strong> alleen Nuviko zelf open je de eerste keer met Toch openen. De apps die je ermee installeert openen gewoon.',
+                '<strong>Updates:</strong> Nuviko kijkt één keer per dag. Met Werk alles bij heb je alles in één keer nieuw, met je instellingen erbij.',
+                '<strong>Terug als iets misgaat:</strong> Nuviko bewaart de vorige versie en zet die met één klik terug.',
+                '<strong>Eén stijl voor al je apps:</strong> kies een thema en geef het in één klik aan al je apps.',
+                '<strong>In de menubalk:</strong> zie hoeveel updates er zijn en open elke app met één klik.',
+                '<strong>Van jezelf:</strong> negen thema’s, grote of kleine kaarten en je eigen voortgangsbalk.',
+            ],
+            beelden: [
+                { src: 'assets/apps/nuviko-bibliotheek.webp', alt: 'De app-bibliotheek van Nuviko met Velieko, Curviko, Widiko en Ikooniko' },
+            ],
+            download: NUVIKO,
+            github: 'https://github.com/Catelixs/Nuviko',
+            noot: 'Nuviko is nog in bèta. Bij de eerste start zegt macOS dat hij de app niet kan controleren. Klik op Gereed en daarna bij Privacy en beveiliging op Toch openen. Dat hoeft maar één keer, en alleen voor Nuviko. Er is geen betaald Apple-ontwikkelaarsaccount; alle code staat openbaar.',
+            hub: true,
         },
     };
 
@@ -702,12 +735,19 @@
             : '';
 
         let acties = '';
-        if (app.download) {
+        if (app.hub) {
             acties = `
             <div class="app-pagina-acties">
-                <a class="app-download" href="${app.download}">Download voor Mac</a>
-                <a class="app-github" href="${app.github}" target="_blank" rel="noopener">Bekijk op GitHub</a>
-            </div>`;
+                <a class="app-download" href="${app.download}">Download Nuviko voor Mac</a>
+            </div>
+            <p class="app-pagina-los">Alle code staat op <a href="${app.github}" target="_blank" rel="noopener">GitHub</a>.</p>`;
+        } else if (app.download) {
+            // Eerst Nuviko: daarmee krijg je deze app en de rest met één klik.
+            acties = `
+            <div class="app-pagina-acties">
+                <a class="app-download app-download--nuviko" href="${NUVIKO}"><img src="assets/apps/nuviko-icoon.png" width="28" height="28" alt="">Installeer met Nuviko</a>
+            </div>
+            <p class="app-pagina-los">Nuviko is mijn gratis app die al mijn apps installeert en bijwerkt. Liever alleen ${app.naam}? <a href="${app.download}">Download hem los</a></p>`;
         } else if (app.binnenkort) {
             acties = '<div class="app-pagina-acties"><span class="app-binnenkort-knop">Binnenkort beschikbaar</span></div>';
         }
