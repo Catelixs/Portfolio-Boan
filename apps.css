@@ -1033,3 +1033,9 @@ html[data-theme="dark"] .ap-probeer:hover, html[data-theme="dark"] .ap-probeer:f
 @media (prefers-reduced-motion: reduce) {
     .ap-beeld, .ap-probeer, .ap-zoom, .ap-zoom img { transition: none; }
 }
+
+/* Onder de apps: een klein bedankje voor wie wil trakteren. */
+.apps-koffie { grid-column: 1 / -1; margin: 1rem auto 0; text-align: center; color: var(--text-muted); font-size: .98rem; }
+.apps-koffie a { color: var(--purple-light); font-weight: 650; text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--purple-light) 45%, transparent); transition: border-color .25s ease; }
+.apps-koffie a:hover { border-bottom-color: var(--purple-light); }
+html[data-theme="light"] .apps-koffie a { color: var(--purple); border-bottom-color: color-mix(in srgb, var(--purple) 40%, transparent); }
