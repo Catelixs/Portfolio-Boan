@@ -693,7 +693,7 @@
         if (!doel) return;
         openTimer = setTimeout(() => {
             doel.scrollIntoView({ behavior: weinig.matches ? 'auto' : 'smooth', block: 'center' });
-            const k = doel.querySelector('button, a');
+            const k = doel.matches('button, a') ? doel : doel.querySelector('button, a');
             if (k) k.focus({ preventScroll: true });
         }, weinig.matches ? 0 : 550);
     }

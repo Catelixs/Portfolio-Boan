@@ -134,7 +134,7 @@
             icoon: 'assets/apps/ikooniko-icoon.png?v=2',
             icoonAlt: 'Icoon van Ikooniko: een witte map met een oranje icoon met een omgekrulde hoek op een blauw-paars vlak',
             slogan: 'Maak je iconen van jezelf.',
-            meta: 'macOS 14 of nieuwer · Apple Silicon en Intel · Gratis',
+            meta: 'macOS 14 of nieuwer · Apple Silicon en Intel · Gratis · Open source (GPL-3.0)',
             tekst: 'Ikooniko geeft je apps en mappen andere iconen. Kleur je mappen, maak zelf een icoon of geef je hele Mac in één klik een nieuwe stijl met een thema. Er verandert niets tot je op Pas toe klikt. De app werkt in het Nederlands en Engels.',
             kanTitel: 'Wat het kan',
             kan: [
@@ -152,8 +152,9 @@
                 { titel: 'Maak zelf een icoon', tekst: 'Begin met een afbeelding, symbool, emoji of tekst. Kies de kleur, vorm en schaduw, en bewaar het in je eigen bibliotheek.', src: 'assets/apps/ikooniko-maker.webp', alt: 'De Icoonmaker van Ikooniko met een paars icoon met een blad, en schuifjes voor grootte, draaien en schaduw' },
                 { titel: 'Je hele Mac in één stijl', tekst: 'Een thema geeft al je apps en mappen in één klik een nieuwe look. Met Probeer eerst zie je alles voordat er iets verandert.', src: 'assets/apps/ikooniko-themas.webp', alt: 'De thema’s van Ikooniko, zoals Tweekleurig, Vloeiend en Zonsondergang' },
             ],
-            binnenkort: true,
-            noot: 'Ikooniko is nog niet klaar. Zodra hij online staat, kun je hem installeren met Nuviko.',
+            download: 'https://github.com/Catelixs/Ikooniko/releases/latest/download/Ikooniko.dmg',
+            github: 'https://github.com/Catelixs/Ikooniko',
+            noot: 'Ikooniko is nog in bèta, dus er kan nog iets veranderen. De eerste keer vraagt macOS om toestemming: klik op Gereed en daarna bij Privacy en beveiliging op Toch openen. Met Nuviko hoeft dat maar één keer, voor al mijn apps.',
         },
         nuviko: {
             naam: 'Nuviko',
@@ -161,7 +162,7 @@
             icoonAlt: 'Icoon van Nuviko: een stapel kleurige app-blokjes op een donkerpaars vlak',
             slogan: 'Al mijn apps op één plek.',
             meta: 'macOS 13 of nieuwer · Apple Silicon en Intel · Gratis · Open source (GPL-3.0)',
-            tekst: 'Met Nuviko installeer, open en update je al mijn apps vanuit één venster: Velieko, Curviko en Widiko, en straks ook Ikooniko. En er komt nog meer, ook iets voor je Dock. Komt er een nieuwe app uit, dan staat die meteen in Nuviko. De app werkt in het Nederlands en Engels.',
+            tekst: 'Met Nuviko installeer, open en update je al mijn apps vanuit één venster: Velieko, Curviko, Widiko en Ikooniko. Binnenkort komt Dockiko erbij, en er komt nog meer. Komt er een nieuwe app uit, dan staat die meteen in Nuviko. De app werkt in het Nederlands en Engels.',
             kan: [
                 '<strong>Installeren met één klik.</strong> Nuviko haalt de app van GitHub en controleert eerst of het bestand klopt.',
                 '<strong>Geen melding meer van macOS:</strong> alleen Nuviko zelf open je de eerste keer met Toch openen. De apps die je ermee installeert openen gewoon.',

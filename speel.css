@@ -86,7 +86,9 @@ html[data-theme="light"] .vel-paneel .speel-meer { color: var(--purple); }
 .kies-wp[aria-pressed="true"] :is(img, b) { box-shadow: 0 0 0 3px var(--purple-light); }
 
 /* De andere apps: het rooster vult zichzelf, dus een nieuwe app is alleen een kaartje erbij. */
-.speel-klein { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: 1.25rem; }
+.speel-klein { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1.25rem; }
+.speel-kaart.is-later { cursor: default; }
+.speel-kaart.is-later:hover { translate: none; }
 .klein { display: flex; align-items: center; gap: 1.2rem; padding: 1.3rem 1.4rem; color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: translate .4s var(--ease-out), border-color .3s; }
 .klein:hover { translate: 0 -4px; border-color: var(--purple-light); }
 .klein > img { width: 3.8rem; height: 3.8rem; border-radius: 16px; }
