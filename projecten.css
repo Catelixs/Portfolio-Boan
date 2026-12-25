@@ -165,10 +165,12 @@ html[data-theme="light"] .podium-gloed img.actief {
     inset: 0 3.5% 0 49%;
 }
 
-/* De posters zweven zachtjes. Heen en weer, dus zonder sprong in de herhaling. */
+/* De posters zweven zachtjes. Heen en weer, dus zonder sprong in de herhaling.
+   Eén transform (met de eigen kanteling erin) kan de videokaart helemaal zelf
+   afspelen; losse translate en rotate kostten bij elk beeld rekenwerk. */
 @keyframes posterZweef {
-    from { translate: -5px 9px; rotate: -0.9deg; }
-    to { translate: 5px -9px; rotate: 0.9deg; }
+    from { transform: translate(-5px, 9px) rotate(calc(var(--kantel, 0deg) - 0.9deg)); }
+    to { transform: translate(5px, -9px) rotate(calc(var(--kantel, 0deg) + 0.9deg)); }
 }
 
 .project-posters button {
@@ -188,13 +190,15 @@ html[data-theme="light"] .podium-gloed img.actief {
 .project-posters button:first-child {
     top: 11%;
     right: 47%;
-    transform: rotate(-7deg);
+    --kantel: -7deg;
+    transform: rotate(var(--kantel));
 }
 
 .project-posters button:last-child {
     bottom: 11%;
     left: 47%;
-    transform: rotate(6deg);
+    --kantel: 6deg;
+    transform: rotate(var(--kantel));
     animation-duration: 5.7s;
     animation-delay: -3s;
 }
@@ -242,7 +246,8 @@ html[data-theme="light"] .podium-gloed img.actief {
 .raam-velieko {
     top: 9%;
     left: 0;
-    transform: rotate(-4deg);
+    --kantel: -4deg;
+    transform: rotate(var(--kantel));
     aspect-ratio: 1920 / 1480;
 }
 

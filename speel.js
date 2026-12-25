@@ -189,7 +189,11 @@
     const vel = document.querySelector('.speel-velieko'), scherm = vel.querySelector('.mac-scherm');
     // De video zelf staat niet op de pagina: we tekenen hem op een canvas. Zo plakken
     // browsers als Opera er geen eigen knoppen overheen.
-    const doek = scherm.querySelector('.mac-film'), film = doek.getContext('2d', { alpha: false });
+    const doek = scherm.querySelector('.mac-film');
+    // Het doek pas aanmaken bij het eerste beeld: tot dan zie je het stille beeld
+    // eronder. (Een ondoorzichtig doek dat te vroeg klaarstaat, blijft op een iPhone
+    // zwart als de video niet mag spelen, bijvoorbeeld met energiebesparing aan.)
+    let film = null;
     const video = Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true, preload: 'none' });
     let tekent = false;
     // Samen met Widiko tekent dezelfde film ook in het Widiko-vak: één video, twee doeken.
@@ -197,7 +201,8 @@
     const volgend = (f) => (video.requestVideoFrameCallback ? video.requestVideoFrameCallback(f) : requestAnimationFrame(f));
     const beeldje = () => {
         if (video.readyState > 1) {
-            film.drawImage(video, 0, 0, doek.width, doek.height);
+            if (!film) film = doek.getContext('2d', { alpha: false });
+            if (film) film.drawImage(video, 0, 0, doek.width, doek.height);
             if (widPen) widPen.drawImage(video, 0, 0, widPen.canvas.width, widPen.canvas.height);
         }
         if (video.paused) { tekent = false; return; }

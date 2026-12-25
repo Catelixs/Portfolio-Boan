@@ -251,6 +251,49 @@ if ('IntersectionObserver' in window) {
     document.querySelectorAll('main section, .animated-banner').forEach((deel) => beeldKijker.observe(deel));
 }
 
+// Ook elke losse versiering met een eindeloze animatie (zwevende vormen, gloed,
+// bubbels) krijgt een eigen kijker. Staat hij buiten beeld, dan staat hij stil.
+// Een animatie die je niet ziet, kan de videokaart niet overnemen; dan rekende de
+// browser hem 60 keer per seconde voor niets uit.
+if ('IntersectionObserver' in window && document.getAnimations) {
+    // Chrome geeft een animatie alleen aan de videokaart als het element op dat
+    // moment echt getekend wordt. Begint hij terwijl hij nog onzichtbaar is (tijdens
+    // de intro, of vlak voor het infaden), dan blijft hij voorgoed op de processor.
+    // Daarom: is hij echt in beeld, dan zetten we hem twee beeldjes stil en weer
+    // aan. Dat zie je niet, maar dan kijkt de browser opnieuw.
+    const inBeeld = new WeakMap();
+    const herstart = (el) => {
+        if (!inBeeld.get(el)) return;
+        if (document.documentElement.dataset.intro === '1') { window.setTimeout(() => herstart(el), 1000); return; } // eerst de intro
+        el.classList.add('herstart');
+        requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('herstart')));
+    };
+    const versieringKijker = new IntersectionObserver((meldingen) => {
+        meldingen.forEach((m) => {
+            m.target.classList.toggle('buiten-beeld', !m.isIntersecting);
+            inBeeld.set(m.target, m.isIntersecting);
+            if (m.isIntersecting) window.setTimeout(() => herstart(m.target), 1200); // na het infaden
+        });
+    }, { rootMargin: '120px 0px' });
+    const bekeken = new WeakSet();
+    const zoekVersiering = () => {
+        document.getAnimations().forEach((a) => {
+            const el = a.effect && a.effect.target;
+            const t = a.effect && a.effect.getTiming ? a.effect.getTiming() : null;
+            if (!el || !t || t.iterations !== Infinity || bekeken.has(el)) return;
+            const r = el.getBoundingClientRect();
+            if (!r.width && !r.height) return; // geen eigen vlak: dan laten we hem met rust
+            bekeken.add(el);
+            versieringKijker.observe(el);
+        });
+    };
+    // Na de intro en daarna af en toe: zo doen nieuwe versieringen ook mee.
+    window.setTimeout(zoekVersiering, 1500);
+    window.setTimeout(zoekVersiering, 5000);
+    let zoekTimer = 0;
+    window.addEventListener('scroll', () => { window.clearTimeout(zoekTimer); zoekTimer = window.setTimeout(zoekVersiering, 600); }, { passive: true });
+}
+
 // ═══════════════════════════════════════════
 // Ruststand bij stilte
 // ═══════════════════════════════════════════
@@ -2310,6 +2353,34 @@ if (banner && bannerTrack && bannerTrack.getAnimations) {
     galerij.querySelectorAll('.filter-chip').forEach((k) => k.addEventListener('click', verberg));
 })();
 
+
+// ═══════════════════════════════════════════
+// Telefoon: tijdens het scrollen staan de versieringen even stil
+// ═══════════════════════════════════════════
+// Op een telefoon moet het scherm bij elke scrollbeweging alles wat zweeft
+// opnieuw samenstellen. Door de zwevende vormen en gloed even te laten wachten
+// zolang je scrollt, gaat alle kracht naar het scrollen zelf. Daarna zweven ze
+// gewoon verder; je merkt het bijna niet.
+(() => {
+    if (!window.matchMedia('(hover: none)').matches || !document.getAnimations) return;
+    const html = document.documentElement;
+    let gemerkt = 0, klaar = 0;
+    const merk = () => {
+        document.getAnimations().forEach((a) => {
+            const t = a.effect && a.effect.getTiming ? a.effect.getTiming() : null;
+            const el = a.effect && a.effect.target;
+            if (t && t.iterations === Infinity && el && el.classList) el.classList.add('zuinig-stil');
+        });
+    };
+    window.addEventListener('scroll', () => {
+        const nu = performance.now();
+        if (nu - gemerkt > 2000) { gemerkt = nu; merk(); } // nieuwe versieringen ook meenemen
+        if (!html.classList.contains('scrolt')) html.classList.add('scrolt');
+        window.clearTimeout(klaar);
+        klaar = window.setTimeout(() => html.classList.remove('scrolt'), 220);
+    }, { passive: true });
+})();
+
 // ═══════════════════════════════════════════
 // Zuinige stand
 // ═══════════════════════════════════════════
@@ -2415,3 +2486,11 @@ if (banner && bannerTrack && bannerTrack.getAnimations) {
         }).catch(() => { /* niet beschikbaar */ });
     }
 })();
+
+// De letters van de naam: na hun binnenkomst halen we de animatie eraf (zie
+// .letter-klaar in style.css). Dat scheelt de processor werk bij elk beeld.
+document.addEventListener('animationend', (e) => {
+    if ((e.animationName === 'letterUp' || e.animationName === 'letterUpMob') && e.target.classList.contains('letter')) {
+        e.target.classList.add('letter-klaar');
+    }
+});

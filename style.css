@@ -20,6 +20,12 @@
 /* Staat het venster of tabblad niet actief, of doet de bezoeker een tijdje
    niets, dan pauzeren alle doorlopende animaties. Zo gebruikt de pagina geen
    rekenkracht terwijl je niet kijkt of niets doet. */
+.buiten-beeld,
+.buiten-beeld::before,
+.buiten-beeld::after,
+.herstart,
+.herstart::before,
+.herstart::after,
 .buiten-beeld *,
 .buiten-beeld *::before,
 .buiten-beeld *::after,
@@ -538,9 +544,7 @@ html.cursor-actief:not(.is-idle):not(.is-stil):not(.cursor-buiten) .cursor-dot {
     position: fixed;
     top: 0;
     width: 100%;
-    background: var(--nav-bg);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
+    background: var(--nav-bg); /* volle kleur: een vervaging eronder zie je niet, en kost op telefoons bij elke scroll */
     padding: 1.5rem 4rem;
     display: flex;
     justify-content: space-between;
@@ -792,6 +796,16 @@ html.cursor-actief:not(.is-idle):not(.is-stil):not(.cursor-buiten) .cursor-dot {
         transform: translateY(0);
         filter: blur(0);
     }
+}
+
+/* Klaar met binnenkomen: de animatie gaat eraf, en daarmee ook het filter dat
+   bleef staan (blur van 0). Zo'n filter, ook al zie je het niet, liet het zweven
+   van de letters bij elk beeld op de processor rekenen. */
+.letter.letter-klaar {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    filter: none;
 }
 
 /* ═══════════════════════════════════════════
@@ -2561,8 +2575,6 @@ footer {
         max-width: 300px;
         height: 100vh;
         background: var(--menu-bg);
-        -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
         flex-direction: column;
         padding: 5rem 2rem;
         gap: 2rem;
@@ -3212,7 +3224,7 @@ html[data-theme="dark"] .soc-reels-kop a { color: var(--purple-light); }
 /* Sfeerlicht zoals bij YouTube: achter de kaart een uitvergrote, vervaagde kopie
    van het beeld. Twee doekjes vloeien om en om in elkaar over. */
 .soc-reel-vak { position: relative; flex: none; }
-.soc-reel-sfeer { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; border-radius: 30px; filter: blur(28px) saturate(1.35); opacity: 0; transform: scale(1.08) translateZ(0); pointer-events: none; transition: opacity .25s linear; }
+.soc-reel-sfeer { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; border-radius: 30px; filter: blur(28px) saturate(1.35); opacity: 0; transform: scale(1.08); pointer-events: none; transition: opacity .25s linear; }
 .soc-reel-vak:not(:has(.speelt)) .soc-reel-sfeer { transition-duration: .7s; transition-timing-function: ease; } /* terug naar de omslag: even rustig als de kaart */
 .soc-reel-sfeer.aan { opacity: .28; }
 html[data-theme="dark"] .soc-reel-sfeer.aan { opacity: .75; }
@@ -3260,4 +3272,14 @@ html[data-theme="dark"] .soc-reel-sfeer.aan { opacity: .75; }
 .animated-banner.buiten-beeld::before { animation-play-state: paused; }
 html.is-zuinig .zuinig-stil,
 html.is-zuinig .zuinig-stil::before,
-html.is-zuinig .zuinig-stil::after { animation-play-state: paused !important; }
+html.is-zuinig .zuinig-stil::after,
+html.scrolt .zuinig-stil,
+html.scrolt .zuinig-stil::before,
+html.scrolt .zuinig-stil::after { animation-play-state: paused !important; }
+
+/* Telefoons en tablets: het sfeerlicht alleen achter de video die speelt.
+   Dertig vervaagde lagen kosten een telefoon veel videogeheugen, en dat
+   maakte het scrollen schokkerig. */
+@media (hover: none), (max-width: 900px) {
+    .soc-reel-vak:not(:has(.speelt)) .soc-reel-sfeer { display: none; }
+}

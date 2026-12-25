@@ -42,7 +42,7 @@ html.naam-sleep .drijf {
     display: inline-block;
     animation: drijf var(--adem-duur, 5.4s) ease-in-out infinite;
     animation-delay: var(--adem-start, 0s);
-    will-change: translate, rotate;
+    will-change: transform;
 }
 
 html.naam-sleep .letter.is-sleep .drijf {
@@ -50,9 +50,9 @@ html.naam-sleep .letter.is-sleep .drijf {
 }
 
 @keyframes drijf {
-    0%, 100% { translate: 0 0; rotate: 0deg; }
-    35% { translate: 0 -0.038em; rotate: -0.5deg; }
-    70% { translate: 0 0.012em; rotate: 0.4deg; }
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    35% { transform: translate(0, -0.038em) rotate(-0.5deg); }
+    70% { transform: translate(0, 0.012em) rotate(0.4deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
