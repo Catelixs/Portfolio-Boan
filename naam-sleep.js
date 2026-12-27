@@ -77,14 +77,17 @@
         naam.dataset.shakeGeluid = tikBezig.size ? 'aan' : 'uit';
     }
 
+    // iPhone negeert a.volume; daarom via het hulpje uit script.js als dat er is.
+    const vol = typeof geluidVolume === 'object' ? geluidVolume : { zet(a, v) { a.volume = v; }, lees(a) { return a.volume; } };
+
     const GELUIDEN = ['1', '2', '3'].map((nr) => {
         const a = new Audio('assets/audio/' + GELUID_MAP + nr + '.m4a' + GELUID_VERSIE);
         a.preload = 'auto';
-        a.volume = 0;
+        vol.zet(a, 0);
         const klaar = () => { tikBezig.delete(a); werkGeluidVlag(); };
         a.addEventListener('play', () => { tikBezig.add(a); werkGeluidVlag(); });
         a.addEventListener('pause', klaar);
-        a.addEventListener('ended', () => { a.volume = 0; klaar(); });
+        a.addEventListener('ended', () => { vol.zet(a, 0); klaar(); });
         return a;
     });
 
@@ -112,7 +115,7 @@
         // kleine verschillen in toonhoogte en sterkte: nooit twee keer hetzelfde
         a.playbackRate = 0.95 + Math.random() * 0.12;
         const doelVolume = VOLUME * (0.8 + Math.random() * 0.4);
-        a.volume = 0;
+        vol.zet(a, 0);
         const belofte = a.play();
         if (belofte && belofte.catch) belofte.catch(() => {});
         if (!a.paused) { tikBezig.add(a); werkGeluidVlag(); }
@@ -121,7 +124,7 @@
         let stap = 0;
         const omhoog = () => {
             stap += 1;
-            if (!a.paused) a.volume = Math.min(doelVolume, a.volume + doelVolume / 4);
+            if (!a.paused) vol.zet(a, Math.min(doelVolume, vol.lees(a) + doelVolume / 4));
             if (stap < 4 && !a.paused) window.setTimeout(omhoog, 25);
         };
         window.setTimeout(omhoog, 25);
@@ -135,14 +138,14 @@
                 if (!a.paused) a.pause();
                 a.currentTime = 0;
             } catch (fout) { /* nog niet geladen */ }
-            a.volume = 0;
+            vol.zet(a, 0);
         });
         tikBezig.clear();
         werkGeluidVlag();
     }
 
     function stopGeluid() {
-        const spelend = GELUIDEN.filter((a) => !a.paused && a.volume > 0.01);
+        const spelend = GELUIDEN.filter((a) => !a.paused && vol.lees(a) > 0.01);
         if (!spelend.length) {
             hardStopGeluid();
             return;
@@ -150,7 +153,7 @@
         // korte fade met timers: die werken ook als het tabblad even stil staat
         const demp = (stap) => {
             spelend.forEach((a) => {
-                if (!a.paused) a.volume = Math.max(0, a.volume * 0.5);
+                if (!a.paused) vol.zet(a, Math.max(0, vol.lees(a) * 0.5));
             });
             if (stap >= 5 || !spelend.some((a) => !a.paused)) {
                 hardStopGeluid();
@@ -957,7 +960,7 @@
             const klaar = GELUIDEN[0].play();
             if (klaar && klaar.catch) klaar.catch(() => {});
             window.setTimeout(() => {
-                if (!GELUIDEN[0].paused && GELUIDEN[0].currentTime < 0.3 && GELUIDEN[0].volume === 0) {
+                if (!GELUIDEN[0].paused && GELUIDEN[0].currentTime < 0.3 && vol.lees(GELUIDEN[0]) === 0) {
                     GELUIDEN[0].pause();
                     GELUIDEN[0].currentTime = 0;
                 }

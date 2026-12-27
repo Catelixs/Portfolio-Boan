@@ -78,7 +78,7 @@
     // Alleen met het toetsenbord in het podium (en bij een open foto) wacht het.
     const kiesZelf = (i) => { if (i === nu) { tijd = 0; balk(nu, 0); } else toon(i); };
     keuzes.forEach((t, i) => t.addEventListener('click', () => kiesZelf(i)));
-    const wacht = () => { const a = document.activeElement; return podium.contains(a) && a.matches(':focus-visible'); };
+    const wacht = () => { const a = document.activeElement; if (!podium.contains(a)) return false; try { return a.matches(':focus-visible'); } catch { return false; } };
     let x0 = 0, y0 = 0;
     podium.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
     podium.addEventListener('touchend', (e) => {

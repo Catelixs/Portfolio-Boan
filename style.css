@@ -1763,6 +1763,7 @@ html[data-theme="dark"] .gallery-sfeer.aan {
     gap: 0.9rem;
     max-width: min(92vw, 1500px);
     max-height: 92vh;
+    max-height: 92dvh; /* iPhone: niet achter de balk van Safari */
 }
 
 /* Twee foto's op dezelfde plek: die van nu, en heel even die van net. Het
@@ -1782,6 +1783,7 @@ html[data-theme="dark"] .gallery-sfeer.aan {
     display: block;
     max-width: min(92vw, 1500px);
     max-height: 74vh;
+    max-height: 74dvh;
     /* De foto krijgt breedte en hoogte mee als verhouding; met height: auto
        houdt hij zijn eigen vorm en wordt hij nooit uitgerekt. */
     height: auto;

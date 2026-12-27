@@ -182,7 +182,8 @@
         zetBuddy(a); zetCursor(b);
         [a, b].forEach((k) => { const r = k.parentElement; r.scrollTo({ left: k.offsetLeft - r.offsetLeft - r.clientWidth / 2 + 24, behavior: 'smooth' }); });
     });
-    new ResizeObserver(maat).observe(veld);
+    if ('ResizeObserver' in window) new ResizeObserver(maat).observe(veld);
+    else window.addEventListener('resize', maat);
     new IntersectionObserver(([m]) => { zien = m.isIntersecting; if (zien) start(); else weg(); }).observe(kaart);
 
     // ── Velieko: wallpapers met een klok in het landschap ──────────
@@ -315,7 +316,7 @@
     klokje.addEventListener('pointerdown', (e) => {
         const r = scherm.getBoundingClientRect(), k = klokje.getBoundingClientRect();
         pakt = { dx: e.clientX - (k.left + k.width / 2), dy: e.clientY - (k.top + k.height / 2), r };
-        klokje.setPointerCapture(e.pointerId);
+        try { klokje.setPointerCapture(e.pointerId); } catch { /* oude browser */ }
         e.preventDefault();
     });
     klokje.addEventListener('pointermove', (e) => { if (pakt) zetKlok((e.clientX - pakt.dx - pakt.r.left) / pakt.r.width, (e.clientY - pakt.dy - pakt.r.top) / pakt.r.height); });
@@ -411,7 +412,7 @@
             if (!d) return;
             const r = wsch.getBoundingClientRect(), b = d.getBoundingClientRect();
             sleep = { d, r, dx: e.clientX - (b.left + b.width / 2), dy: e.clientY - (b.top + b.height / 2) };
-            d.setPointerCapture(e.pointerId);
+            try { d.setPointerCapture(e.pointerId); } catch { /* oude browser */ }
             d.classList.add('pakt');
             kiesWg(d.dataset.w);
             e.preventDefault();

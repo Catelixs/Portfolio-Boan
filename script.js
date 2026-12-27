@@ -1,4 +1,68 @@
 // ═══════════════════════════════════════════
+// Hulpjes voor oudere browsers en iPhone
+// ═══════════════════════════════════════════
+// Oude Safari kent addEventListener op een media query nog niet.
+function luisterMedia(mq, fn) {
+    if (mq.addEventListener) mq.addEventListener('change', fn);
+    else if (mq.addListener) mq.addListener(fn);
+}
+// Zonder getAnimations zijn er gewoon geen lopende animaties om te stoppen.
+if (window.Element && !Element.prototype.getAnimations) {
+    Element.prototype.getAnimations = function () { return []; };
+}
+
+// Op iPhone en iPad kan een site het volume van geluid niet zelf zetten:
+// media.volume wordt daar genegeerd en blijft altijd 1. Daar sturen we het
+// geluid door een volumeknop van de browser zelf (Web Audio). Elders blijft
+// het gewoon media.volume.
+const geluidVolume = (() => {
+    const gewoon = { zet(el, v) { el.volume = v; }, lees(el) { return el.volume; } };
+    let vast = false;
+    try {
+        const proef = document.createElement('audio');
+        proef.volume = 0.5;
+        vast = Math.abs(proef.volume - 0.5) > 0.01;
+    } catch (fout) { vast = true; }
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!vast || !Ctx) return gewoon;
+
+    let ctx = null;
+    const knoppen = new WeakMap();
+    function knop(el) {
+        if (knoppen.has(el)) return knoppen.get(el);
+        let gain = null;
+        try {
+            if (!ctx) ctx = new Ctx();
+            const bron = ctx.createMediaElementSource(el);
+            gain = ctx.createGain();
+            bron.connect(gain);
+            gain.connect(ctx.destination);
+        } catch (fout) { gain = null; }
+        knoppen.set(el, gain);
+        return gain;
+    }
+    // Wakker maken mag alleen na een tik. Elk geluid start na een tik en zet
+    // vlak daarvoor zijn volume, dus daar proberen we het.
+    function wek() {
+        if (ctx && ctx.state !== 'running') {
+            try { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch (fout) { /* niet erg */ }
+        }
+    }
+    return {
+        zet(el, v) {
+            const g = knop(el);
+            if (!g) { el.volume = v; return; }
+            g.gain.value = Math.max(0, Math.min(1, v));
+            wek();
+        },
+        lees(el) {
+            const g = knop(el);
+            return g ? g.gain.value : el.volume;
+        },
+    };
+})();
+
+// ═══════════════════════════════════════════
 // Image Protection
 // ═══════════════════════════════════════════
 // Let op: dit maakt kopiëren en opslaan lastiger, maar het kan niet
@@ -1146,7 +1210,7 @@ let fadeBeurt = 0;
 // De muziek start pas als de bezoeker op de muziekknop klikt. Vroeger probeerde
 // de pagina bij het laden al te spelen op volume 0. Dat kostte onnodig
 // dataverkeer en rekenkracht voor geluid dat je toch niet hoorde.
-bgAudio.volume = 0;
+geluidVolume.zet(bgAudio, 0);
 
 // Check of audio speelt
 bgAudio.addEventListener('playing', () => {
@@ -1165,7 +1229,7 @@ bgAudio.addEventListener('pause', () => {
 // fades tegelijk aan het volume trekken.
 function fadeVolume(targetVol, duration = 1000) {
     const beurt = ++fadeBeurt;
-    const startVol = bgAudio.volume;
+    const startVol = geluidVolume.lees(bgAudio);
     const startTime = performance.now();
 
     function animateFade(currentTime) {
@@ -1179,7 +1243,7 @@ function fadeVolume(targetVol, duration = 1000) {
             ? 2 * progress * progress
             : 1 - Math.pow(-2 * progress + 2, 2) / 2;
 
-        bgAudio.volume = startVol + (targetVol - startVol) * easeProgress;
+        geluidVolume.zet(bgAudio, startVol + (targetVol - startVol) * easeProgress);
 
         if (progress < 1) {
             requestAnimationFrame(animateFade);
@@ -1191,14 +1255,14 @@ function fadeVolume(targetVol, duration = 1000) {
     // Vangnet: als de browser de animatie even pauzeert (bijvoorbeeld op een
     // telefoon die net op de achtergrond stond), zet het volume alsnog goed.
     window.setTimeout(() => {
-        if (beurt === fadeBeurt) bgAudio.volume = targetVol;
+        if (beurt === fadeBeurt) geluidVolume.zet(bgAudio, targetVol);
     }, duration + 80);
 }
 
 // Start of herstart de muziek. We beginnen op 0 en faden naar het laatst
 // hoorbare volume, zodat er geen harde sprong in het geluid komt.
 function startAudio() {
-    bgAudio.volume = 0;
+    geluidVolume.zet(bgAudio, 0);
     const playPromise = bgAudio.play();
 
     const naStart = () => {
@@ -1257,7 +1321,7 @@ volumeSlider.addEventListener('input', (e) => {
     e.stopPropagation();
     const newVolume = parseFloat(e.target.value) / 100;
     fadeBeurt += 1; // een lopende fade mag niet tegen de schuif vechten
-    bgAudio.volume = newVolume;
+    geluidVolume.zet(bgAudio, newVolume);
 
     if (newVolume > 0) {
         savedVolume = newVolume;
@@ -1358,7 +1422,7 @@ function speelKlik() {
 
     // Iets lager of hoger, en nooit even hard.
     speler.playbackRate = 0.92 + Math.random() * 0.16;
-    speler.volume = 0.12 + Math.random() * 0.06;
+    geluidVolume.zet(speler, 0.12 + Math.random() * 0.06);
 
     try {
         speler.currentTime = 0;
@@ -1462,7 +1526,7 @@ function speelSweep() {
     if (!geluidAan) return;
 
     sweepSpeler.playbackRate = 0.92 + Math.random() * 0.16;
-    sweepSpeler.volume = 0.50 + Math.random() * 0.12;
+    geluidVolume.zet(sweepSpeler, 0.50 + Math.random() * 0.12);
 
     try {
         sweepSpeler.currentTime = 0;
@@ -1691,7 +1755,7 @@ if (themeToggle) {
 }
 
 // Zolang de bezoeker zelf niets koos, verandert de site mee met het systeem
-window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+luisterMedia(window.matchMedia('(prefers-color-scheme: dark)'), (e) => {
     try {
         if (localStorage.getItem('thema')) return;
     } catch (fout) {
@@ -2296,7 +2360,7 @@ if (banner && bannerTrack && bannerTrack.getAnimations) {
     new IntersectionObserver(([m]) => { zien = m.isIntersecting; regel(); }, { threshold: 0.2 }).observe(rij);
     new MutationObserver(regel).observe(html, { attributes: true, attributeFilter: ['class'] });
     document.addEventListener('visibilitychange', regel);
-    rustig.addEventListener('change', regel);
+    luisterMedia(rustig, regel);
 })();
 
 // ── Al mijn werk: sfeerlicht achter de foto waar je muis op staat ──
@@ -2345,7 +2409,7 @@ if (banner && bannerTrack && bannerTrack.getAnimations) {
     raster.querySelectorAll('.gallery-item').forEach((item) => {
         item.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') toon(item); });
         item.addEventListener('pointerleave', verberg);
-        item.addEventListener('focus', () => { if (item.matches(':focus-visible')) toon(item); });
+        item.addEventListener('focus', () => { let toets = true; try { toets = item.matches(':focus-visible'); } catch { /* oude browser */ } if (toets) toon(item); });
         item.addEventListener('blur', verberg);
     });
     // Verandert de indeling (filter, venstergrootte), dan gaat het licht netjes uit.

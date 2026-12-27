@@ -966,7 +966,9 @@
 
         // Tab blijft binnen de subpagina, anders tab je achter de overlay.
         if (e.key === 'Tab') {
-            const knoppen = [...pagina.querySelectorAll('button, a[href]')].filter((el) => !el.disabled && el.offsetParent !== null);
+            // Staat een screenshot groot open, dan telt alleen de zoomlaag mee.
+            const bak = zoomOpen ? zoom : pagina;
+            const knoppen = [...bak.querySelectorAll('button, a[href]')].filter((el) => !el.disabled && el.offsetParent !== null);
             if (!knoppen.length) return;
             const nu = knoppen.indexOf(document.activeElement);
             const volgende = e.shiftKey

@@ -184,10 +184,48 @@
         }
     }
 
+    // De site moet klaar zijn voordat de intro opengaat, anders kijk je (vooral
+    // op een telefoon met trage verbinding) naar een halflege pagina. Klaar is:
+    // alles geladen wat bij het begin hoort (de rest laadt daarna, van boven
+    // naar beneden) en de lettertypes staan klaar.
+    let siteKlaar = false;
+    let wachtOpSite = false;
+    function markeerKlaar() {
+        if (siteKlaar) return;
+        siteKlaar = true;
+        if (wachtOpSite) {
+            wachtOpSite = false;
+            knop.removeAttribute('aria-busy');
+            open();
+        }
+    }
+    const geladen = document.readyState === 'complete'
+        ? Promise.resolve()
+        : new Promise((klaar) => window.addEventListener('load', klaar, { once: true }));
+    const letters = document.fonts && document.fonts.ready ? document.fonts.ready.catch(() => {}) : Promise.resolve();
+    Promise.all([geladen, letters]).then(markeerKlaar);
+    // Vangnet: na 12 seconden gaat hij toch open, ook als één bestand blijft hangen.
+    window.setTimeout(markeerKlaar, 12000);
+
     // De klik op de knop: de ronde opening groeit en de naam in de hero begint
     // te bewegen.
     function open() {
         if (bezig || intro.classList.contains('is-open')) return;
+        if (!siteKlaar) {
+            // Nog niet klaar: de knop laat zien dat hij bezig is en gaat vanzelf
+            // open zodra de site er staat.
+            if (wachtOpSite) return;
+            wachtOpSite = true;
+            stop();
+            if (knop) knop.setAttribute('aria-busy', 'true');
+            if (knopTekst) {
+                if (breedteAnim) { breedteAnim.cancel(); breedteAnim = null; }
+                knop.style.width = '';
+                knopTekst.classList.remove('is-wissel');
+                knopTekst.textContent = 'Even laden...';
+            }
+            return;
+        }
         bezig = true;
         stop();
         intro.classList.add('is-open');

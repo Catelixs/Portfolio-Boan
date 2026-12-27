@@ -36,10 +36,10 @@
     <!-- De ?v= is een versienummer. Zet je een bestand om, hoog dan dit getal
          op: zo pakt de browser meteen de nieuwe versie in plaats van de oude
          uit zijn opslag. -->
-    <link rel="stylesheet" href="style.css?v=20261225-6">
+    <link rel="stylesheet" href="style.css?v=20261227-1">
     <link rel="stylesheet" href="projecten.css?v=20261225-1">
     <link rel="stylesheet" href="naam-sleep.css?v=20261225-1">
-    <link rel="stylesheet" href="apps.css?v=20261225-1">
+    <link rel="stylesheet" href="apps.css?v=20261227-1">
     <script>
         // Zet het thema vóór de eerste tekening, zodat er geen flits komt.
         // Standaard volgt de site de telefoon of computer: licht als die op licht
@@ -75,9 +75,7 @@
             html.dataset.intro = '1';
             html.classList.add('naam-wacht');
             // Vangnet: laadt intro.js niet, dan komt de pagina hier alsnog
-            // tevoorschijn. We wachten tot de pagina klaar is met laden, zodat
-            // een trage verbinding de intro niet wegneemt. Duurt laden te lang,
-            // dan gaat de pagina na 8 seconden alsnog open.
+            // tevoorschijn.
             // (Als intro.js wel draait, wacht de intro op een klik en grijpt
             // dit niet in.)
             function vrij() {
@@ -85,13 +83,16 @@
                 html.removeAttribute('data-intro');
                 html.classList.remove('naam-wacht');
             }
-            if (document.readyState === 'complete') {
+            // intro.js staat onderaan de pagina en draait altijd vóór
+            // DOMContentLoaded. Is hij er dan nog niet (bestand mislukt), dan
+            // komt de pagina alsnog tevoorschijn. Geen klok meer: op een trage
+            // telefoon haalde die de intro weg terwijl de site nog laadde.
+            if (document.readyState !== 'loading') {
                 window.setTimeout(vrij, 800);
             } else {
-                window.addEventListener('load', function () {
+                document.addEventListener('DOMContentLoaded', function () {
                     window.setTimeout(vrij, 800);
                 });
-                window.setTimeout(vrij, 8000);
             }
         })();
     </script>
@@ -261,8 +262,8 @@
         <h2 class="fade-in">Over mij</h2>
         <div class="about-content fade-in">
             <div class="about-text">
-                <p class="about-lead">Mijn naam is Boan Lardinois en ik ben mediavormgever.</p>
-                <p>Ik werk graag met foto en video en vind het leuk om deze te bewerken tot iets creatiefs. Ik ben iemand die graag nieuwe dingen leert en beter wil worden in wat ik doe. Met mijn werk wil ik laten zien wat ik kan en mij verder ontwikkelen in de mediawereld.</p>
+                <p class="about-lead">Hoi, ik ben Boan Lardinois, mediavormgever.</p>
+                <p>Ik werk het liefst met foto en video en maak daar graag iets creatiefs van. Ik leer graag nieuwe dingen en wil steeds beter worden in wat ik doe. Op deze site zie je mijn werk: van posters en branding tot fotografie en mijn eigen apps voor de Mac.</p>
             </div>
             <div class="about-photo-wrap" id="aboutWrap" data-front="0">
                 <div class="about-stack" id="aboutStack" tabindex="0" role="group" aria-roledescription="kaartenstapel" aria-label="Mijn foto en hobby’s. Gebruik de pijltjestoetsen om te wisselen.">
@@ -272,22 +273,22 @@
                     <div class="about-card about-hobby" data-id="1" data-t="Muziek luisteren" style="--i:1">
                         <img class="about-foto" decoding="async" loading="lazy" src="assets/over-mij/muziek.jpg" width="640" height="600" alt="Zaal vol mensen bij een concert, met paars en roze licht en een podium" draggable="false">
                         <h3>Muziek luisteren</h3>
-                        <p>Ik luister naar bijna alles en ben een echte muziekliefhebber. Of het nu rustig is of vol energie: muziek staat bij mij bijna altijd aan en zit in veel van wat ik doe.</p>
+                        <p>Ik luister naar bijna alles en ben een echte muziekliefhebber. Rustig of vol energie: muziek staat bij mij bijna altijd aan en zit in veel van wat ik maak.</p>
                     </div>
                     <div class="about-card about-hobby" data-id="2" data-t="Gamen" style="--i:2">
                         <img class="about-foto" decoding="async" loading="lazy" src="assets/over-mij/gamen.jpg" width="640" height="600" alt="Mijn gamesetup met meerdere schermen en paars ledlicht" draggable="false">
                         <h3>Gamen</h3>
-                        <p>Ik speel vooral 2D-games op de pc. Ik hou van de eigen stijl van die spellen en van even helemaal in een andere wereld verdwijnen.</p>
+                        <p>Ik speel vooral 2D-games op de pc. Ik hou van hun eigen stijl en van even helemaal opgaan in een andere wereld.</p>
                     </div>
                     <div class="about-card about-hobby" data-id="3" data-t="Wandelen" style="--i:3">
                         <img class="about-foto" decoding="async" loading="lazy" src="assets/over-mij/wandelen.jpg" width="640" height="600" alt="Wandelpad door een herfstachtig bos" draggable="false">
                         <h3>Wandelen</h3>
-                        <p>Ik wandel graag en veel, vooral door het bos. Even weg van schermen en lekker in de rust van de natuur: dat geeft me energie.</p>
+                        <p>Ik wandel graag en veel, het liefst door het bos. Even weg van schermen, in de rust van de natuur: daar krijg ik energie van.</p>
                     </div>
                     <div class="about-card about-hobby" data-id="4" data-t="Sporten" style="--i:4">
                         <img class="about-foto" decoding="async" loading="lazy" src="assets/over-mij/sporten.jpg" width="640" height="600" alt="Selfie met fietshelm en bril, buiten in de zon" draggable="false">
                         <h3>Sporten</h3>
-                        <p>Ik doe aan krachttraining in de gym. Stap voor stap sterker worden past bij mij, net zoals ik ook in mijn werk steeds beter wil worden.</p>
+                        <p>Ik doe aan krachttraining in de gym. Stap voor stap sterker worden past bij mij. Zo werk ik ook: elke keer een beetje beter.</p>
                     </div>
                 </div>
                 <p class="about-sr" id="aboutStatus" aria-live="polite"></p>
@@ -499,7 +500,7 @@
         <p class="apps-intro fade-in">Ik maak ook apps voor de Mac. Installeer ze allemaal met Nuviko, of probeer ze hier eerst uit.</p>
         <div class="speel">
 <article class="speel-kaart speel-nuviko" id="nuviko">
-  <div class="nuv-tekst"><div class="speel-kop"><img src="assets/apps/nuviko-icoon.png" width="64" height="64" alt=""><div><h3>Nuviko</h3><p>Al mijn apps op één plek</p></div></div>
+  <div class="nuv-tekst"><div class="speel-kop"><img src="assets/apps/nuviko-icoon.png" width="64" height="64" alt="" loading="lazy" decoding="async"><div><h3>Nuviko</h3><p>Al mijn apps op één plek</p></div></div>
     <p class="speel-uitleg">Begin hier. Met Nuviko installeer je al mijn apps met één klik, en ze blijven vanzelf up-to-date. Probeer het maar: klik op Installeer.</p>
     <div class="vel-groep"><span>Voortgang</span><div class="speel-rij" role="group" aria-label="Kies hoe de voortgang eruitziet"><button type="button" class="kies-w" data-voortgang="balk" aria-pressed="true">Balk</button><button type="button" class="kies-w" data-voortgang="lijn" aria-pressed="false">Lijn</button><button type="button" class="kies-w" data-voortgang="ring" aria-pressed="false">Ring</button></div></div>
     <div class="nuv-knoppen"><a class="nuv-download" href="https://github.com/Catelixs/Nuviko/releases/latest/download/Nuviko.dmg"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Download Nuviko</a><button type="button" class="speel-meer" data-open="nuviko">Meer over Nuviko <span aria-hidden="true">&rarr;</span></button></div>
@@ -508,19 +509,19 @@
     <div class="nuv-venster" data-voortgang="balk">
       <div class="nuv-zij" aria-hidden="true"><span class="nuv-lampjes"><i></i><i></i><i></i></span><b>Nuviko <em>Beta</em></b><span>Home</span><span class="aan">App-bibliotheek</span><span>Updates</span><span>App-stijl</span></div>
       <div class="nuv-hoofd"><div class="nuv-titel"><strong>App-bibliotheek</strong><button type="button" class="nuv-alles">Installeer alles</button></div>
-        <ul class="nuv-lijst"><li class="nuv-app" data-app="velieko"><img src="assets/apps/velieko-icoon.png" width="64" height="64" alt=""><span class="nuv-naam"><b>Velieko</b><small>Breng je bureaublad tot leven.</small></span><button type="button" class="nuv-knop" aria-label="Installeer Velieko"><i class="nk-vul" aria-hidden="true"></i><svg class="nk-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14"/><circle class="nk-boog" cx="18" cy="18" r="14"/></svg><span class="nk-tekst">Installeer</span></button></li><li class="nuv-app" data-app="curviko"><img src="assets/apps/curviko-icoon.png" width="64" height="64" alt=""><span class="nuv-naam"><b>Curviko</b><small>Maak je cursor van jezelf.</small></span><button type="button" class="nuv-knop" aria-label="Installeer Curviko"><i class="nk-vul" aria-hidden="true"></i><svg class="nk-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14"/><circle class="nk-boog" cx="18" cy="18" r="14"/></svg><span class="nk-tekst">Installeer</span></button></li><li class="nuv-app" data-app="widiko"><img src="assets/apps/widiko-icoon.png" width="64" height="64" alt=""><span class="nuv-naam"><b>Widiko</b><small>Widgets die je zelf ontwerpt.</small></span><button type="button" class="nuv-knop" aria-label="Installeer Widiko"><i class="nk-vul" aria-hidden="true"></i><svg class="nk-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14"/><circle class="nk-boog" cx="18" cy="18" r="14"/></svg><span class="nk-tekst">Installeer</span></button></li><li class="nuv-app" data-app="ikooniko"><img src="assets/apps/ikooniko-icoon.png?v=2" width="64" height="64" alt=""><span class="nuv-naam"><b>Ikooniko</b><small>Maak je iconen van jezelf.</small></span><button type="button" class="nuv-knop" aria-label="Installeer Ikooniko"><i class="nk-vul" aria-hidden="true"></i><svg class="nk-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14"/><circle class="nk-boog" cx="18" cy="18" r="14"/></svg><span class="nk-tekst">Installeer</span></button></li><li class="nuv-app later"><img src="assets/apps/dockiko-icoon.png" width="64" height="64" alt=""><span class="nuv-naam"><b>Dockiko <em>Binnenkort</em></b><small>Maak je Dock van jezelf.</small></span></li></ul>
+        <ul class="nuv-lijst"><li class="nuv-app" data-app="velieko"><img src="assets/apps/velieko-icoon.png" width="64" height="64" alt="" loading="lazy" decoding="async"><span class="nuv-naam"><b>Velieko</b><small>Breng je bureaublad tot leven.</small></span><button type="button" class="nuv-knop" aria-label="Installeer Velieko"><i class="nk-vul" aria-hidden="true"></i><svg class="nk-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14"/><circle class="nk-boog" cx="18" cy="18" r="14"/></svg><span class="nk-tekst">Installeer</span></button></li><li class="nuv-app" data-app="curviko"><img src="assets/apps/curviko-icoon.png" width="64" height="64" alt="" loading="lazy" decoding="async"><span class="nuv-naam"><b>Curviko</b><small>Maak je cursor van jezelf.</small></span><button type="button" class="nuv-knop" aria-label="Installeer Curviko"><i class="nk-vul" aria-hidden="true"></i><svg class="nk-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14"/><circle class="nk-boog" cx="18" cy="18" r="14"/></svg><span class="nk-tekst">Installeer</span></button></li><li class="nuv-app" data-app="widiko"><img src="assets/apps/widiko-icoon.png" width="64" height="64" alt="" loading="lazy" decoding="async"><span class="nuv-naam"><b>Widiko</b><small>Widgets die je zelf ontwerpt.</small></span><button type="button" class="nuv-knop" aria-label="Installeer Widiko"><i class="nk-vul" aria-hidden="true"></i><svg class="nk-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14"/><circle class="nk-boog" cx="18" cy="18" r="14"/></svg><span class="nk-tekst">Installeer</span></button></li><li class="nuv-app" data-app="ikooniko"><img src="assets/apps/ikooniko-icoon.png?v=2" width="64" height="64" alt="" loading="lazy" decoding="async"><span class="nuv-naam"><b>Ikooniko</b><small>Maak je iconen van jezelf.</small></span><button type="button" class="nuv-knop" aria-label="Installeer Ikooniko"><i class="nk-vul" aria-hidden="true"></i><svg class="nk-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14"/><circle class="nk-boog" cx="18" cy="18" r="14"/></svg><span class="nk-tekst">Installeer</span></button></li><li class="nuv-app later"><img src="assets/apps/dockiko-icoon.png" width="64" height="64" alt="" loading="lazy" decoding="async"><span class="nuv-naam"><b>Dockiko <em>Binnenkort</em></b><small>Maak je Dock van jezelf.</small></span></li></ul>
         <p class="nuv-status" aria-live="polite">3 apps klaar om te installeren</p></div>
     </div>
-    <div class="nuv-dock" aria-label="Je Dock"><img class="vast" src="assets/apps/nuviko-icoon.png" width="64" height="64" alt="Nuviko"><i class="nuv-streep" aria-hidden="true"></i></div>
+    <div class="nuv-dock" aria-label="Je Dock"><img class="vast" src="assets/apps/nuviko-icoon.png" width="64" height="64" alt="Nuviko" loading="lazy" decoding="async"><i class="nuv-streep" aria-hidden="true"></i></div>
   </div>
 </article>
 <article class="speel-kaart speel-curviko">
   <canvas class="veld" aria-hidden="true"></canvas>
-  <div class="speel-tekst"><div class="speel-kop"><img src="assets/apps/curviko-icoon.png" width="64" height="64" alt=""><div><h3>Curviko</h3><p>Cursor-app voor de Mac</p></div></div>
+  <div class="speel-tekst"><div class="speel-kop"><img src="assets/apps/curviko-icoon.png" width="64" height="64" alt="" loading="lazy" decoding="async"><div><h3>Curviko</h3><p>Cursor-app voor de Mac</p></div></div>
     <p class="speel-uitleg">Maak je cursor van jezelf. Kies een vriendje en een cursor, en beweeg over dit vak.</p><button type="button" class="speel-meer" data-open="curviko">Bekijk Curviko <span aria-hidden="true">&rarr;</span></button></div>
   <div class="speel-balk">
     <div class="speel-groep"><span>Vriendje</span><div class="speel-rij" role="group" aria-label="Kies een vriendje"><button type="button" class="kies" data-buddy="ghost" aria-pressed="true" aria-label="Spookje" title="Spookje"><canvas width="96" height="96"></canvas></button><button type="button" class="kies" data-buddy="cat" aria-pressed="false" aria-label="Kat" title="Kat"><canvas width="96" height="96"></canvas></button><button type="button" class="kies" data-buddy="dog" aria-pressed="false" aria-label="Hond" title="Hond"><canvas width="96" height="96"></canvas></button><button type="button" class="kies" data-buddy="robot" aria-pressed="false" aria-label="Robot" title="Robot"><canvas width="96" height="96"></canvas></button><button type="button" class="kies" data-buddy="ship" aria-pressed="false" aria-label="Raket" title="Raket"><canvas width="96" height="96"></canvas></button><button type="button" class="kies" data-buddy="duck" aria-pressed="false" aria-label="Eendje" title="Eendje"><canvas width="96" height="96"></canvas></button><button type="button" class="kies" data-buddy="axolotl" aria-pressed="false" aria-label="Axolotl" title="Axolotl"><canvas width="96" height="96"></canvas></button><button type="button" class="kies" data-buddy="penguin" aria-pressed="false" aria-label="Pinguïn" title="Pinguïn"><canvas width="96" height="96"></canvas></button><button type="button" class="kies" data-buddy="dragon" aria-pressed="false" aria-label="Draakje" title="Draakje"><canvas width="96" height="96"></canvas></button><button type="button" class="kies" data-buddy="starbear" aria-pressed="false" aria-label="Sterrenbeer" title="Sterrenbeer"><canvas width="96" height="96"></canvas></button></div></div>
-    <div class="speel-groep"><span>Cursor</span><div class="speel-rij" role="group" aria-label="Kies een cursor"><button type="button" class="kies" data-cursor="galaxy" aria-pressed="true" aria-label="Galaxy" title="Galaxy"><img src="assets/apps/speel/cursor-galaxy.png" alt=""></button><button type="button" class="kies" data-cursor="curviko" aria-pressed="false" aria-label="Curviko" title="Curviko"><img src="assets/apps/speel/cursor-curviko.png" alt=""></button><button type="button" class="kies" data-cursor="neon" aria-pressed="false" aria-label="Neon" title="Neon"><img src="assets/apps/speel/cursor-neon.png" alt=""></button><button type="button" class="kies" data-cursor="zonsondergang" aria-pressed="false" aria-label="Zonsondergang" title="Zonsondergang"><img src="assets/apps/speel/cursor-zonsondergang.png" alt=""></button><button type="button" class="kies" data-cursor="snoep" aria-pressed="false" aria-label="Snoep" title="Snoep"><img src="assets/apps/speel/cursor-snoep.png" alt=""></button><button type="button" class="kies" data-cursor="regenboog" aria-pressed="false" aria-label="Regenboog" title="Regenboog"><img src="assets/apps/speel/cursor-regenboog.png" alt=""></button></div></div>
+    <div class="speel-groep"><span>Cursor</span><div class="speel-rij" role="group" aria-label="Kies een cursor"><button type="button" class="kies" data-cursor="galaxy" aria-pressed="true" aria-label="Galaxy" title="Galaxy"><img src="assets/apps/speel/cursor-galaxy.png" alt="" loading="lazy" decoding="async"></button><button type="button" class="kies" data-cursor="curviko" aria-pressed="false" aria-label="Curviko" title="Curviko"><img src="assets/apps/speel/cursor-curviko.png" alt="" loading="lazy" decoding="async"></button><button type="button" class="kies" data-cursor="neon" aria-pressed="false" aria-label="Neon" title="Neon"><img src="assets/apps/speel/cursor-neon.png" alt="" loading="lazy" decoding="async"></button><button type="button" class="kies" data-cursor="zonsondergang" aria-pressed="false" aria-label="Zonsondergang" title="Zonsondergang"><img src="assets/apps/speel/cursor-zonsondergang.png" alt="" loading="lazy" decoding="async"></button><button type="button" class="kies" data-cursor="snoep" aria-pressed="false" aria-label="Snoep" title="Snoep"><img src="assets/apps/speel/cursor-snoep.png" alt="" loading="lazy" decoding="async"></button><button type="button" class="kies" data-cursor="regenboog" aria-pressed="false" aria-label="Regenboog" title="Regenboog"><img src="assets/apps/speel/cursor-regenboog.png" alt="" loading="lazy" decoding="async"></button></div></div>
     <button type="button" class="verras">Verras me</button>
   </div>
 </article>
@@ -529,7 +530,7 @@
     <div class="klok-laag"><div class="klok"><span class="k-datum" aria-hidden="true"></span><span class="k-tijd"></span></div></div>
     <div class="klok-voor" aria-hidden="true"><div class="klok"><span class="k-datum"></span><span class="k-tijd"></span></div></div>
     <div class="mac-balk" aria-hidden="true"><b>Velieko</b><time></time></div></div></div>
-  <div class="vel-paneel"><div class="speel-kop"><img src="assets/apps/velieko-icoon.png" width="64" height="64" alt=""><div><h3>Velieko</h3><p>Wallpaper-app voor de Mac</p></div></div>
+  <div class="vel-paneel"><div class="speel-kop"><img src="assets/apps/velieko-icoon.png" width="64" height="64" alt="" loading="lazy" decoding="async"><div><h3>Velieko</h3><p>Wallpaper-app voor de Mac</p></div></div>
     <p class="speel-uitleg">Laat je bureaublad bewegen, met een klok die echt in het landschap staat. Sleep de klok waar jij wilt.</p>
     <div class="vel-groep"><span>Klok</span><div class="speel-rij" role="group" aria-label="Kies een klok"><button type="button" class="kies-w" data-klok="digitaal" aria-pressed="true">Digitaal</button><button type="button" class="kies-w" data-klok="onder" aria-pressed="false">Onder elkaar</button><button type="button" class="kies-w" data-klok="wijzers" aria-pressed="false">Wijzers</button><button type="button" class="kies-w" data-klok="woorden" aria-pressed="false">In woorden</button><button type="button" class="kies-w" data-klok="uit" aria-pressed="false">Geen</button></div></div>
     <div class="vel-groep"><span>Kleur</span><div class="speel-rij" role="group" aria-label="Kies een kleur"><button type="button" class="kies-kleur" data-kleur="#1d1535" style="--k:#1d1535" aria-label="Donker" aria-pressed="false"></button><button type="button" class="kies-kleur" data-kleur="#ffffff" style="--k:#ffffff" aria-label="Wit" aria-pressed="true"></button><button type="button" class="kies-kleur" data-kleur="#c3a9ff" style="--k:#c3a9ff" aria-label="Paars" aria-pressed="false"></button><button type="button" class="kies-kleur" data-kleur="#ffb199" style="--k:#ffb199" aria-label="Zalm" aria-pressed="false"></button><button type="button" class="kies-kleur" data-kleur="#ffd43b" style="--k:#ffd43b" aria-label="Geel" aria-pressed="false"></button><button type="button" class="kies-kleur" data-kleur="#7be0a6" style="--k:#7be0a6" aria-label="Groen" aria-pressed="false"></button><button type="button" class="kies-kleur" data-kleur="#8fe3ff" style="--k:#8fe3ff" aria-label="Lichtblauw" aria-pressed="false"></button></div></div>
@@ -538,22 +539,22 @@
   <div class="wps" role="group" aria-label="Kies een wallpaper"><button type="button" class="kies-wp" data-wp="matterhorn" aria-pressed="true"><img src="assets/apps/speel/matterhorn-mini.jpg" alt="" loading="lazy"><span>Matterhorn</span></button><button type="button" class="kies-wp" data-wp="melkweg" aria-pressed="false"><img src="assets/apps/speel/melkweg-mini.jpg" alt="" loading="lazy"><span>Melkweg</span></button><button type="button" class="kies-wp" data-wp="sneeuwberg" aria-pressed="false"><img src="assets/apps/speel/sneeuwberg-mini.jpg" alt="" loading="lazy"><span>Sneeuwberg</span></button><button type="button" class="kies-wp" data-wp="sunrise-lake" aria-pressed="false"><img src="assets/apps/speel/sunrise-lake-mini.jpg" alt="" loading="lazy"><span>Bergmeer</span></button><button type="button" class="kies-wp eigen" data-open="velieko" aria-label="Eigen wallpaper toevoegen, bekijk Velieko"><b aria-hidden="true">+</b><span>Jouw eigen</span></button></div>
 </article>
 <article class="speel-kaart speel-widiko">
-  <div class="wid-paneel"><div class="speel-kop"><img src="assets/apps/widiko-icoon.png" width="64" height="64" alt=""><div><h3>Widiko <span class="app-binnenkort">Nieuw</span></h3><p>Widget-app voor de Mac</p></div></div>
+  <div class="wid-paneel"><div class="speel-kop"><img src="assets/apps/widiko-icoon.png" width="64" height="64" alt="" loading="lazy" decoding="async"><div><h3>Widiko <span class="app-binnenkort">Nieuw</span></h3><p>Widget-app voor de Mac</p></div></div>
     <p class="speel-uitleg">Ontwerp je eigen widgets. Zet ze aan, sleep ze waar je wilt en kies een stijl. Een widget kan zelfs achter de bergen staan. Zet Samen met Velieko aan, en de klok van Velieko wordt je widget.</p>
     <div class="vel-groep"><span>Widgets</span><div class="speel-rij" role="group" aria-label="Zet widgets aan of uit"><button type="button" class="kies-w" data-widget="klok" aria-pressed="true">Klok</button><button type="button" class="kies-w" data-widget="kalender" aria-pressed="true">Kalender</button><button type="button" class="kies-w" data-widget="systeem" aria-pressed="true">Systeem</button><button type="button" class="kies-w" data-widget="weer" aria-pressed="false">Weer</button><button type="button" class="kies-w" data-widget="notitie" aria-pressed="false">Notitie</button><button type="button" class="kies-w" data-widget="aftellen" aria-pressed="false">Aftellen</button></div></div>
     <div class="vel-groep"><span>Stijl</span><div class="speel-rij" role="group" aria-label="Kies een stijl"><button type="button" class="kies-w" data-stijl="glas" aria-pressed="true">Glas</button><button type="button" class="kies-w" data-stijl="effen" aria-pressed="false">Effen</button><button type="button" class="kies-w" data-stijl="licht" aria-pressed="false">Licht</button><button type="button" class="kies-w" data-stijl="donker" aria-pressed="false">Donker</button><button type="button" class="kies-w" data-stijl="kleurrijk" aria-pressed="false">Kleurrijk</button><button type="button" class="kies-w" data-stijl="rand" aria-pressed="false">Rand</button><button type="button" class="kies-w" data-stijl="zwevend" aria-pressed="false">Zwevend</button></div></div>
     <div class="vel-groep"><span>Kleuren</span><div class="speel-rij" role="group" aria-label="Kies kleuren"><button type="button" class="kies-kleur kies-thema" data-thema="nacht" style="--k:conic-gradient(#8ab4ff 0 33%, #f4a582 0 66%, #1b1d2a 0)" aria-label="Nacht" title="Nacht" aria-pressed="true"></button><button type="button" class="kies-kleur kies-thema" data-thema="papier" style="--k:conic-gradient(#c8553d 0 33%, #3f7cac 0 66%, #f6f1e7 0)" aria-label="Papier" title="Papier" aria-pressed="false"></button><button type="button" class="kies-kleur kies-thema" data-thema="bos" style="--k:conic-gradient(#9bd18b 0 33%, #e9c46a 0 66%, #1d2b22 0)" aria-label="Bos" title="Bos" aria-pressed="false"></button><button type="button" class="kies-kleur kies-thema" data-thema="zon" style="--k:conic-gradient(#ffb199 0 33%, #ff7a9c 0 66%, #2a1626 0)" aria-label="Zonsondergang" title="Zonsondergang" aria-pressed="false"></button><button type="button" class="kies-kleur kies-thema" data-thema="oceaan" style="--k:conic-gradient(#7fd6e0 0 33%, #ffd166 0 66%, #0f2533 0)" aria-label="Oceaan" title="Oceaan" aria-pressed="false"></button><button type="button" class="kies-kleur kies-thema" data-thema="aurora" style="--k:conic-gradient(#7be0a6 0 33%, #b39dff 0 66%, #16123a 0)" aria-label="Aurora" title="Aurora" aria-pressed="false"></button></div></div>
     <button type="button" class="schakel" role="switch" aria-checked="true"><i aria-hidden="true"></i><span>Klok achter de bergen</span></button>
-    <button type="button" class="schakel samen" role="switch" aria-checked="false"><i aria-hidden="true"></i><span>Samen met Velieko <img src="assets/apps/velieko-icoon.png" width="22" height="22" alt=""></span></button>
+    <button type="button" class="schakel samen" role="switch" aria-checked="false"><i aria-hidden="true"></i><span>Samen met Velieko <img src="assets/apps/velieko-icoon.png" width="22" height="22" alt="" loading="lazy" decoding="async"></span></button>
     <div class="wid-voet"><button type="button" class="verras">Verras me</button><button type="button" class="speel-meer" data-open="widiko">Bekijk Widiko <span aria-hidden="true">&rarr;</span></button></div></div>
-  <div class="mac"><div class="mac-scherm wid-scherm" data-stijl="glas" data-thema="nacht"><img class="wid-wp" src="assets/apps/speel/matterhorn.jpg" alt="Voorbeeld van een bureaublad met widgets">
+  <div class="mac"><div class="mac-scherm wid-scherm" data-stijl="glas" data-thema="nacht"><img class="wid-wp" src="assets/apps/speel/matterhorn.jpg" alt="Voorbeeld van een bureaublad met widgets" loading="lazy" decoding="async">
     <div class="wid-laag wid-achter"></div><div class="wid-laag wid-voor"></div>
     <div class="mac-balk" aria-hidden="true"><b>Widiko</b><time></time></div></div></div>
   <div class="wps wid-wps" role="group" aria-label="Kies een wallpaper"><button type="button" class="kies-wp" data-wwp="matterhorn" aria-pressed="true"><img src="assets/apps/speel/matterhorn-mini.jpg" alt="" loading="lazy"><span>Matterhorn</span></button><button type="button" class="kies-wp" data-wwp="melkweg" aria-pressed="false"><img src="assets/apps/speel/melkweg-mini.jpg" alt="" loading="lazy"><span>Melkweg</span></button><button type="button" class="kies-wp" data-wwp="sneeuwberg" aria-pressed="false"><img src="assets/apps/speel/sneeuwberg-mini.jpg" alt="" loading="lazy"><span>Sneeuwberg</span></button><button type="button" class="kies-wp" data-wwp="sunrise-lake" aria-pressed="false"><img src="assets/apps/speel/sunrise-lake-mini.jpg" alt="" loading="lazy"><span>Bergmeer</span></button></div>
 </article>
 <div class="speel-klein">
-  <button type="button" class="speel-kaart klein speel-ikooniko" data-open="ikooniko"><img src="assets/apps/ikooniko-icoon.png?v=2" width="64" height="64" alt=""><span><strong>Ikooniko <span class="app-binnenkort">Nieuw</span></strong><small>Eigen iconen en kleuren voor je apps en mappen</small></span></button>
-  <div class="speel-kaart klein is-later"><img src="assets/apps/dockiko-icoon.png" width="64" height="64" alt=""><span><strong>Dockiko <span class="app-binnenkort">Binnenkort</span></strong><small>Maak je Dock van jezelf: een eigen Dock en een snelle zoekbalk</small></span></div>
+  <button type="button" class="speel-kaart klein speel-ikooniko" data-open="ikooniko"><img src="assets/apps/ikooniko-icoon.png?v=2" width="64" height="64" alt="" loading="lazy" decoding="async"><span><strong>Ikooniko <span class="app-binnenkort">Nieuw</span></strong><small>Eigen iconen en kleuren voor je apps en mappen</small></span></button>
+  <div class="speel-kaart klein is-later"><img src="assets/apps/dockiko-icoon.png" width="64" height="64" alt="" loading="lazy" decoding="async"><span><strong>Dockiko <span class="app-binnenkort">Binnenkort</span></strong><small>Maak je Dock van jezelf: een eigen Dock en een snelle zoekbalk</small></span></div>
   <div class="speel-kaart klein meer-komt" aria-label="Er komen meer apps aan"><span class="meer-vonken" aria-hidden="true"><i></i><i></i><i></i></span><span><strong class="meer-titel">Meer komt eraan!</strong><small>Ik bouw nog meer apps. Hou deze plek in de gaten.</small></span></div>
 </div>
 <p class="apps-koffie fade-in">Al mijn apps zijn gratis en open source. Vind je ze fijn? <a href="https://ko-fi.com/catelixs" target="_blank" rel="noopener">Trakteer me op een koffie <span aria-hidden="true">&#9749;</span></a></p>
@@ -564,7 +565,7 @@
                     <span class="app-gloed" aria-hidden="true"></span>
                     <span class="app-glans" aria-hidden="true"></span>
                     <span class="app-kop">
-                        <img class="app-icoon" src="assets/apps/curviko-icoon.png" width="256" height="256" decoding="async" alt="Icoon van Curviko: een lichtblauwe cursor met een paarse sleep op een donkerblauw vlak">
+                        <img class="app-icoon" src="assets/apps/curviko-icoon.png" width="256" height="256" decoding="async" alt="Icoon van Curviko: een lichtblauwe cursor met een paarse sleep op een donkerblauw vlak" loading="lazy">
                         <span class="app-naamvak">
                             <span class="app-naam">Curviko</span>
                             <span class="app-soort">Cursor-app voor de Mac</span>
@@ -578,7 +579,7 @@
                     <span class="app-gloed" aria-hidden="true"></span>
                     <span class="app-glans" aria-hidden="true"></span>
                     <span class="app-kop">
-                        <img class="app-icoon" src="assets/apps/velieko-icoon.png" width="256" height="256" decoding="async" alt="Icoon van Velieko: een wit beeldscherm met paarse golven op een donker vlak">
+                        <img class="app-icoon" src="assets/apps/velieko-icoon.png" width="256" height="256" decoding="async" alt="Icoon van Velieko: een wit beeldscherm met paarse golven op een donker vlak" loading="lazy">
                         <span class="app-naamvak">
                             <span class="app-naam">Velieko</span>
                             <span class="app-soort">Wallpaper-app voor de Mac</span>
@@ -764,11 +765,11 @@
         <p class="obsidiaan-hint" aria-hidden="true">Tik of klik om verder te gaan</p>
     </div>
 
-    <script src="script.js?v=20261225-5"></script>
-    <script src="projecten.js?v=20261222-3"></script>
-    <script src="apps.js?v=20261225-2"></script>
-    <script src="naam-sleep.js?v=20261219-24"></script>
-    <script src="intro.js?v=20261223-1"></script>
-    <script src="speel.js?v=20261225-2"></script>
+    <script src="script.js?v=20261227-1"></script>
+    <script src="projecten.js?v=20261227-1"></script>
+    <script src="apps.js?v=20261227-1"></script>
+    <script src="naam-sleep.js?v=20261227-1"></script>
+    <script src="intro.js?v=20261227-1"></script>
+    <script src="speel.js?v=20261227-1"></script>
 </body>
 </html>
