@@ -57,6 +57,7 @@
                 '<strong>Buddy’s:</strong> tot zes vriendjes tegelijk die je muis volgen of zelf op ontdekking gaan. Kies uit 26 pixeldieren en meer, of maak je eigen buddy.',
                 '<strong>Automatische thema’s</strong> die meewisselen met licht en donker, de tijd, je app of de seizoenen en feestdagen.',
                 '<strong>Deel een thema</strong> als bestand. Je vriend klikt erop en heeft hem ook.',
+                '<strong>Gewone cursor:</strong> met één klik heb je de cursor van macOS terug. Met ⌘Z komt je thema weer terug.',
                 '<strong>Licht voor je Mac:</strong> staat de muis stil, dan tekent Curviko niets.',
                 '<strong>Jouw stijl voor de app:</strong> negen kleurthema’s, je eigen accentkleur en sneeuw, sterren of regen in het venster.',
             ],
@@ -83,8 +84,8 @@
                 '<strong>Eigen foto’s</strong> met sneeuw, regen, lichtstralen, mist of fonkelende sterren.',
                 '<strong>Zestien live landschappen,</strong> van Bosweg en Poollicht tot Onweer, Lavameer, De zon en een Zwart gat van NASA. Vier ervan volgen je klok, van zonsopkomst tot sterrennacht.',
                 '<strong>Wisselen op jouw moment:</strong> overdag een lichte wallpaper en ’s avonds een donkere, of op vaste tijden, zoals 14:00 en 20:30.',
-                '<strong>Klok achter je landschap:</strong> de cijfers staan achter de bergen, bomen of stad. Klopt het niet, dan teken je zelf wat vooraan staat. Kies elk lettertype van je Mac en zoek het op naam.',
-                '<strong>Bureaublad, lockscreen en screensaver,</strong> elk met een eigen wallpaper.',
+                '<strong>Klok achter je landschap:</strong> de cijfers staan achter de bergen, bomen of stad. Klopt het niet, dan kies je zelf wat vooraan staat: met een kwast, een klik op een persoon of dier, of het toverstokje. Kies elk lettertype van je Mac en zoek het op naam.',
+                '<strong>Bureaublad, lockscreen en screensaver,</strong> elk met een eigen wallpaper. Na een herstart staat alles er weer.',
                 '<strong>Meerdere schermen,</strong> elk met een eigen wallpaper, of laat elk scherm apart wisselen.',
                 '<strong>Kwaliteit of batterij:</strong> kies een stand of stel scherpte en beelden per seconde zelf in. Wordt je Mac warm, dan speelt Velieko vanzelf lichter.',
                 '<strong>Jouw regels:</strong> pauzeer of demp bij een andere app, op batterij of als je weg bent.',
@@ -110,11 +111,14 @@
             tekst: 'Widiko zet widgets op je bureaublad die je helemaal zelf vormgeeft. Zonder code en zonder abonnement. Je zet ze op hun plek in een voorbeeld van je eigen bureaublad, en ze kunnen zelfs achter de bergen of de persoon op je wallpaper staan. De app werkt in het Nederlands en Engels.',
             kan: [
                 '<strong>Laat Widiko je bureaublad inrichten:</strong> zeg waarvoor je je Mac gebruikt, en Widiko zet de widgets op de rustigste plekken van je wallpaper.',
-                '<strong>54 kant-en-klare widgets:</strong> klokken, kalender en agenda, weer, aftellen, systeemmeters, tekst en foto’s.',
+                '<strong>77 kant-en-klare widgets:</strong> klokken, kalender en agenda, weer, aftellen, systeemmeters, tekst en foto’s.',
                 '<strong>Widgets om op te klikken:</strong> knoppen voor apps en websites, notities, een focustimer, gewoontes en een keuzewiel.',
                 '<strong>Diepte-effect:</strong> widgets kunnen achter de bergen of de persoon op je wallpaper staan.',
                 '<strong>Zeven stijlen met één klik,</strong> en alles zelf aanpassen: kleuren, letters, vormen, glas en lagen.',
                 '<strong>Zoek een match:</strong> Widiko haalt de kleuren uit je wallpaper. Of klik op Verras me.',
+                '<strong>Op je bureaublad zelf:</strong> houd Option (⌥) boven een widget om hem te verslepen, groter te maken of te draaien.',
+                '<strong>Eén klik verder:</strong> klik op een widget en de app die erbij hoort gaat open. Herinneringen vink je zo af.',
+                '<strong>Profielen:</strong> een bureaublad voor je werk en een voor het weekend. Ze wisselen vanzelf als je dat wilt.',
                 '<strong>Fotoalbums en GIF’s:</strong> sleep ze op het voorbeeld.',
                 '<strong>Meerdere schermen,</strong> elk met eigen widgets.',
                 '<strong>Werkt samen met Velieko:</strong> verander de klok van Velieko zoals een widget.',
@@ -122,7 +126,7 @@
             held: { src: 'assets/projecten/groot/app-widiko.jpg?v=2', alt: 'Het venster van Widiko met een grote klok, een kalender en systeemmeters op een foto van een bosweg' },
             hoog: [
                 { titel: 'Widgets die je zelf ontwerpt', tekst: 'Kies een van de zeven stijlen met één klik, of pas alles zelf aan: kleuren, letters, vormen en glas. Zoek een match haalt de kleuren uit je wallpaper.', src: 'assets/apps/widiko-stijl.webp', alt: 'Het stijlpaneel van Widiko met Glas, Effen, Licht, Donker, Kleurrijk, Rand en Zwevend', staand: true },
-                { titel: '54 kant-en-klare widgets', tekst: 'Klokken, een kalender, het weer, systeemmeters, notities en een focustimer. Sleep ze waar je wilt, zelfs achter de bergen op je wallpaper.', src: 'assets/apps/widiko-widgets.webp', alt: 'Een grote klok, een maandkalender en drie systeemmeters van Widiko op een bosweg' },
+                { titel: '77 kant-en-klare widgets', tekst: 'Klokken, een kalender, het weer, systeemmeters, notities en een focustimer. Sleep ze waar je wilt, zelfs achter de bergen op je wallpaper.', src: 'assets/apps/widiko-widgets.webp', alt: 'Een grote klok, een maandkalender en drie systeemmeters van Widiko op een bosweg' },
             ],
             probeer: '.speel-widiko',
             download: 'https://github.com/Catelixs/Widiko/releases/latest/download/Widiko.dmg',
@@ -142,9 +146,11 @@
                 '<strong>Je eigen afbeeldingen:</strong> PNG, JPEG, HEIC, WebP, GIF, SVG, PDF en .icns.',
                 '<strong>Gekleurde mappen:</strong> twaalf vaste kleuren, elke kleur die je wilt, of een verloop.',
                 '<strong>Icoonmaker en bibliotheek:</strong> ontwerp zelf een icoon met een afbeelding, symbool, emoji of tekst, en bewaar het voor later.',
-                '<strong>21 kant-en-klare stijlen,</strong> en Verras me als je niet kunt kiezen.',
+                '<strong>24 kant-en-klare stijlen,</strong> en Verras me als je niet kunt kiezen.',
                 '<strong>Zoek een match:</strong> iconen in de kleuren van je achtergrond, ook van een bewegende uit Velieko.',
                 '<strong>Thema’s:</strong> een stijl in één klik op je hele Mac. Deel je eigen thema als één bestand.',
+                '<strong>Alles snel vinden:</strong> met ⌘F zoek je in je iconen, thema’s en alle instellingen.',
+                '<strong>Volgt je mappen:</strong> geef een map een andere naam of plek, en Ikooniko kent het icoon nog steeds.',
                 '<strong>Vanuit de Finder:</strong> klik rechts op een app of map en kies Icoon veranderen met Ikooniko.',
             ],
             held: { src: 'assets/apps/ikooniko-iconen.jpg?v=2', alt: 'Het venster van Ikooniko met gekleurde map-iconen en de kleuren om een map te kiezen' },
@@ -156,17 +162,50 @@
             github: 'https://github.com/Catelixs/Ikooniko',
             noot: 'Ikooniko is nog in bèta, dus er kan nog iets veranderen. De eerste keer vraagt macOS om toestemming: klik op Gereed en daarna bij Privacy en beveiliging op Toch openen. Met Nuviko hoeft dat maar één keer, voor al mijn apps.',
         },
+        dockiko: {
+            naam: 'Dockiko',
+            icoon: 'assets/apps/dockiko-icoon.png',
+            icoonAlt: 'Icoon van Dockiko: een wit scherm met een Dock op een oranje vlak',
+            slogan: 'Maak je Dock van jezelf.',
+            meta: 'macOS 13 of nieuwer · Apple Silicon en Intel · Gratis · Open source (MIT)',
+            tekst: 'Met Dockiko krijg je een eigen Dock, naast die van je Mac of in plaats daarvan. Jij kiest de kleuren, de apps en hoe hij beweegt. Vind je de gewone Dock prima? Dan maakt Dockiko de instellingen ervan makkelijk. De app werkt in het Nederlands en Engels.',
+            kan: [
+                '<strong>Je eigen Dock:</strong> onder, links of rechts, op één scherm of op allemaal.',
+                '<strong>Jouw look:</strong> kies er een die klaarstaat, of je eigen kleuren. Zoek een match neemt de kleuren van je achtergrond over.',
+                '<strong>Animaties:</strong> iconen die golven, kantelen of gloeien onder je muis, en stuiteren of springen als een app opent.',
+                '<strong>Ruim mijn Dock op:</strong> kies wat er blijft, en Dockiko maakt er nette groepjes van.',
+                '<strong>Mappen, streepjes en labels</strong> tussen je apps. Finder en de Prullenmand zet je waar jij wilt.',
+                '<strong>Profielen,</strong> zoals Werk en Vrije tijd. Ze kunnen vanzelf wisselen, op tijd of door de app die je gebruikt.',
+                '<strong>Snelle zoekbalk:</strong> met ⌥ Spatie vind je apps en bestanden, en maak je sommen.',
+                '<strong>De Dock van je Mac:</strong> stel de grootte, de plek en het verbergen makkelijk in.',
+                '<strong>Altijd terug:</strong> met Terug naar mijn oude Dock staat alles weer zoals het was.',
+            ],
+            held: { reeks: [
+                { naam: 'Snoepje', kleur: 'linear-gradient(135deg, #f7a8d8, #9b6bff)', src: 'assets/apps/dockiko-look-snoepje.webp', alt: 'Een roze-paarse Dock op een bureaublad met palmbomen bij zonsondergang' },
+                { naam: 'Bos', kleur: 'linear-gradient(135deg, #a4dc6a, #3f8f5c)', src: 'assets/apps/dockiko-look-bos.webp', alt: 'Een groene Dock op een bureaublad met een uil in het groen' },
+                { naam: 'Oceaan', kleur: 'linear-gradient(135deg, #5cc8f5, #2f5fd8)', src: 'assets/apps/dockiko-look-oceaan.webp', alt: 'Een blauwe Dock op een bureaublad met een vuurtoren aan het water' },
+                { naam: 'Zonnig', kleur: 'linear-gradient(135deg, #ffd27a, #ff7043)', src: 'assets/apps/dockiko-look-zonnig.webp', alt: 'Een oranje Dock op een bureaublad met een gloeiende zon in de ruimte' },
+            ] },
+            hoog: [
+                { titel: 'Kies je look', tekst: 'Snoepje, bos of nachtlicht: met één klik ziet je Dock er anders uit. Of kies je eigen kleuren.', src: 'assets/apps/dockiko-looks.webp', alt: 'Drie looks van Dockiko onder elkaar: een roze-paarse, een groene en een donkerblauwe Dock' },
+                { titel: 'Kies je animatie', tekst: 'Laat je iconen golven, kantelen of gloeien als je muis langskomt. Liever rustig? Dan zet je het uit.', src: 'assets/apps/dockiko-animaties.webp', alt: 'Drie animaties van Dockiko: iconen die golven, een icoon dat kantelt en een icoon dat gloeit' },
+                { titel: 'Ruim je Dock op', tekst: 'Kies welke apps mogen blijven. Dockiko zet ze in nette groepjes. Toch niet fijn? Je zet alles zo weer terug.', src: 'assets/apps/dockiko-opruimen.webp', alt: 'Boven een volle Dock met kleine iconen, eronder dezelfde Dock met minder apps in nette groepjes' },
+            ],
+            download: 'https://github.com/Catelixs/Dockiko/releases/latest/download/Dockiko.dmg',
+            github: 'https://github.com/Catelixs/Dockiko',
+            noot: 'Dit is de eerste versie van Dockiko, nog in bèta. Er kan dus nog iets veranderen of misgaan. De eerste keer vraagt macOS om toestemming: klik op Gereed en daarna bij Privacy en beveiliging op Toch openen. Met Nuviko hoeft dat maar één keer, voor al mijn apps.',
+        },
         nuviko: {
             naam: 'Nuviko',
             icoon: 'assets/apps/nuviko-icoon.png',
             icoonAlt: 'Icoon van Nuviko: een stapel kleurige app-blokjes op een donkerpaars vlak',
             slogan: 'Al mijn apps op één plek.',
             meta: 'macOS 13 of nieuwer · Apple Silicon en Intel · Gratis · Open source (GPL-3.0)',
-            tekst: 'Met Nuviko installeer, open en update je al mijn apps vanuit één venster: Velieko, Curviko, Widiko en Ikooniko. Binnenkort komt Dockiko erbij, en er komt nog meer. Komt er een nieuwe app uit, dan staat die meteen in Nuviko. De app werkt in het Nederlands en Engels.',
+            tekst: 'Met Nuviko installeer, open en update je al mijn apps vanuit één venster: Velieko, Curviko, Widiko, Ikooniko en Dockiko. En er komt nog meer. Komt er een nieuwe app uit, dan staat die meteen in Nuviko. De app werkt in het Nederlands en Engels.',
             kan: [
                 '<strong>Installeren met één klik.</strong> Nuviko haalt de app van GitHub en controleert eerst of het bestand klopt.',
                 '<strong>Geen melding meer van macOS:</strong> alleen Nuviko zelf open je de eerste keer met Toch openen. De apps die je ermee installeert openen gewoon.',
-                '<strong>Updates:</strong> Nuviko kijkt één keer per dag. Met Werk alles bij heb je alles in één keer nieuw, met je instellingen erbij. Of laat Nuviko het vanzelf doen.',
+                '<strong>Updates:</strong> Nuviko kijkt één keer per dag. Met Werk alles bij heb je alles in één keer nieuw, met je instellingen erbij. Of laat Nuviko het vanzelf doen. Je ziet steeds hoe ver een update is.',
                 '<strong>Terug als iets misgaat:</strong> Nuviko bewaart de vorige versie en zet die met één klik terug. Ook een oudere versie kan, uit de geschiedenis.',
                 '<strong>Vergeten downloads:</strong> staat een app nog in je map Downloads, dan zet Nuviko hem in Apps, of ruimt hij de extra kopie op.',
                 '<strong>Meld een probleem:</strong> loopt er iets mis of heb je een idee? Vanuit Nuviko stuur je het zo naar mij op GitHub.',
@@ -762,7 +801,10 @@
 
         let held = '';
         if (app.held) {
-            held = app.held.film
+            held = app.held.reeks
+                ? `<figure class="ap-held ap-reeks">${app.held.reeks.map(beeld).join('')}</figure>
+                   <div class="ap-reeks-knoppen" role="group" aria-label="Kies een look">${app.held.reeks.map((b) => `<button type="button" class="ap-look" aria-pressed="false"><i style="background:${b.kleur}" aria-hidden="true"></i>${b.naam}</button>`).join('')}</div>`
+                : app.held.film
                 ? `<figure class="ap-held ap-held--film"><canvas width="1280" height="720" role="img" aria-label="${app.held.alt}" style="background-image:url('${app.held.src}')"></canvas>${app.held.label ? `<figcaption><i aria-hidden="true"></i>${app.held.label}</figcaption>` : ''}</figure>`
                 : `<figure class="ap-held">${beeld(app.held)}</figure>`;
         }
@@ -824,12 +866,37 @@
             ${noot}
         `;
         startFilm(app);
+        startReeks();
         inhoud.scrollTop = 0;
     }
 
     // De film bovenaan (Velieko) tekenen we op een canvas, net als in het speelvak:
     // zo zet geen enkele browser er eigen knoppen overheen.
     let film = null;
+    // Een reeks beelden (Dockiko) wisselt vanzelf, tot je zelf een look kiest.
+    let reeksKlok = 0;
+    function stopReeks() { window.clearInterval(reeksKlok); reeksKlok = 0; }
+    function startReeks() {
+        stopReeks();
+        const beelden = [...inhoud.querySelectorAll('.ap-reeks .ap-beeld')];
+        if (!beelden.length) return;
+        const knoppen = [...inhoud.querySelectorAll('.ap-look')];
+        let nu = 0;
+        const toon = (n) => {
+            nu = n;
+            beelden.forEach((b, i) => b.classList.toggle('is-aan', i === n));
+            knoppen.forEach((k, i) => k.setAttribute('aria-pressed', i === n));
+        };
+        knoppen.forEach((k, i) => k.addEventListener('click', () => { stopReeks(); toon(i); }));
+        toon(0);
+        if (rustig()) return;
+        reeksKlok = window.setInterval(() => {
+            if (zoomOpen || document.hidden) return;
+            const n = (nu + 1) % beelden.length;
+            const img = beelden[n].querySelector('img');
+            if (img.complete && img.naturalWidth) toon(n); // nog niet geladen? Dan even wachten
+        }, 3200);
+    }
     function stopFilm() {
         if (!film) return;
         film.video.pause();
@@ -933,6 +1000,7 @@
         document.body.style.overflow = '';
 
         stopFilm();
+        stopReeks();
         sluitZoom();
         const klaar = () => {
             pagina.hidden = true;

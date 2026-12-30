@@ -715,7 +715,7 @@
             clearTimeout(openTimer);
             rijen.forEach((rij) => { clearTimeout(timers.get(rij)); rij.classList.remove('klaar'); zet(rij, 'Installeer', `Installeer ${naam(rij)}`); });
             dock.querySelectorAll('img[data-app]').forEach((i) => i.remove());
-            status.textContent = '3 apps klaar om te installeren';
+            status.textContent = `${rijen.length} apps klaar om te installeren`;
             zetAlles();
             return;
         }
