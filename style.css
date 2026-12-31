@@ -574,6 +574,7 @@ html.cursor-actief:not(.is-idle):not(.is-stil):not(.cursor-buiten) .cursor-dot {
 
 .nav-links {
     display: flex;
+    align-items: center;
     list-style: none;
     gap: 3rem;
 }
@@ -606,7 +607,8 @@ html.cursor-actief:not(.is-idle):not(.is-stil):not(.cursor-buiten) .cursor-dot {
     width: 100%;
 }
 
-/* CV button override - stays white on hover */
+/* De CV-knop blijft altijd wit: anders wint de donkere letterkleur van het menu. */
+.nav-links a.nav-cv-btn,
 .nav-links a.nav-cv-btn:hover {
     color: #ffffff !important;
 }
@@ -2063,6 +2065,15 @@ html[data-theme="dark"] .contact::before {
     opacity: 0.42;
 }
 
+.contact-zin {
+    max-width: 500px;
+    margin: 0 auto 1.8rem;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    color: var(--text);
+    text-wrap: pretty;
+}
+
 .contact-form {
     max-width: 500px;
     margin: 0 auto;
@@ -2578,6 +2589,7 @@ footer {
         height: 100vh;
         background: var(--menu-bg);
         flex-direction: column;
+        align-items: stretch;
         padding: 5rem 2rem;
         gap: 2rem;
         transition: right 0.3s ease, visibility 0.3s ease;
@@ -3151,12 +3163,16 @@ html.naam-wacht .letter {
 .soc-behance { --merk: #1769ff; }
 .soc-linkedin { --merk: #0a66c2; }
 .soc-github { --merk: #8b5cf6; }
-.soc-apps { display: flex; gap: .4rem; }
-.soc-apps img { width: 1.9rem; height: 1.9rem; border-radius: 8px; box-shadow: 0 4px 10px rgba(0, 0, 0, .2); transition: translate .45s var(--ease-out); }
+.soc-apps { display: grid; grid-template-columns: repeat(6, minmax(0, 1.9rem)); gap: .4rem; }
+.soc-apps img { width: 100%; height: auto; aspect-ratio: 1; border-radius: 8px; box-shadow: 0 4px 10px rgba(0, 0, 0, .2); transition: translate .45s var(--ease-out); }
 .soc-github:hover .soc-apps img, .soc-github:focus-within .soc-apps img { translate: 0 -2px; }
 .soc-github:hover .soc-apps img:nth-child(2) { transition-delay: .04s; }
 .soc-github:hover .soc-apps img:nth-child(3) { transition-delay: .08s; }
 .soc-github:hover .soc-apps img:nth-child(4) { transition-delay: .12s; }
+.soc-github:hover .soc-apps img:nth-child(5) { transition-delay: .16s; }
+.soc-github:hover .soc-apps img:nth-child(6) { transition-delay: .2s; }
+/* Op een telefoon is de kaart smal: dan twee rijtjes van drie. */
+@media (max-width: 768px) { .soc-apps { grid-template-columns: repeat(3, 1.9rem); } }
 
 /* Instagram is de grote kaart: met een raster van mijn werk, zoals een profiel. */
 .soc-groot { grid-column: span 2; grid-row: span 2; gap: 1.1rem; padding: 1.6rem; color: #fff; border-color: rgba(225, 48, 108, .35); background: radial-gradient(circle at 100% 0%, rgba(214, 41, 118, .35), transparent 55%), radial-gradient(circle at 0% 100%, rgba(79, 91, 213, .35), transparent 55%), linear-gradient(150deg, #1a1024, #0c0b14); }

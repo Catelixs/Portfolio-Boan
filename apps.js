@@ -214,7 +214,7 @@
                 '<strong>In de menubalk:</strong> zie hoeveel updates er zijn en open elke app met één klik.',
                 '<strong>Van jezelf:</strong> negen thema’s, grote of kleine kaarten en je eigen voortgangsbalk.',
             ],
-            held: { src: 'assets/apps/nuviko-bibliotheek-2.webp', alt: 'De app-bibliotheek van Nuviko met Nuviko, Velieko, Curviko, Widiko, Ikooniko en Dockiko, dat binnenkort komt' },
+            held: { src: 'assets/apps/nuviko-bibliotheek-3.webp', alt: 'De app-bibliotheek van Nuviko met Nuviko, Velieko, Curviko, Widiko, Ikooniko en Dockiko' },
             hoog: [
                 { titel: 'Altijd up-to-date', tekst: 'Nuviko kijkt elke dag of er iets nieuws is. Met Werk alles bij heb je alles in één klik nieuw, met je instellingen erbij. Gaat er iets mis, dan zet je de vorige versie terug.', src: 'assets/apps/nuviko-home.webp', alt: 'Het welkomstscherm van Nuviko: al je apps zijn bijgewerkt, met Widiko en Curviko onder Je apps' },
             ],

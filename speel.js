@@ -54,15 +54,19 @@
     const maat = () => {
         const r = veld.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), eerst = !B;
         B = r.width; H = r.height;
+        const tekst = kaart.querySelector('.speel-tekst');
+        leegBoven = tekst.offsetTop + tekst.offsetHeight; leegOnder = kaart.querySelector('.speel-balk').offsetTop;
         veld.width = B * dpr; veld.height = H * dpr;
         c.setTransform(dpr, 0, 0, dpr, 0, 0);
-        if (eerst) { const q = zwerf(0); Object.assign(p, q); Object.assign(doel, q); d.x = q.x - 120; d.y = q.y + 30; }
+        if (eerst) { const q = zwerf(0); Object.assign(p, q); Object.assign(doel, q); d.x = q.x - 120; d.y = q.y + (smal() ? 0 : 30); }
         if (!bezig) teken();
     };
     // Raakt niemand het vak aan, dan maakt de cursor zelf een rustig rondje.
+    // Op een telefoon blijft hij in het lege stuk tussen de tekst en de knoppen.
     const smal = () => B < 760;
+    let leegBoven = 0, leegOnder = 0;
     const zwerf = (t) => smal()
-        ? { x: B * (.5 + .22 * Math.sin(t * .7)), y: H * (.5 + .055 * Math.sin(t * 1.4)) }
+        ? { x: B * (.5 + .22 * Math.sin(t * .7)), y: (leegBoven + leegOnder) / 2 + Math.max(0, (leegOnder - leegBoven) / 2 - 60) * Math.sin(t * 1.4) }
         : { x: B * (.69 + .2 * Math.sin(t * .62)), y: H * (.36 + .19 * Math.sin(t * 1.24)) };
     const kleur = (t, a, h) => {
         const k = CURSOR[cursor];
