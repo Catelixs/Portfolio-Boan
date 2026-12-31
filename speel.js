@@ -615,6 +615,7 @@
     const dock = kaart.querySelector('.nuv-dock');
     const status = kaart.querySelector('.nuv-status');
     const alles = kaart.querySelector('.nuv-alles');
+    const titel = kaart.querySelector('.nuv-titel strong');
     const rijen = [...kaart.querySelectorAll('.nuv-app:not(.later)')];
     const stijlKnoppen = [...kaart.querySelectorAll('[data-voortgang]')];
     const weinig = matchMedia('(prefers-reduced-motion: reduce)');
@@ -636,6 +637,10 @@
         if (nieuw) alles.textContent = 'Installeer alles';
         else if (rijen.some((r) => is(r, 'update'))) alles.textContent = 'Werk alles bij';
         else alles.textContent = bezig ? 'Bezig…' : 'Opnieuw';
+        // De titel zegt hoe het ervoor staat, net als op Home in Nuviko.
+        const updates = rijen.filter((r) => is(r, 'update')).length, staat = rijen.filter((r) => is(r, 'klaar') || is(r, 'update')).length;
+        titel.textContent = updates ? (updates === 1 ? '1 update staat klaar' : `${updates} updates staan klaar`)
+            : staat === rijen.length ? 'Alles is bijgewerkt' : staat ? `${staat} ${staat === 1 ? 'app' : 'apps'} op deze Mac` : 'Kies je eerste app';
         // Tijdens het laden valt er niets op nieuw te beginnen.
         alles.disabled = alles.textContent === 'Bezig…';
     }

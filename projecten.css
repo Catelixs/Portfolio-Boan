@@ -248,7 +248,7 @@ html[data-theme="light"] .podium-gloed img.actief {
     left: 0;
     --kantel: -4deg;
     transform: rotate(var(--kantel));
-    aspect-ratio: 1920 / 1480;
+    aspect-ratio: 2200 / 1376;
 }
 
 .raam-curviko {
@@ -266,7 +266,7 @@ html[data-theme="light"] .podium-gloed img.actief {
     left: 12%;
     z-index: 2;
     width: 58%;
-    aspect-ratio: 2240 / 1456;
+    aspect-ratio: 2608 / 1456;
     animation-duration: 5.6s;
     animation-delay: -4s;
 }
